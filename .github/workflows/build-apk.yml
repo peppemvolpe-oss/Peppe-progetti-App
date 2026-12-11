@@ -19,7 +19,8 @@ jobs:
       - name: Ricostruisci file binari
         # Icone PNG e gradle-wrapper.jar sono salvati in binaries/ in base64
         # e ricostruiti qui, byte per byte, prima della build.
-        run: |
+        run: |mkdir -p assets/images
+mkdir -p android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
           base64 -d binaries/icon-192.png.b64 > assets/images/icon-192.png
           cat binaries/icon-512.png.b64.part1 binaries/icon-512.png.b64.part2 binaries/icon-512.png.b64.part3 | base64 -d > assets/images/icon-512.png
           base64 -d binaries/ic_launcher-hdpi.png.b64 > android/app/src/main/res/mipmap-hdpi/ic_launcher.png
