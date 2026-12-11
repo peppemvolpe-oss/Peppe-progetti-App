@@ -2,21 +2,20 @@ import 'package:firebase_core/firebase_core.dart';
 
 /// Credenziali Firebase dell'app.
 ///
-/// DA COMPILARE: sostituisci i segnaposto INSERISCI_API_KEY e
-/// INSERISCI_APP_ID_ANDROID con i valori veri del progetto
-/// scacchio-f27a6 (vedi FIREBASE_SETUP.md). Non mettere qui password
-/// o chiavi private: questi sono i valori pubblici di configurazione
-/// web/Android, gli stessi che sono già nel sito web.
+/// DA COMPILARE: sostituisci il segnaposto INSERISCI_APP_ID_ANDROID
+/// con il valore vero del progetto scacchio-f27a6 (vedi FIREBASE_SETUP.md).
+/// La chiave API qui sotto e' gia' quella pubblica del sito web.
+/// Non mettere qui password o chiavi private.
 ///
-/// Se i segnaposto restano, l'app funziona in Locale e l'Online
+/// Se il segnaposto resta, l'app funziona in Locale e l'Online
 /// mostra "Salvataggio cloud non attivo" senza andare in crash.
 class AppFirebaseOptions {
   static const bool configured =
       apiKey != 'INSERISCI_API_KEY' &&
       androidAppId != 'INSERISCI_APP_ID_ANDROID';
 
-  static const String apiKey = 'INSERISCI_API_KEY';
-  static const String androidAppId = 'INSERISCI_APP_ID_ANDROID';
+  static const String apiKey = 'AIzaSyDSFkbBd1R_DyCzZ0KauCGdKXrRal3uQws';
+  static const String androidAppId = '1:405875307919:android:c1da8173f1cbb0a1e9c7fa';
   static const String messagingSenderId = '405875307919';
   static const String projectId = 'scacchio-f27a6';
   static const String databaseUrl =
