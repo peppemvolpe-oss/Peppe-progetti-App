@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import '../services/auth_service.dart';
 import '../services/cloud_profile_service.dart';
 import '../services/progress_service.dart';
+import '../theme/app_colors.dart';
 
 /// Impostazioni dell'app: aspetto, salvataggio cloud, statistiche
 /// e informazioni sull'app.
@@ -15,9 +17,18 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _syncing = false;
+  PackageInfo? _info;
 
   ProgressService get _progress => ProgressService.instance;
   AuthService get _auth => AuthService.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    PackageInfo.fromPlatform().then((info) {
+      if (mounted) setState(() => _info = info);
+    }).catchError((_) {});
+  }
 
   Future<void> _syncNow() async {
     if (!_auth.isSignedIn) {
@@ -74,6 +85,51 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
           const SizedBox(height: 16),
+          const Text(
+            'Colore dell\'app',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 12,
+            children: [
+              for (final choice in appColorChoices)
+                GestureDetector(
+                  onTap: () async {
+                    await progress.setAppColor(choice.id);
+                    setState(() {});
+                    if (signedIn) {
+                      CloudProfileService.instance.syncToCloud();
+                    }
+                  },
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: choice.color,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: progress.appColorId == choice.id
+                                ? Theme.of(context).colorScheme.onSurface
+                                : Colors.transparent,
+                            width: 3,
+                          ),
+                        ),
+                        child: progress.appColorId == choice.id
+                            ? const Icon(Icons.check, color: Colors.white)
+                            : null,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(choice.name,
+                          style: const TextStyle(fontSize: 12)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 16),
           const _SectionTitle('Account e salvataggio'),
           ListTile(
             leading: const Icon(Icons.person),
@@ -122,14 +178,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const SizedBox(height: 16),
           const _SectionTitle('Info app'),
-          const ListTile(
-            leading: Icon(Icons.apps),
-            title: Text('Peppe Progetti'),
-            subtitle: Text('Versione 1.0.0'),
+          ListTile(
+            leading: const Icon(Icons.apps),
+            title: const Text('Peppe Progetti'),
+            subtitle: Text(
+              _info == null
+                  ? 'Versione 1.0.2'
+                  : 'Versione ${_info!.version} (${_info!.buildNumber})',
+            ),
           ),
           const ListTile(
             leading: Icon(Icons.favorite),
-            title: Text('Gratis, solo per Peppe'),
+            title: Text('Gratis'),
             subtitle: Text('Niente pagamenti, niente pubblicità'),
           ),
           const SizedBox(height: 8),

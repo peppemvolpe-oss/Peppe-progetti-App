@@ -14,7 +14,7 @@ class AppFirebaseOptions {
       apiKey != 'INSERISCI_API_KEY' &&
       androidAppId != 'INSERISCI_APP_ID_ANDROID';
 
-  static const String apiKey = 'AIzaSyDSFkbBd1R_DyCzZ0KauCGdKXrRal3uQws';
+  static const String apiKey = 'AIzaSyA1KFlCMiHNB5a3JaY4GVAccyaA4c5NhhY';
   static const String androidAppId = '1:405875307919:android:c1da8173f1cbb0a1e9c7fa';
   static const String messagingSenderId = '405875307919';
   static const String projectId = 'scacchio-f27a6';

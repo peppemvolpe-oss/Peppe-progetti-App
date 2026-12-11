@@ -1,10 +1,22 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/progress_service.dart';
 
 /// Accedi o crea account con email/password, come sul sito web.
 /// Senza account si gioca da ospite, solo in locale.
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({
+    super.key,
+    this.startSignup = false,
+    this.fromWelcome = false,
+  });
+
+  /// Se vero, la schermata si apre in modalità registrazione.
+  final bool startSignup;
+
+  /// Se vero, la schermata è stata aperta dalla presentazione iniziale:
+  /// dopo l'accesso si va alla Home e la presentazione non si mostra più.
+  final bool fromWelcome;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -17,6 +29,12 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isSignup = false;
   bool _busy = false;
   String? _message;
+
+  @override
+  void initState() {
+    super.initState();
+    _isSignup = widget.startSignup;
+  }
 
   @override
   void dispose() {
@@ -46,10 +64,16 @@ class _AuthScreenState extends State<AuthScreen> {
     if (!mounted) return;
     setState(() => _busy = false);
     if (error == null) {
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Ciao, ${auth.displayName}!')),
-      );
+      if (widget.fromWelcome) {
+        await ProgressService.instance.setWelcomeSeen();
+        if (!mounted) return;
+        Navigator.pushNamedAndRemoveUntil(context, '/', (_) => false);
+      } else {
+        Navigator.pop(context);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Ciao, ${auth.displayName}!')),
+        );
+      }
     } else {
       setState(() => _message = error);
     }

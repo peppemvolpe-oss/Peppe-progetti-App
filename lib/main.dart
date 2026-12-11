@@ -8,6 +8,7 @@ import 'screens/multiplayer_game_screen.dart';
 import 'screens/scacchio_game_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/theme_picker_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'services/progress_service.dart';
 
 Future<void> main() async {
@@ -36,27 +37,38 @@ class PeppeProgettiApp extends StatefulWidget {
 class _PeppeProgettiAppState extends State<PeppeProgettiApp> {
   @override
   Widget build(BuildContext context) {
-    final dark = ProgressService.instance.darkMode;
-    return MaterialApp(
-      title: 'Peppe Progetti',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF7C3AED),
-          brightness: dark ? Brightness.dark : Brightness.light,
-        ),
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-      ),
-      initialRoute: '/',
-      routes: {
-        '/': (_) => const HomeScreen(),
-        '/classici': (_) => const ClassicGameScreen(),
-        '/scacchio': (_) => const ScacchioGameScreen(),
-        '/multi': (_) => const MultiplayerGameScreen(),
-        '/temi': (_) => const ThemePickerScreen(),
-        '/impostazioni': (_) => const SettingsScreen(),
-        '/accedi': (_) => const AuthScreen(),
+    // L'aspetto (tema chiaro/scuro, colore dell'app) si aggiorna subito
+    // quando chi usa l'app lo cambia dalle Impostazioni.
+    return ValueListenableBuilder<int>(
+      valueListenable: ProgressService.instance.appearanceVersion,
+      builder: (context, _, __) {
+        final progress = ProgressService.instance;
+        return MaterialApp(
+          title: 'Peppe Progetti',
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+              seedColor: progress.appColor,
+              brightness:
+                  progress.darkMode ? Brightness.dark : Brightness.light,
+            ),
+            useMaterial3: true,
+            fontFamily: 'Roboto',
+          ),
+          initialRoute: '/',
+          routes: {
+            // Alla prima apertura si vede la presentazione, poi la Home.
+            '/': (_) => progress.welcomeSeen
+                ? const HomeScreen()
+                : const WelcomeScreen(),
+            '/classici': (_) => const ClassicGameScreen(),
+            '/scacchio': (_) => const ScacchioGameScreen(),
+            '/multi': (_) => const MultiplayerGameScreen(),
+            '/temi': (_) => const ThemePickerScreen(),
+            '/impostazioni': (_) => const SettingsScreen(),
+            '/accedi': (_) => const AuthScreen(),
+          },
+        );
       },
     );
   }

@@ -1,4 +1,6 @@
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../theme/app_colors.dart';
 import '../theme/board_themes.dart';
 
 /// Progresso salvato sul telefono: partite, tempo di gioco, tema scelto.
@@ -20,8 +22,14 @@ class ProgressService {
   static const _kClassicWins = 'classicWins';
   static const _kScacchioWins = 'scacchioWins';
   static const _kMultiWins = 'multiWins';
+  static const _kWelcomeSeen = 'welcomeSeen';
+  static const _kAppColorId = 'appColorId';
 
   SharedPreferences? _prefs;
+
+  /// Notifica i cambi di aspetto (tema chiaro/scuro, colore dell'app)
+  /// così la schermata principale si aggiorna subito.
+  final ValueNotifier<int> appearanceVersion = ValueNotifier<int>(0);
 
   Future<void> init() async {
     _prefs ??= await SharedPreferences.getInstance();
@@ -53,6 +61,23 @@ class ProgressService {
 
   bool get darkMode => _p.getBool(_kDarkMode) ?? true;
 
+  /// La schermata di presentazione è già stata vista.
+  bool get welcomeSeen => _p.getBool(_kWelcomeSeen) ?? false;
+
+  Future<void> setWelcomeSeen() async {
+    await _p.setBool(_kWelcomeSeen, true);
+  }
+
+  /// Colore principale dell'app scelto da chi la usa.
+  String get appColorId => _p.getString(_kAppColorId) ?? 'viola';
+
+  Color get appColor => appColorById(appColorId).color;
+
+  Future<void> setAppColor(String id) async {
+    await _p.setString(_kAppColorId, id);
+    appearanceVersion.value++;
+  }
+
   Future<void> setBoardTheme(String id) async {
     await _p.setString(_kTheme, id);
   }
@@ -63,6 +88,7 @@ class ProgressService {
 
   Future<void> setDarkMode(bool value) async {
     await _p.setBool(_kDarkMode, value);
+    appearanceVersion.value++;
   }
 
   /// Temi sbloccati in base al progresso attuale.
@@ -134,6 +160,10 @@ class ProgressService {
     }
     final dark = values['darkMode'];
     if (dark is bool) await _p.setBool(_kDarkMode, dark);
+    final appColor = values['appColorId'];
+    if (appColor is String && appColor.isNotEmpty) {
+      await _p.setString(_kAppColorId, appColor);
+    }
   }
 
   /// Valori da inviare al cloud.
@@ -146,6 +176,7 @@ class ProgressService {
       'boardThemeId': boardThemeId,
       'pieceStyle': pieceStyle.name,
       'darkMode': darkMode,
+      'appColorId': appColorId,
       'gamesPlayed': gamesPlayed,
       'gamesWon': gamesWon,
       'playMinutes': playMinutes,

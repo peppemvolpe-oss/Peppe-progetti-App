@@ -82,6 +82,28 @@ class AuthService {
     }
   }
 
+  /// Cambia il nickname dell'account e lo salva anche in cloud.
+  /// Ritorna null se è andato tutto bene, altrimenti il messaggio d'errore.
+  Future<String?> updateNickname(String nickname) async {
+    final name = nickname.trim();
+    if (name.isEmpty) return 'Scrivi un nickname.';
+    if (name.length > 30) {
+      return 'Nickname troppo lungo: massimo 30 caratteri.';
+    }
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return 'Accedi prima con il tuo account.';
+      await user.updateDisplayName(name);
+      await user.reload();
+      await CloudProfileService.instance.syncToCloud();
+      return null;
+    } on FirebaseAuthException catch (e) {
+      return _message(e);
+    } catch (_) {
+      return 'Salvataggio non riuscito. Controlla la connessione.';
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await FirebaseAuth.instance.signOut();

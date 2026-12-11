@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/progress_service.dart';
+import '../services/update_service.dart';
 
 /// Home dell'app: logo volpe, i tre giochi, barra in basso.
 /// Tocca un gioco e si apre direttamente dentro l'app, senza browser.
@@ -13,6 +14,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    // All'apertura controlla se c'è una versione più nuova,
+    // senza bloccare l'app se il controllo fallisce.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      UpdateService.checkForUpdate(context);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,9 +102,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Ciao Peppe!',
-                        style: TextStyle(
+                      Text(
+                        // Saluto con il nickname di chi ha fatto l'accesso,
+                        // neutro se non si è entrati: mai un nome fisso.
+                        AuthService.instance.isSignedIn
+                            ? 'Ciao ${AuthService.instance.displayName}!'
+                            : 'Ciao!',
+                        style: const TextStyle(
                             fontSize: 20, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
@@ -197,6 +212,10 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
+        if (auth.isSignedIn) ...[
+          const SizedBox(height: 12),
+          _NicknameEditor(onSaved: () => setState(() {})),
+        ],
         const SizedBox(height: 12),
         FilledButton(
           onPressed: () => Navigator.pushNamed(context, '/accedi'),
@@ -247,6 +266,84 @@ class _HomeScreenState extends State<HomeScreen> {
               const Icon(Icons.chevron_right),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cambio del nickname dal Profilo: aggiorna l'account e il profilo cloud.
+class _NicknameEditor extends StatefulWidget {
+  const _NicknameEditor({required this.onSaved});
+
+  final VoidCallback onSaved;
+
+  @override
+  State<_NicknameEditor> createState() => _NicknameEditorState();
+}
+
+class _NicknameEditorState extends State<_NicknameEditor> {
+  late final TextEditingController _controller;
+  String? _message;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller =
+        TextEditingController(text: AuthService.instance.displayName);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final error = await AuthService.instance.updateNickname(_controller.text);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = error ?? 'Nickname aggiornato.';
+    });
+    if (error == null) widget.onSaved();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Il tuo nickname',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _controller,
+              decoration: const InputDecoration(
+                labelText: 'Nickname',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? 'Attendi...' : 'Salva nickname'),
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 8),
+              Text(_message!),
+            ],
+          ],
         ),
       ),
     );
