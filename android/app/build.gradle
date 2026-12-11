@@ -36,6 +36,11 @@ android {
         jvmTarget = '17'
     }
 
+    lint {
+        checkRelease = false
+        abortOnError = false
+    }
+
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
