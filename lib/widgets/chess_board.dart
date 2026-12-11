@@ -140,7 +140,8 @@ class ChessBoardWidget extends StatelessWidget {
                       );
                     },
                     child: Text(
-                      glyphFor(piece.symbol, pieceStyle),
+                      glyphFor(piece.symbol, pieceStyle,
+                          isWhite: piece.white),
                       key: ValueKey(
                           '${piece.symbol}_${piece.white}_${piece.type}'),
                       style: TextStyle(

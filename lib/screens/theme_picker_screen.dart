@@ -211,10 +211,10 @@ class _MiniBoard extends StatelessWidget {
   static const _glyphs = <(int, int, String)>[
     (0, 0, '♜'),
     (0, 7, '♞'),
-    (7, 0, '♞'),
-    (7, 7, '♜'),
+    (7, 0, '♘'),
+    (7, 7, '♖'),
     (0, 3, '♚'),
-    (7, 4, '♚'),
+    (7, 4, '♔'),
   ];
 
   @override
@@ -291,7 +291,7 @@ class _PieceStyleCard extends StatelessWidget {
               Text(
                 [
                   for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
-                    glyphFor(type, style),
+                    glyphFor(type, style, isWhite: true),
                 ].join(' '),
                 style: const TextStyle(fontSize: 15),
                 textAlign: TextAlign.center,

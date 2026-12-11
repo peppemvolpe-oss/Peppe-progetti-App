@@ -165,7 +165,9 @@ class _Square extends StatelessWidget {
           children: [
             if (piece != null)
               Text(
-                glyphFor(piece!.type, pieceStyle),
+                // Multigiocatore: i pezzi usano il glifo pieno,
+                // colorato con il colore del giocatore.
+                glyphFor(piece!.type, pieceStyle, isWhite: false),
                 style: TextStyle(
                   fontSize: fontSize,
                   height: 1,

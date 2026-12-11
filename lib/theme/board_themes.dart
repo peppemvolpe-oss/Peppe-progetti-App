@@ -121,39 +121,30 @@ BoardTheme themeById(String id) {
 /// Stili dei pezzi: glifi Unicode pieni, contorno o lettere semplici.
 enum PieceStyle { classico, contorno, semplice }
 
-const Map<String, Map<PieceStyle, String>> pieceGlyphs = {
-  'K': {
-    PieceStyle.classico: '♚',
-    PieceStyle.contorno: '♔',
-    PieceStyle.semplice: 'K',
-  },
-  'Q': {
-    PieceStyle.classico: '♛',
-    PieceStyle.contorno: '♕',
-    PieceStyle.semplice: 'Q',
-  },
-  'R': {
-    PieceStyle.classico: '♜',
-    PieceStyle.contorno: '♖',
-    PieceStyle.semplice: 'R',
-  },
-  'B': {
-    PieceStyle.classico: '♝',
-    PieceStyle.contorno: '♗',
-    PieceStyle.semplice: 'B',
-  },
-  'N': {
-    PieceStyle.classico: '♞',
-    PieceStyle.contorno: '♘',
-    PieceStyle.semplice: 'N',
-  },
-  'P': {
-    PieceStyle.classico: '♟',
-    PieceStyle.contorno: '♙',
-    PieceStyle.semplice: 'P',
-  },
+/// Glifi dei pezzi bianchi (contorno) e neri (pieni).
+/// I pezzi bianchi DEVONO usare i glifi bianchi: con i glifi neri
+/// i pedoni bianchi risultavano neri come quelli neri.
+const Map<String, String> whitePieceGlyphs = {
+  'K': '♔',
+  'Q': '♕',
+  'R': '♖',
+  'B': '♗',
+  'N': '♘',
+  'P': '♙',
 };
 
-String glyphFor(String type, PieceStyle style) {
-  return pieceGlyphs[type]?[style] ?? type;
+const Map<String, String> blackPieceGlyphs = {
+  'K': '♚',
+  'Q': '♛',
+  'R': '♜',
+  'B': '♝',
+  'N': '♞',
+  'P': '♟',
+};
+
+String glyphFor(String type, PieceStyle style, {bool isWhite = false}) {
+  if (style == PieceStyle.semplice) return type;
+  return isWhite
+      ? (whitePieceGlyphs[type] ?? type)
+      : (blackPieceGlyphs[type] ?? type);
 }
