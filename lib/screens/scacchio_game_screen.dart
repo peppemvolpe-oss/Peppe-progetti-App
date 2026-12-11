@@ -802,6 +802,7 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
           inCheckSquare: inCheck ? king : null,
           orientationWhite: _orientationWhite,
           showSeam: true,
+          boardOffset: _engine.offset,
           onSquareTap: _onSquareTap,
         ),
         const SizedBox(height: 12),
