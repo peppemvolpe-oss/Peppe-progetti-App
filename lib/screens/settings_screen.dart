@@ -1,0 +1,185 @@
+import 'package:flutter/material.dart';
+
+import '../services/auth_service.dart';
+import '../services/cloud_profile_service.dart';
+import '../services/progress_service.dart';
+
+/// Impostazioni dell'app: aspetto, salvataggio cloud, statistiche
+/// e informazioni sull'app.
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key});
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen> {
+  bool _syncing = false;
+
+  ProgressService get _progress => ProgressService.instance;
+  AuthService get _auth => AuthService.instance;
+
+  Future<void> _syncNow() async {
+    if (!_auth.isSignedIn) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Accedi per sincronizzare il salvataggio cloud.'),
+        ),
+      );
+      return;
+    }
+    setState(() => _syncing = true);
+    final ok = await CloudProfileService.instance.syncToCloud();
+    if (!mounted) return;
+    setState(() => _syncing = false);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Sincronizzazione riuscita.'
+              : 'Sincronizzazione non riuscita. Controlla la connessione.',
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = _progress;
+    final firebaseOk = _auth.firebaseConfigured;
+    final signedIn = _auth.isSignedIn;
+    final cloudActive = firebaseOk && signedIn;
+    final cloudSubtitle = !firebaseOk
+        ? 'Non attivo: configura Firebase'
+        : !signedIn
+        ? 'Non attivo: accedi per attivarlo'
+        : 'Attivo — i progressi sono salvati in cloud';
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Impostazioni')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const _SectionTitle('Aspetto'),
+          SwitchListTile(
+            title: const Text('Tema scuro'),
+            subtitle: const Text('Scuro o chiaro per tutta l\'app'),
+            value: progress.darkMode,
+            onChanged: (value) async {
+              await progress.setDarkMode(value);
+              setState(() {});
+              if (signedIn) {
+                CloudProfileService.instance.syncToCloud();
+              }
+            },
+          ),
+          const SizedBox(height: 16),
+          const _SectionTitle('Account e salvataggio'),
+          ListTile(
+            leading: const Icon(Icons.person),
+            title: const Text('Account'),
+            subtitle: Text(
+              signedIn ? _auth.displayName : 'Non hai effettuato l\'accesso',
+            ),
+          ),
+          ListTile(
+            leading: Icon(
+              cloudActive ? Icons.cloud_done : Icons.cloud_off,
+              color: cloudActive ? Colors.green : Colors.grey,
+            ),
+            title: const Text('Salvataggio cloud'),
+            subtitle: Text(cloudSubtitle),
+          ),
+          const SizedBox(height: 8),
+          FilledButton.icon(
+            onPressed: _syncing ? null : _syncNow,
+            icon: const Icon(Icons.sync),
+            label: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Text(
+                _syncing ? 'Sincronizzazione…' : 'Sincronizza ora',
+                style: const TextStyle(fontSize: 16),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          const _SectionTitle('Statistiche'),
+          _StatRow(label: 'Partite giocate', value: '${progress.gamesPlayed}'),
+          _StatRow(label: 'Partite vinte', value: '${progress.gamesWon}'),
+          _StatRow(label: 'Minuti di gioco', value: '${progress.playMinutes}'),
+          const Divider(),
+          _StatRow(
+            label: 'Scacchi classici',
+            value: '${progress.classicGames} partite',
+          ),
+          _StatRow(
+            label: 'SCACCHIO',
+            value: '${progress.scacchioGames} partite',
+          ),
+          _StatRow(
+            label: 'Multigiocatore',
+            value: '${progress.multiGames} partite',
+          ),
+          const SizedBox(height: 16),
+          const _SectionTitle('Info app'),
+          const ListTile(
+            leading: Icon(Icons.apps),
+            title: Text('Peppe Progetti'),
+            subtitle: Text('Versione 1.0.0'),
+          ),
+          const ListTile(
+            leading: Icon(Icons.favorite),
+            title: Text('Gratis, solo per Peppe'),
+            subtitle: Text('Niente pagamenti, niente pubblicità'),
+          ),
+          const SizedBox(height: 8),
+          const Card(
+            child: Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'I giochi restano anche sul sito web: puoi giocare sia dall\'app sia dal sito, con lo stesso account.',
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+class _StatRow extends StatelessWidget {
+  const _StatRow({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+      child: Row(
+        children: [
+          Expanded(child: Text(label)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+}
