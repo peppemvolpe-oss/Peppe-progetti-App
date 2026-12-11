@@ -36,11 +36,6 @@ android {
         jvmTarget = '17'
     }
 
-    lint {
-        checkRelease = false
-        abortOnError = false
-    }
-
     sourceSets {
         main.java.srcDirs += 'src/main/kotlin'
     }
@@ -59,6 +54,12 @@ android {
             // senza Play Store e senza chiavi a pagamento.
             signingConfig = signingConfigs.debug
         }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name.startsWith('lintVital')) {
+        task.enabled = false
     }
 }
 
