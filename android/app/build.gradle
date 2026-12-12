@@ -22,6 +22,19 @@ if (flutterVersionName == null) {
     flutterVersionName = '1.0.0'
 }
 
+def keyProperties = new Properties()
+def keyPropertiesFile = rootProject.file('key.properties')
+if (keyPropertiesFile.exists()) {
+    keyPropertiesFile.withReader('UTF-8') { reader ->
+        keyProperties.load(reader)
+    }
+}
+def releaseStoreFile = keyProperties.getProperty('storeFile') ?: System.getenv('KEYSTORE_PATH')
+def releaseStorePassword = keyProperties.getProperty('storePassword') ?: System.getenv('KEYSTORE_PASSWORD')
+def releaseKeyAlias = keyProperties.getProperty('keyAlias') ?: System.getenv('KEY_ALIAS')
+def releaseKeyPassword = keyProperties.getProperty('keyPassword') ?: System.getenv('KEY_PASSWORD')
+def hasReleaseKey = releaseStoreFile && releaseStorePassword && releaseKeyAlias && releaseKeyPassword
+
 android {
     namespace = "com.peppemvolpe.progetti"
     compileSdk = 36
@@ -48,11 +61,22 @@ android {
         versionName = flutterVersionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Firma debug: l'APK si installa direttamente sul telefono
-            // senza Play Store e senza chiavi a pagamento.
-            signingConfig = signingConfigs.debug
+            // Con la chiave stabile l'aggiornamento si installa sopra
+            // la versione precedente. Senza chiave, firma debug locale.
+            signingConfig = hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 }
