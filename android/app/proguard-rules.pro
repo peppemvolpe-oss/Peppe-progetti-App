@@ -31,5 +31,4 @@
 
 # Classi Google Play opzionali richiamate da Flutter per i componenti
 # differiti: l'app non usa asset pack ne installazione frazionata.
--dontwarn com.google.android.play.core.assetpacks.**
--dontwarn com.google.android.play.core.splitinstall.**
+-dontwarn com.google.android.play.core.**
