@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/chess_engine.dart';
 import '../theme/board_themes.dart';
+import 'chess_piece.dart';
 
 /// Scacchiera 8x8 riutilizzabile per Scacchi classici e SCACCHIO.
-/// I pezzi sono glifi Unicode colorati, le case hanno gli angoli
-/// arrotondati e la selezione è animata.
+/// I pezzi sono vettoriali (ChessPieceWidget), le case hanno gli
+/// angoli arrotondati e la selezione è animata.
 class ChessBoardWidget extends StatelessWidget {
   const ChessBoardWidget({
     super.key,
@@ -59,7 +60,6 @@ class ChessBoardWidget extends StatelessWidget {
         final minAbs = boardOffset < 0 ? boardOffset : 0;
         final size = constraints.maxWidth;
         final squareSize = size / cols;
-        final fontSize = squareSize * 0.74;
         return AspectRatio(
           aspectRatio: cols / 8,
           child: Stack(
@@ -73,7 +73,7 @@ class ChessBoardWidget extends StatelessWidget {
                         child: Row(
                           children: [
                             for (var dc = 0; dc < cols; dc++)
-                              _square(dr, dc, fontSize, cols, minAbs),
+                              _square(dr, dc, squareSize, cols, minAbs),
                           ],
                         ),
                       ),
@@ -98,7 +98,7 @@ class ChessBoardWidget extends StatelessWidget {
   }
 
   Widget _square(
-      int displayRow, int displayCol, double fontSize, int cols, int minAbs) {
+      int displayRow, int displayCol, double squareSize, int cols, int minAbs) {
     final r = orientationWhite ? displayRow : 7 - displayRow;
     // Colonna assoluta della cella mostrata.
     final abs = orientationWhite
@@ -139,97 +139,97 @@ class ChessBoardWidget extends StatelessWidget {
       radius = const BorderRadius.only(bottomRight: corner);
     }
 
+    final squareName = valid ? '${String.fromCharCode(97 + c)}${8 - r}' : '';
     return Expanded(
-      child: GestureDetector(
-        onTap: valid ? () => onSquareTap(r, c) : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          decoration: BoxDecoration(color: base, borderRadius: radius),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (piece != null)
-                Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    transitionBuilder: (child, animation) {
-                      return ScaleTransition(
-                        scale: animation,
-                        child: child,
-                      );
-                    },
-                    child: Text(
-                      glyphFor(piece.symbol, pieceStyle,
-                          isWhite: piece.white),
-                      key: ValueKey(
-                          '${piece.symbol}_${piece.white}_${piece.type}'),
-                      style: TextStyle(
-                        fontSize: fontSize,
-                        height: 1.0,
-                        color: piece.white
-                            ? const Color(0xFFFFF6DB)
-                            : const Color(0xFF191919),
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.55),
-                            blurRadius: 2,
-                            offset: const Offset(0, 1),
-                          ),
-                        ],
+      child: Semantics(
+        button: valid,
+        label: valid
+            ? (piece == null
+                ? squareName
+                : '$squareName, ${ChessPieceWidget.italianNames[piece.symbol]} '
+                    '${piece.white ? 'bianco' : 'nero'}')
+            : null,
+        child: GestureDetector(
+          onTap: valid ? () => onSquareTap(r, c) : null,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            decoration: BoxDecoration(color: base, borderRadius: radius),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (piece != null)
+                  Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 180),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(
+                          scale: animation,
+                          child: child,
+                        );
+                      },
+                      child: ChessPieceWidget(
+                        key: ValueKey(
+                            '${piece.symbol}_${piece.white}_${piece.type}'),
+                        type: piece.symbol,
+                        isWhite: piece.white,
+                        size: squareSize,
+                        style: pieceStyle,
                       ),
                     ),
                   ),
-                ),
-              if (isTarget)
-                Center(
-                  child: Container(
-                    width: piece == null ? 14 : 30,
-                    height: piece == null ? 14 : 30,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: piece == null
-                          ? theme.accent.withValues(alpha: 0.75)
-                          : Colors.transparent,
-                      border: piece == null
-                          ? null
-                          : Border.all(
-                              color: theme.accent,
-                              width: 3,
-                            ),
+                if (isTarget)
+                  Center(
+                    child: Container(
+                      width:
+                          piece == null ? squareSize * 0.30 : squareSize * 0.88,
+                      height:
+                          piece == null ? squareSize * 0.30 : squareSize * 0.88,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: piece == null
+                            ? theme.accent.withValues(alpha: 0.75)
+                            : Colors.transparent,
+                        border: piece == null
+                            ? null
+                            : Border.all(
+                                color: theme.accent,
+                                width: 3,
+                              ),
+                      ),
                     ),
                   ),
-                ),
-              if (valid && r == (orientationWhite ? 7 : 0))
-                Positioned(
-                  right: 3,
-                  bottom: 1,
-                  child: Text(
-                    String.fromCharCode(97 + c),
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: (light ? theme.dark : theme.light)
-                          .withValues(alpha: 0.85),
+                if (valid && r == (orientationWhite ? 7 : 0))
+                  Positioned(
+                    right: 3,
+                    bottom: 1,
+                    child: Text(
+                      String.fromCharCode(97 + c),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: (light ? theme.dark : theme.light)
+                            .withValues(alpha: 0.85),
+                      ),
                     ),
                   ),
-                ),
-              // Numero di riga sulla prima casa di ogni metà.
-              if (valid &&
-                  ((r < 4 && abs == boardOffset) || (r >= 4 && abs == 0)))
-                Positioned(
-                  left: 3,
-                  top: 1,
-                  child: Text(
-                    '${8 - r}',
-                    style: TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: (light ? theme.dark : theme.light)
-                          .withValues(alpha: 0.85),
+                // Numero di riga sulla prima casa di ogni metà.
+                if (valid &&
+                    ((r < 4 && abs == boardOffset) || (r >= 4 && abs == 0)))
+                  Positioned(
+                    left: 3,
+                    top: 1,
+                    child: Text(
+                      '${8 - r}',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w600,
+                        color: (light ? theme.dark : theme.light)
+                            .withValues(alpha: 0.85),
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

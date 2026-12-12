@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
+import '../widgets/chess_piece.dart';
 
 /// Scelta del tema scacchiera e dello stile dei pezzi.
 /// Il tema scelto vale per tutte e tre le scacchiere insieme.
@@ -75,11 +76,11 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                   statusText: inUse
                       ? 'In uso'
                       : unlocked
-                      ? 'Tocca per usare'
-                      : theme.remainingText(
-                          _progress.gamesPlayed,
-                          _progress.playMinutes,
-                        ),
+                          ? 'Tocca per usare'
+                          : theme.remainingText(
+                              _progress.gamesPlayed,
+                              _progress.playMinutes,
+                            ),
                   onTap: () => _pickTheme(theme),
                 );
               },
@@ -144,9 +145,8 @@ class _ThemeCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: inUse
-            ? BorderSide(color: theme.accent, width: 2)
-            : BorderSide.none,
+        side:
+            inUse ? BorderSide(color: theme.accent, width: 2) : BorderSide.none,
       ),
       child: InkWell(
         onTap: onTap,
@@ -187,8 +187,8 @@ class _ThemeCard extends StatelessWidget {
                   color: inUse
                       ? theme.accent
                       : unlocked
-                      ? Colors.grey
-                      : Colors.orange,
+                          ? Colors.grey
+                          : Colors.orange,
                   fontWeight: inUse ? FontWeight.bold : FontWeight.normal,
                 ),
                 maxLines: 2,
@@ -208,50 +208,58 @@ class _MiniBoard extends StatelessWidget {
 
   final BoardTheme theme;
 
-  static const _glyphs = <(int, int, String)>[
-    (0, 0, '♜'),
-    (0, 7, '♞'),
-    (7, 0, '♘'),
-    (7, 7, '♖'),
-    (0, 3, '♚'),
-    (7, 4, '♔'),
+  static const _pieces = <(int, int, String, bool)>[
+    (0, 0, 'R', false),
+    (0, 7, 'N', false),
+    (7, 0, 'N', true),
+    (7, 7, 'R', true),
+    (0, 3, 'Q', false),
+    (0, 4, 'K', false),
+    (7, 3, 'Q', true),
+    (7, 4, 'K', true),
+    (1, 3, 'P', false),
+    (6, 4, 'P', true),
   ];
 
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
-      child: Column(
-        children: [
-          for (var r = 0; r < 8; r++)
-            Expanded(
-              child: Row(
-                children: [
-                  for (var c = 0; c < 8; c++)
-                    Expanded(
-                      child: Container(
-                        color: (r + c) % 2 == 0 ? theme.light : theme.dark,
-                        child: Center(
-                          child: Text(
-                            _glyphFor(r, c),
-                            style: TextStyle(fontSize: 11, color: theme.accent),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final cell = constraints.maxWidth / 8;
+          return Column(
+            children: [
+              for (var r = 0; r < 8; r++)
+                Expanded(
+                  child: Row(
+                    children: [
+                      for (var c = 0; c < 8; c++)
+                        Expanded(
+                          child: Container(
+                            color: (r + c) % 2 == 0 ? theme.light : theme.dark,
+                            child: Center(
+                              child: _pieceAt(r, c, cell),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-        ],
+                    ],
+                  ),
+                ),
+            ],
+          );
+        },
       ),
     );
   }
 
-  String _glyphFor(int r, int c) {
-    for (final (gr, gc, g) in _glyphs) {
-      if (gr == r && gc == c) return g;
+  Widget _pieceAt(int r, int c, double cell) {
+    for (final (pr, pc, type, isWhite) in _pieces) {
+      if (pr == r && pc == c) {
+        return ChessPieceWidget(type: type, isWhite: isWhite, size: cell);
+      }
     }
-    return '';
+    return const SizedBox.shrink();
   }
 }
 
@@ -267,10 +275,10 @@ class _PieceStyleCard extends StatelessWidget {
   final VoidCallback onTap;
 
   String get _label => switch (style) {
-    PieceStyle.classico => 'Classico',
-    PieceStyle.contorno => 'Contorno',
-    PieceStyle.semplice => 'Semplice',
-  };
+        PieceStyle.classico => 'Classico',
+        PieceStyle.contorno => 'Contorno',
+        PieceStyle.semplice => 'Semplice',
+      };
 
   @override
   Widget build(BuildContext context) {
@@ -288,13 +296,44 @@ class _PieceStyleCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
           child: Column(
             children: [
-              Text(
-                [
-                  for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
-                    glyphFor(type, style, isWhite: true),
-                ].join(' '),
-                style: const TextStyle(fontSize: 15),
-                textAlign: TextAlign.center,
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Column(
+                  children: [
+                    Container(
+                      color: const Color(0xFF6F8F5A),
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
+                            ChessPieceWidget(
+                              type: type,
+                              isWhite: true,
+                              size: 17,
+                              style: style,
+                            ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      color: const Color(0xFFECECD6),
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
+                            ChessPieceWidget(
+                              type: type,
+                              isWhite: false,
+                              size: 17,
+                              style: style,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 6),
               Text(

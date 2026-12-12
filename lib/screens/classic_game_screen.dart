@@ -11,6 +11,7 @@ import '../services/online_service.dart';
 import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_board.dart';
+import '../widgets/chess_piece.dart';
 import '../widgets/online_access_card.dart';
 
 enum _Mode { local, bot, online }
@@ -126,7 +127,8 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       },
     );
     if (code == null) {
-      if (mounted) _snack('Non è stato possibile creare la stanza. '
+      if (mounted)
+        _snack('Non è stato possibile creare la stanza. '
             'Controlla la connessione e riprova.'
             '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
       return;
@@ -164,11 +166,12 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       code: code,
     );
     if (seat < 0) {
-      if (mounted) _snack(AuthService.instance.diagnosticCode == 'nessuno'
+      if (mounted)
+        _snack(AuthService.instance.diagnosticCode == 'nessuno'
             ? 'Stanza non trovata o piena.'
             : 'Non è stato possibile entrare nella stanza. '
-                  'Controlla la connessione e riprova.'
-                  ' (codice: ${AuthService.instance.diagnosticCode})');
+                'Controlla la connessione e riprova.'
+                ' (codice: ${AuthService.instance.diagnosticCode})');
       return;
     }
     setState(() {
@@ -257,8 +260,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       final whiteWon = !_engine.whiteToMove;
       _finishGame(
         whiteWon: whiteWon,
-        result:
-            '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
+        result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
       );
     } else if (_engine.isStalemate) {
       _finishGame(whiteWon: null, result: 'Patta per stallo.');
@@ -350,25 +352,43 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
         title: const Text('Promozione'),
-        content: const Text('Scegli il pezzo per il pedone promosso.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(PieceType.queen),
-            child: const Text('Regina'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(PieceType.rook),
-            child: const Text('Torre'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(PieceType.bishop),
-            child: const Text('Alfiere'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(PieceType.knight),
-            child: const Text('Cavallo'),
-          ),
-        ],
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Scegli il pezzo per il pedone promosso.'),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                for (final (type, symbol, name) in const [
+                  (PieceType.queen, 'Q', 'Regina'),
+                  (PieceType.rook, 'R', 'Torre'),
+                  (PieceType.bishop, 'B', 'Alfiere'),
+                  (PieceType.knight, 'N', 'Cavallo'),
+                ])
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => Navigator.of(ctx).pop(type),
+                    child: Padding(
+                      padding: const EdgeInsets.all(6),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          ChessPieceWidget(
+                            type: symbol,
+                            isWhite: _engine.whiteToMove,
+                            size: 52,
+                            style: ProgressService.instance.pieceStyle,
+                          ),
+                          Text(name, style: const TextStyle(fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -378,8 +398,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       final whiteWon = !_engine.whiteToMove;
       _finishGame(
         whiteWon: whiteWon,
-        result:
-            '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
+        result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
       );
     } else if (_engine.isStalemate) {
       _finishGame(whiteWon: null, result: 'Patta per stallo.');
@@ -396,10 +415,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
 
   void _scheduleBot() {
     Future.delayed(const Duration(milliseconds: 700), () {
-      if (!mounted ||
-          _over ||
-          _mode != _Mode.bot ||
-          _engine.whiteToMove) {
+      if (!mounted || _over || _mode != _Mode.bot || _engine.whiteToMove) {
         return;
       }
       final move = ChessBot.pickMove(_engine, _botLevel, _random);
@@ -718,8 +734,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Text(
               status,
-              style: const TextStyle(
-                  fontSize: 17, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -739,8 +754,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                   ),
                   TextButton.icon(
                     onPressed: () {
-                      Clipboard.setData(
-                          ClipboardData(text: _roomCode!));
+                      Clipboard.setData(ClipboardData(text: _roomCode!));
                       _snack('Codice copiato.');
                     },
                     icon: const Icon(Icons.copy),

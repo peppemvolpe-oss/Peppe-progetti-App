@@ -118,33 +118,7 @@ BoardTheme themeById(String id) {
   );
 }
 
-/// Stili dei pezzi: glifi Unicode pieni, contorno o lettere semplici.
+/// Stili dei pezzi, disegnati in vettoriale da ChessPieceWidget:
+/// classico pieno con sfumatura, contorno con tratto marcato,
+/// semplice con la lettera in un disco.
 enum PieceStyle { classico, contorno, semplice }
-
-/// Glifi dei pezzi bianchi (contorno) e neri (pieni).
-/// I pezzi bianchi DEVONO usare i glifi bianchi: con i glifi neri
-/// i pedoni bianchi risultavano neri come quelli neri.
-const Map<String, String> whitePieceGlyphs = {
-  'K': '♔',
-  'Q': '♕',
-  'R': '♖',
-  'B': '♗',
-  'N': '♘',
-  'P': '♙',
-};
-
-const Map<String, String> blackPieceGlyphs = {
-  'K': '♚',
-  'Q': '♛',
-  'R': '♜',
-  'B': '♝',
-  'N': '♞',
-  'P': '♟',
-};
-
-String glyphFor(String type, PieceStyle style, {bool isWhite = false}) {
-  if (style == PieceStyle.semplice) return type;
-  return isWhite
-      ? (whitePieceGlyphs[type] ?? type)
-      : (blackPieceGlyphs[type] ?? type);
-}

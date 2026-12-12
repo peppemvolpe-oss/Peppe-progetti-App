@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../models/multiplayer_engine.dart';
 import '../theme/board_themes.dart';
+import 'chess_piece.dart';
 
 /// Scacchiera 12x12 riutilizzabile per gli Scacchi Multigiocatore.
-/// I pezzi sono glifi colorati con il colore del giocatore, le caselle
+/// I pezzi sono vettoriali, pieni nel colore del giocatore, le caselle
 /// chiare e scure vengono dal tema scelto. Niente WebView.
 class MultiplayerBoardWidget extends StatelessWidget {
   const MultiplayerBoardWidget({
@@ -53,7 +54,6 @@ class MultiplayerBoardWidget extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final cellSize = constraints.maxWidth / MultiplayerEngine.size;
-              final fontSize = cellSize * 0.62;
               final kingSquare = kingInCheckPlayer == null
                   ? null
                   : _kingSquare(kingInCheckPlayer!);
@@ -72,11 +72,10 @@ class MultiplayerBoardWidget extends StatelessWidget {
                                 players: players,
                                 theme: theme,
                                 pieceStyle: pieceStyle,
-                                fontSize: fontSize,
+                                cellSize: cellSize,
                                 isSelected: selected == (r, c),
                                 isLegalTarget: legalTargets.contains((r, c)),
-                                isLastMove:
-                                    lastMove != null &&
+                                isLastMove: lastMove != null &&
                                     ((lastMove!.fromRow == r &&
                                             lastMove!.fromCol == c) ||
                                         (lastMove!.toRow == r &&
@@ -118,7 +117,7 @@ class _Square extends StatelessWidget {
     required this.players,
     required this.theme,
     required this.pieceStyle,
-    required this.fontSize,
+    required this.cellSize,
     required this.isSelected,
     required this.isLegalTarget,
     required this.isLastMove,
@@ -132,7 +131,7 @@ class _Square extends StatelessWidget {
   final List<MpPlayer> players;
   final BoardTheme theme;
   final PieceStyle pieceStyle;
-  final double fontSize;
+  final double cellSize;
   final bool isSelected;
   final bool isLegalTarget;
   final bool isLastMove;
@@ -164,27 +163,22 @@ class _Square extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             if (piece != null)
-              Text(
-                // Multigiocatore: i pezzi usano il glifo pieno,
-                // colorato con il colore del giocatore.
-                glyphFor(piece!.type, pieceStyle, isWhite: false),
-                style: TextStyle(
-                  fontSize: fontSize,
-                  height: 1,
-                  color: Color(players[piece!.player].color),
-                  shadows: const [
-                    Shadow(
-                      color: Colors.black54,
-                      blurRadius: 2,
-                      offset: Offset(0, 1),
-                    ),
-                  ],
-                ),
+              ChessPieceWidget(
+                type: piece!.type,
+                isWhite:
+                    Color(players[piece!.player].color).computeLuminance() >
+                        0.45,
+                size: cellSize,
+                style: pieceStyle,
+                fillColor: Color(players[piece!.player].color),
+                semanticLabel:
+                    '${ChessPieceWidget.italianNames[piece!.type]} di '
+                    '${players[piece!.player].name}',
               ),
             if (isLegalTarget && !isCaptureTarget)
               Container(
-                width: fontSize * 0.45,
-                height: fontSize * 0.45,
+                width: cellSize * 0.30,
+                height: cellSize * 0.30,
                 decoration: BoxDecoration(
                   color: theme.accent.withValues(alpha: 0.75),
                   shape: BoxShape.circle,
