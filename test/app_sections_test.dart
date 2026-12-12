@@ -232,6 +232,21 @@ void main() {
       expect(find.text('Questo sito'), findsNothing);
       expect(find.text('Lo stai usando'), findsNothing);
       expect(find.textContaining('tube'), findsNothing);
+      expect(find.text('Chi sono'), findsNothing);
+      expect(find.textContaining('Grotte'), findsNothing);
+      expect(find.textContaining('receptionist'), findsNothing);
+
+      await tester.tap(find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ));
+      await tester.pump();
+      await tester.scrollUntilVisible(
+        find.textContaining('Sono Peppe: faccio giochi, app e disegni'),
+        300,
+      );
+      expect(find.textContaining('Sono Peppe: faccio giochi, app e disegni'),
+          findsOneWidget);
     });
   }
 }

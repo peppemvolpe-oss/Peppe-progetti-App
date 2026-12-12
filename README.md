@@ -1,10 +1,10 @@
 # Peppe Progetti
 
-App Android di Peppe Volpe. Si installa con il file APK, senza Play Store.
+App Android di Peppe. Si installa con il file APK, senza Play Store.
 
 Cinque sezioni, come sul sito:
 
-- Home: presentazione, ultimi post del blog e chi sono
+- Home: presentazione breve e ultimi post del blog
 - Giochi: Scacchi classici, Scacchi Multigiocatore e SCACCHIO, dentro l'app
 - Progetti: il sito dei progetti, disegni e pagine Instagram
 - Blog: i post sui progetti, con filtri per categoria

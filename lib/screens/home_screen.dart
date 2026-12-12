@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       overflow: TextOverflow.ellipsis,
                       style:
                           TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  Text('Grotte (AG) · Sicilia',
+                  Text('giochi, app e disegni',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11)),
@@ -345,8 +345,8 @@ class _HomePage extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               const Text(
-                'Faccio giochi, siti web e disegni a matita.\n\n'
-                'Prima raccoglievo solo le mie scacchiere, adesso qui c\'è la casa di tutto quello che creo: ogni cosa ha la sua sezione, e nel blog scrivo cosa sto facendo.',
+                'Faccio giochi, app e disegni a matita. '
+                'Qui li trovi tutti, e nel blog scrivo cosa sto facendo.',
                 style: TextStyle(color: Color(0xFFF3EAD6), height: 1.5),
               ),
               const SizedBox(height: 14),
@@ -368,7 +368,7 @@ class _HomePage extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               const Text(
-                'La volpe sono io: album da disegno, computer e caffè. Il cavallo dorato è solo uno dei tanti oggetti sulla scrivania.',
+                'La volpe è il mio simbolo.',
                 style: TextStyle(color: Color(0xFFF3EAD6), height: 1.4),
               ),
               const SizedBox(height: 10),
@@ -413,20 +413,12 @@ class _HomePage extends StatelessWidget {
         ],
       ),
       for (final post in blogPosts.take(2)) _PostCard(post: post),
-      const _Section('Chi sono'),
+      const _Section('Peppe'),
       const Text(
-        'Mi chiamo Giuseppe Maria Volpe, per tutti Peppe.\n\n'
-        'Vivo a Grotte, in provincia di Agrigento. Di lavoro faccio il receptionist in hotel e resort, anche portiere notturno: accoglienza, check-in e check-out, prenotazioni e pagamenti.\n\n'
-        'Nel tempo libero creo cose: siti web e giochi con HTML, CSS e JavaScript, e disegni a mano libera a matita e grafite. Mi piacciono i mondi fantasy, Il Signore degli Anelli e Harry Potter su tutti. La volpe è il mio simbolo: la trovi nelle mie pagine e in quasi tutti i miei progetti.',
+        'Sono Peppe: faccio giochi, app e disegni a matita. '
+        'Li trovi qui e su Instagram.',
         style: TextStyle(height: 1.5),
       ),
-      const SizedBox(height: 14),
-      const _Fact('Dove', 'Grotte (AG), Sicilia'),
-      const _Fact('Lavoro', 'Receptionist / front office in hotel e resort'),
-      const _Fact('Creo', 'Giochi, siti web e app con HTML, CSS e JavaScript'),
-      const _Fact(
-          'Disegno', 'Matita e grafite, anime e fantasy — @peppefoxx_drawings'),
-      const _Fact('Lingue', 'Italiano, inglese B1, francese base'),
       const SizedBox(height: 16),
       Wrap(spacing: 8, runSpacing: 8, children: [
         FilledButton(
@@ -456,31 +448,6 @@ class _HomePage extends StatelessWidget {
         ),
       ]),
     ]);
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact(this.label, this.value);
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(
-            width: 72,
-            child: Text(label,
-                style:
-                    const TextStyle(fontWeight: FontWeight.bold, color: _fox)),
-          ),
-          Expanded(child: Text(value)),
-        ],
-      ),
-    );
   }
 }
 
