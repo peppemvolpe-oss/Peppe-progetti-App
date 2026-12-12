@@ -43,19 +43,18 @@ class AuthService {
     return isSignedIn ? OnlineState.ready : OnlineState.signedOut;
   }
 
-  String get diagnosticCode =>
-      initErrorCode ?? lastErrorCode ?? 'nessuno';
+  String get diagnosticCode => initErrorCode ?? lastErrorCode ?? 'nessuno';
 
   String get email {
     try {
-      return FirebaseAuth.instance.currentUser?.email ?? '';
+      return FirebaseAuth.instance.currentUser?.email?.trim() ?? '';
     } catch (_) {
       return '';
     }
   }
 
   bool get isSignedIn {
-    if (!firebaseConfigured) return false;
+    if (!firebaseConfigured || !firebaseInitialized) return false;
     try {
       return FirebaseAuth.instance.currentUser != null;
     } catch (_) {
@@ -63,11 +62,34 @@ class AuthService {
     }
   }
 
+  /// Cambi reali dell'account Firebase (accesso, uscita, nickname):
+  /// la schermata account si aggiorna da sola, senza sessioni locali.
+  Stream<User?>? get userChanges {
+    if (!firebaseConfigured || !firebaseInitialized) return null;
+    try {
+      return FirebaseAuth.instance.userChanges();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String get uid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
+
   String get displayName {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user != null) {
-        return user.displayName ?? user.email?.split('@').first ?? 'Giocatore';
+        final name = user.displayName?.trim() ?? '';
+        if (name.isNotEmpty) return name;
+        final mail = user.email?.trim() ?? '';
+        if (mail.isNotEmpty) return mail.split('@').first;
+        return 'Giocatore';
       }
     } catch (_) {}
     return 'Ospite';
@@ -97,8 +119,7 @@ class AuthService {
     }
   }
 
-  Future<String?> signUp(
-      String username, String email, String password) async {
+  Future<String?> signUp(String username, String email, String password) async {
     try {
       final cred = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(email: email, password: password);
@@ -148,6 +169,52 @@ class AuthService {
     }
   }
 
+  /// Cambia la password: prima verifica quella attuale, poi imposta
+  /// la nuova. Ritorna null se è andato tutto bene.
+  Future<String?> changePassword(
+      String currentPassword, String newPassword) async {
+    final user = FirebaseAuth.instance.currentUser;
+    final mail = user?.email?.trim() ?? '';
+    if (user == null || mail.isEmpty) {
+      return 'Accedi prima con il tuo account.';
+    }
+    if (currentPassword.isEmpty) {
+      return 'Scrivi la password attuale.';
+    }
+    if (newPassword.length < 6) {
+      return 'La nuova password deve avere almeno 6 caratteri.';
+    }
+    if (newPassword == currentPassword) {
+      return 'La nuova password deve essere diversa da quella attuale.';
+    }
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: mail, password: currentPassword),
+      );
+      await user.updatePassword(newPassword);
+      lastErrorCode = null;
+      return null;
+    } on FirebaseAuthException catch (e) {
+      lastErrorCode = e.code;
+      switch (e.code) {
+        case 'wrong-password':
+        case 'invalid-credential':
+          return 'Password attuale non corretta: password non cambiata.';
+        case 'weak-password':
+          return 'Password troppo corta: almeno 6 caratteri.';
+        case 'requires-recent-login':
+          return 'Per sicurezza accedi di nuovo, poi riprova a '
+              'cambiare la password.';
+        case 'network-request-failed':
+          return 'Nessuna connessione. Riprova quando sei online.';
+        default:
+          return 'Cambio password non riuscito (${e.code}).';
+      }
+    } catch (_) {
+      return 'Cambio password non riuscito. Controlla la connessione.';
+    }
+  }
+
   Future<void> signOut() async {
     try {
       await FirebaseAuth.instance.signOut();
@@ -177,8 +244,6 @@ class AuthService {
 /// Nome locale dell'ospite, salvato sul telefono.
 class GuestName {
   static String get(String fallback) {
-    return ProgressService.instance.boardThemeId.isEmpty
-        ? fallback
-        : fallback;
+    return ProgressService.instance.boardThemeId.isEmpty ? fallback : fallback;
   }
 }

@@ -118,7 +118,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const _P(
             'Se mi mandi un\'idea salvo nome, titolo, descrizione, tipo '
             'di idea e, solo se la lasci, la tua email per risponderti. '
-            'Le idee le leggo solo io e non compaiono sul sito. '
+            'Le idee le leggo solo io e non vengono pubblicate. '
             'Non scrivere nelle idee dati sensibili tuoi o di altre persone.',
           ),
           const _H('Dove stanno i dati'),

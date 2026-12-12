@@ -52,14 +52,21 @@ class _HomeScreenState extends State<HomeScreen> {
                   width: 38, height: 38, fit: BoxFit.cover),
             ),
             const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('peppe.',
-                    style:
-                        TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                Text('Grotte (AG) · Sicilia', style: TextStyle(fontSize: 11)),
-              ],
+            const Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('peppe.',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  Text('Grotte (AG) · Sicilia',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11)),
+                ],
+              ),
             ),
           ],
         ),
@@ -85,30 +92,44 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        onDestinationSelected: _go,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(
-              icon: Icon(Icons.sports_esports_outlined), label: 'Giochi'),
-          NavigationDestination(
-              icon: Icon(Icons.folder_outlined), label: 'Progetti'),
-          NavigationDestination(
-              icon: Icon(Icons.article_outlined), label: 'Blog'),
-          NavigationDestination(
+      bottomNavigationBar: Theme(
+        // Etichette a 11: a 360px stanno tutte su una riga.
+        data: Theme.of(context).copyWith(
+          navigationBarTheme: const NavigationBarThemeData(
+            labelTextStyle: WidgetStatePropertyAll(
+              TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+            ),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          onDestinationSelected: _go,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.home_outlined), label: 'Home'),
+            NavigationDestination(
+                icon: Icon(Icons.sports_esports_outlined), label: 'Giochi'),
+            NavigationDestination(
+                icon: Icon(Icons.folder_outlined), label: 'Progetti'),
+            NavigationDestination(
+                icon: Icon(Icons.article_outlined), label: 'Blog'),
+            NavigationDestination(
               icon: Icon(Icons.lightbulb_outline),
-              label: "Proponi un'idea"),
-        ],
+              selectedIcon: Icon(Icons.lightbulb),
+              label: 'Proponi idea',
+              tooltip: "Proponi un'idea",
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 Future<void> _open(BuildContext context, String url) async {
-  final ok = await launchUrl(Uri.parse(url),
-      mode: LaunchMode.externalApplication);
+  final ok =
+      await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Non riesco ad aprire il link.')),
@@ -118,8 +139,18 @@ Future<void> _open(BuildContext context, String url) async {
 
 String _fmtDate(String iso) {
   const months = [
-    'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
-    'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'
+    'gennaio',
+    'febbraio',
+    'marzo',
+    'aprile',
+    'maggio',
+    'giugno',
+    'luglio',
+    'agosto',
+    'settembre',
+    'ottobre',
+    'novembre',
+    'dicembre'
   ];
   final p = iso.split('-');
   if (p.length != 3) return iso;
@@ -294,17 +325,14 @@ class _HomePage extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    auth.isSignedIn
-                        ? 'Ciao ${auth.displayName}!'
-                        : 'Ciao!',
+                    auth.isSignedIn ? 'Ciao ${auth.displayName}!' : 'Ciao!',
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
-                if (auth.isAdmin)
-                  const Chip(label: Text('Amministratore')),
+                if (auth.isAdmin) const Chip(label: Text('Amministratore')),
               ]),
               const SizedBox(height: 14),
               const Text(
@@ -318,7 +346,7 @@ class _HomePage extends StatelessWidget {
               const SizedBox(height: 10),
               const Text(
                 'Faccio giochi, siti web e disegni a matita.\n\n'
-                'Prima questo sito raccoglieva solo le mie scacchiere, adesso è la casa di tutto quello che creo: ogni cosa ha la sua pagina, e nel blog scrivo cosa sto facendo.',
+                'Prima raccoglievo solo le mie scacchiere, adesso qui c\'è la casa di tutto quello che creo: ogni cosa ha la sua sezione, e nel blog scrivo cosa sto facendo.',
                 style: TextStyle(color: Color(0xFFF3EAD6), height: 1.5),
               ),
               const SizedBox(height: 14),
@@ -327,14 +355,14 @@ class _HomePage extends StatelessWidget {
                     onPressed: () => go(1), child: const Text('Vedi i giochi')),
                 OutlinedButton(
                   onPressed: () => go(2),
-                  style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white),
+                  style:
+                      OutlinedButton.styleFrom(foregroundColor: Colors.white),
                   child: const Text('Gli altri progetti'),
                 ),
                 OutlinedButton(
                   onPressed: () => go(3),
-                  style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.white),
+                  style:
+                      OutlinedButton.styleFrom(foregroundColor: Colors.white),
                   child: const Text('Leggi il blog'),
                 ),
               ]),
@@ -365,7 +393,7 @@ class _HomePage extends StatelessWidget {
         icon: Icons.folder_outlined,
         title: 'Progetti',
         body:
-            'Me-tube, il mio lettore di video senza distrazioni, questo sito e i miei disegni a matita.',
+            'Il sito dei miei progetti, i miei disegni a matita e le pagine Instagram dove racconto tutto.',
         button: 'Vedi i progetti',
         onButton: () => go(2),
       ),
@@ -381,8 +409,7 @@ class _HomePage extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           const _Section('Ultimo dal blog'),
-          TextButton(
-              onPressed: () => go(3), child: const Text('Tutti i post')),
+          TextButton(onPressed: () => go(3), child: const Text('Tutti i post')),
         ],
       ),
       for (final post in blogPosts.take(2)) _PostCard(post: post),
@@ -546,7 +573,7 @@ class _ProjectsPage extends StatelessWidget {
       const _Title(
         'Gli altri progetti',
         sub:
-            'Non solo giochi. Qui trovi Me-tube, questo sito, i miei disegni e le pagine Instagram dove racconto tutto.',
+            'Non solo giochi. Qui trovi il sito dei miei progetti, i miei disegni e le pagine Instagram dove racconto tutto.',
       ),
       const _Section('Siti web'),
       const Text(
@@ -555,33 +582,19 @@ class _ProjectsPage extends StatelessWidget {
       ),
       const SizedBox(height: 12),
       _InfoCard(
-        icon: Icons.play_circle_outline,
-        title: 'Me-tube',
-        status: 'Online',
-        subtitle: 'Niente distrazioni, solo i tuoi video',
-        body:
-            'Me-tube è il mio lettore di video: incolli il link di un video di YouTube e lo guardi senza distrazioni, in una pagina pulita fatta da me. Ha i preferiti, la coda «Guarda dopo», la cronologia con le anteprime, la modalità cinema e il mini player, e si può installare sul telefono come un\'app.',
-        details: const [
-          'Come si usa: incolla il link del video e premi guarda',
-          'Extra: installabile come app, tema chiaro e scuro',
-        ],
-        button: 'Apri Me-tube',
-        onButton: () =>
-            _open(context, 'https://peppemvolpe-oss.github.io/Me-tube-/'),
-      ),
-      _InfoCard(
         icon: Icons.web_outlined,
-        title: 'Questo sito',
-        status: 'Lo stai usando',
-        subtitle: 'peppe — i miei progetti',
+        title: 'Il sito — Peppe, i miei progetti',
+        status: "Sei nell'app",
+        subtitle: 'La versione web, da aprire nel browser',
         body:
-            'Questo spazio raccoglie tutto quello che creo, diviso in pagine: giochi, progetti, blog e il modulo per proporre un\'idea, che mi arriva subito e leggo solo io. Si può anche installare sul telefono come un\'app, con l\'icona della volpe.',
+            'Tu sei nell\'app. Il sito raccoglie tutto quello che creo, diviso in pagine: giochi, progetti, blog e il modulo per proporre un\'idea, che mi arriva subito e leggo solo io.',
         details: const [
-          'Cosa fa: presenta i miei progetti e raccoglie le vostre idee',
-          'Extra: installabile come app su Android e iPhone',
+          'Cosa trovi: giochi, progetti, blog e idee',
+          "Extra: si apre fuori dall'app, nel browser",
         ],
-        button: 'Leggi il blog',
-        onButton: () => go(3),
+        button: 'Apri il sito',
+        onButton: () => _open(
+            context, 'https://peppemvolpe-oss.github.io/I-miei-progetti/'),
       ),
       OutlinedButton(
           onPressed: () => go(4), child: const Text("Proponi un'idea")),
@@ -775,8 +788,8 @@ class _IdeaPageState extends State<_IdeaPage> {
     final titolo = _titolo.text.trim();
     final descrizione = _descrizione.text.trim();
     if (nome.isEmpty || titolo.isEmpty || descrizione.isEmpty) {
-      setState(() =>
-          _message = 'Compila nome, titolo e descrizione, poi riprova.');
+      setState(
+          () => _message = 'Compila nome, titolo e descrizione, poi riprova.');
       return;
     }
     if (!AppFirebaseOptions.configured) {
@@ -804,7 +817,8 @@ class _IdeaPageState extends State<_IdeaPage> {
       _titolo.clear();
       _descrizione.clear();
       if (mounted) {
-        setState(() => _message = 'Idea inviata, grazie $nome! La leggo appena posso.');
+        setState(() =>
+            _message = 'Idea inviata, grazie $nome! La leggo appena posso.');
       }
     } catch (_) {
       if (mounted) {
@@ -826,7 +840,8 @@ class _IdeaPageState extends State<_IdeaPage> {
             "Un'app, un gioco o un sito web che vorresti vedere realizzato? Raccontamelo qui sotto: l'idea mi arriva subito e la leggo appena posso.",
       ),
       const _Section("Scrivimi la tua idea"),
-      const Text('Compila il modulo e premi Invia. Se lasci la tua email, ti rispondo.'),
+      const Text(
+          'Compila il modulo e premi Invia. Se lasci la tua email, ti rispondo.'),
       const SizedBox(height: 16),
       TextField(
         controller: _nome,
@@ -885,7 +900,7 @@ class _IdeaPageState extends State<_IdeaPage> {
       ],
       const SizedBox(height: 12),
       const Text(
-        "Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non compare da nessuna parte sul sito. Dettagli in Impostazioni, Informativa privacy.",
+        "Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non viene pubblicata. Dettagli in Impostazioni, Informativa privacy.",
         style: TextStyle(height: 1.45),
       ),
       const SizedBox(height: 12),
@@ -1011,9 +1026,12 @@ class _ProfilePageState extends State<_ProfilePage> {
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  if (auth.isAdmin)
-                    const Chip(label: Text('Amministratore')),
+                  if (auth.isAdmin) const Chip(label: Text('Amministratore')),
                 ]),
+                if (auth.isSignedIn && auth.email.isNotEmpty) ...[
+                  const SizedBox(height: 4),
+                  Text(auth.email),
+                ],
                 const SizedBox(height: 12),
                 Text('Partite giocate: ${progress.gamesPlayed}'),
                 Text('Partite vinte: ${progress.gamesWon}'),
@@ -1033,15 +1051,17 @@ class _ProfilePageState extends State<_ProfilePage> {
         FilledButton(
           onPressed: () => Navigator.pushNamed(context, '/accedi')
               .then((_) => setState(() {})),
-          child: Text(auth.isSignedIn ? 'Gestisci account' : 'Accedi'),
+          child: Text(auth.isSignedIn
+              ? 'Gestisci account: password ed eliminazione'
+              : 'Accedi'),
         ),
         const SizedBox(height: 12),
         Card(
           child: ListTile(
             leading: const Icon(Icons.palette_outlined),
             title: const Text('Temi scacchiera'),
-            subtitle:
-                const Text('Scegli i colori. Alcuni temi si sbloccano giocando.'),
+            subtitle: const Text(
+                'Scegli i colori. Alcuni temi si sbloccano giocando.'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/temi'),
           ),
@@ -1076,8 +1096,7 @@ class _NicknameEditorState extends State<_NicknameEditor> {
   @override
   void initState() {
     super.initState();
-    _controller =
-        TextEditingController(text: AuthService.instance.displayName);
+    _controller = TextEditingController(text: AuthService.instance.displayName);
   }
 
   @override

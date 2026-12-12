@@ -1,9 +1,12 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import '../services/account_deletion_service.dart';
 import '../services/auth_service.dart';
 import '../services/progress_service.dart';
 
 /// Accedi o crea account con email/password, come sul sito web.
 /// Senza account si gioca da ospite, solo in locale.
+/// Da loggato mostra solo l'account: niente form e niente testo ospite.
 class AuthScreen extends StatefulWidget {
   const AuthScreen({
     super.key,
@@ -48,8 +51,7 @@ class _AuthScreenState extends State<AuthScreen> {
     final auth = AuthService.instance;
     if (auth.onlineState == OnlineState.unavailable) {
       setState(() {
-        _message =
-            'Accesso online momentaneamente non disponibile. '
+        _message = 'Accesso online momentaneamente non disponibile. '
             'Puoi giocare in locale da ospite e riprovare tra poco.';
       });
       return;
@@ -83,116 +85,444 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Accedi')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          if (auth.onlineState == OnlineState.unavailable)
-            const Card(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Accesso online momentaneamente non disponibile. '
-                  'Puoi giocare in locale da ospite e riprovare tra poco.',
+    // Stato reale dell'account Firebase: accesso, uscita e cambio
+    // nickname aggiornano la schermata senza riaprirla.
+    return StreamBuilder<User?>(
+      stream: auth.userChanges,
+      builder: (context, _) {
+        final signedIn = auth.isSignedIn;
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(signedIn ? 'Il tuo account' : 'Accedi'),
+          ),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              if (signedIn) ...[
+                AccountStatusCard(
+                  displayName: auth.displayName,
+                  email: auth.email,
+                  isAdmin: auth.isAdmin,
+                  onSaveNickname: auth.updateNickname,
+                  onChangePassword: auth.changePassword,
+                  onResetPassword: () => auth.resetPassword(auth.email),
+                  onDeleteAccount: (password) async {
+                    final error = await AccountDeletionService.instance
+                        .deleteAccountAndData(password);
+                    if (error == null && mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Fatto: account e dati cancellati.'),
+                        ),
+                      );
+                    }
+                    return error;
+                  },
+                  onSignOut: () async {
+                    await auth.signOut();
+                    if (mounted) setState(() {});
+                  },
+                  onPrivacy: () => Navigator.pushNamed(context, '/privacy'),
                 ),
-              ),
-            ),
-          if (auth.isSignedIn) ...[
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Sei ${auth.displayName}',
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                    if (auth.isAdmin) const Chip(label: Text('Amministratore')),
-                    const SizedBox(height: 12),
-                    FilledButton(
-                      onPressed: () async {
-                        await auth.signOut();
-                        if (mounted) setState(() {});
-                      },
-                      child: const Text('Esci'),
+              ] else ...[
+                if (auth.onlineState == OnlineState.unavailable) ...[
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'Accesso online momentaneamente non disponibile. '
+                        'Puoi giocare in locale da ospite e riprovare tra poco.',
+                      ),
                     ),
-                  ],
+                  ),
+                  const SizedBox(height: 16),
+                ],
+                if (_isSignup)
+                  TextField(
+                    controller: _username,
+                    decoration: const InputDecoration(
+                      labelText: 'Nome giocatore',
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                if (_isSignup) const SizedBox(height: 12),
+                TextField(
+                  controller: _email,
+                  keyboardType: TextInputType.emailAddress,
+                  decoration: const InputDecoration(
+                    labelText: 'Email',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-            ),
-          ] else ...[
-            if (_isSignup)
-              TextField(
-                controller: _username,
-                decoration: const InputDecoration(
-                  labelText: 'Nome giocatore',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _password,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Password',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-            if (_isSignup) const SizedBox(height: 12),
-            TextField(
-              controller: _email,
-              keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(
-                labelText: 'Email',
-                border: OutlineInputBorder(),
-              ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _busy ? null : _submit,
+                  child: Text(_busy
+                      ? 'Attendi...'
+                      : _isSignup
+                          ? 'Crea account'
+                          : 'Accedi'),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => _isSignup = !_isSignup),
+                  child: Text(_isSignup
+                      ? 'Hai già un account? Accedi'
+                      : 'Non hai un account? Crealo'),
+                ),
+                TextButton(
+                  onPressed: () async {
+                    if (_email.text.trim().isEmpty) {
+                      setState(() => _message = 'Scrivi prima la tua email.');
+                      return;
+                    }
+                    final error = await auth.resetPassword(_email.text.trim());
+                    if (mounted) {
+                      setState(() => _message = error ??
+                          'Email di recupero inviata. Controlla la posta.');
+                    }
+                  },
+                  child: const Text('Ho dimenticato la password'),
+                ),
+                if (_message != null)
+                  Text(_message!, style: const TextStyle(color: Colors.red)),
+                const SizedBox(height: 16),
+                const GuestAccessNote(),
+                TextButton(
+                  onPressed: () => Navigator.pushNamed(context, '/privacy'),
+                  child: const Text('Informativa privacy'),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Gestione completa dell'account collegato: nickname, email propria,
+/// badge amministratore solo per l'account di Peppe, cambio password,
+/// reset via email, eliminazione account e uscita.
+class AccountStatusCard extends StatefulWidget {
+  const AccountStatusCard({
+    super.key,
+    required this.displayName,
+    required this.email,
+    required this.isAdmin,
+    required this.onSaveNickname,
+    required this.onChangePassword,
+    required this.onResetPassword,
+    required this.onDeleteAccount,
+    required this.onSignOut,
+    required this.onPrivacy,
+  });
+
+  final String displayName;
+  final String email;
+  final bool isAdmin;
+  final Future<String?> Function(String nickname) onSaveNickname;
+  final Future<String?> Function(String current, String next) onChangePassword;
+  final Future<String?> Function() onResetPassword;
+  final Future<String?> Function(String password) onDeleteAccount;
+  final VoidCallback onSignOut;
+  final VoidCallback onPrivacy;
+
+  @override
+  State<AccountStatusCard> createState() => _AccountStatusCardState();
+}
+
+class _AccountStatusCardState extends State<AccountStatusCard> {
+  late final TextEditingController _nickname;
+  final _currentPassword = TextEditingController();
+  final _newPassword = TextEditingController();
+  final _confirmPassword = TextEditingController();
+  bool _busy = false;
+  String? _message;
+  bool _messageIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nickname = TextEditingController(text: widget.displayName);
+  }
+
+  @override
+  void dispose() {
+    _nickname.dispose();
+    _currentPassword.dispose();
+    _newPassword.dispose();
+    _confirmPassword.dispose();
+    super.dispose();
+  }
+
+  void _show(String message, {bool error = false}) {
+    if (!mounted) return;
+    setState(() {
+      _message = message;
+      _messageIsError = error;
+    });
+  }
+
+  Future<void> _run(Future<String?> Function() action, String ok) async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final error = await action();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _show(error ?? ok, error: error != null);
+  }
+
+  Future<void> _changePassword() async {
+    final current = _currentPassword.text;
+    final next = _newPassword.text;
+    if (current.isEmpty) {
+      _show('Scrivi la password attuale.', error: true);
+      return;
+    }
+    if (next.length < 6) {
+      _show('La nuova password deve avere almeno 6 caratteri.', error: true);
+      return;
+    }
+    if (next != _confirmPassword.text) {
+      _show('Le due nuove password non coincidono.', error: true);
+      return;
+    }
+    if (next == current) {
+      _show('La nuova password deve essere diversa da quella attuale.',
+          error: true);
+      return;
+    }
+    await _run(
+      () => widget.onChangePassword(current, next),
+      'Password cambiata. Dalla prossima volta usa la nuova.',
+    );
+    if (mounted && !_messageIsError) {
+      _currentPassword.clear();
+      _newPassword.clear();
+      _confirmPassword.clear();
+    }
+  }
+
+  Future<void> _deleteFlow() async {
+    final passwordController = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Elimina i miei dati e il mio account'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Cancello profilo, idee inviate da loggato, stanze '
+              'collegate al tuo account e l\'account stesso. '
+              'Non si può annullare. Scrivi la tua password per confermare.',
             ),
             const SizedBox(height: 12),
             TextField(
-              controller: _password,
+              controller: passwordController,
               obscureText: true,
+              autofillHints: const [AutofillHints.password],
               decoration: const InputDecoration(
                 labelText: 'Password',
                 border: OutlineInputBorder(),
               ),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _submit,
-              child: Text(_busy
-                  ? 'Attendi...'
-                  : _isSignup
-                      ? 'Crea account'
-                      : 'Accedi'),
-            ),
-            TextButton(
-              onPressed: () => setState(() => _isSignup = !_isSignup),
-              child: Text(_isSignup
-                  ? 'Hai già un account? Accedi'
-                  : 'Non hai un account? Crealo'),
-            ),
-            TextButton(
-              onPressed: () async {
-                if (_email.text.trim().isEmpty) {
-                  setState(() => _message = 'Scrivi prima la tua email.');
-                  return;
-                }
-                final error =
-                    await auth.resetPassword(_email.text.trim());
-                if (mounted) {
-                  setState(() => _message =
-                      error ?? 'Email di recupero inviata. Controlla la posta.');
-                }
-              },
-              child: const Text('Ho dimenticato la password'),
-            ),
-            if (_message != null)
-              Text(_message!, style: const TextStyle(color: Colors.red)),
           ],
-          const SizedBox(height: 16),
-          const Text(
-            'Da ospite puoi giocare in locale con gli amici sullo stesso '
-            'telefono. Per l\'online serve un account.',
-            style: TextStyle(color: Colors.grey),
-          ),
+        ),
+        actions: [
           TextButton(
-            onPressed: () => Navigator.pushNamed(context, '/privacy'),
-            child: const Text('Informativa privacy'),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Annulla'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Elimina tutto'),
           ),
         ],
       ),
+    );
+    if (confirmed != true) return;
+    if (passwordController.text.isEmpty) {
+      _show('Scrivi la password per confermare l\'eliminazione.', error: true);
+      return;
+    }
+    await _run(
+      () => widget.onDeleteAccount(passwordController.text),
+      'Fatto: account e dati cancellati.',
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = Theme.of(context).colorScheme.error;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Sei connesso come',
+              style: TextStyle(color: Colors.grey),
+            ),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  widget.displayName,
+                  style: const TextStyle(
+                      fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                if (widget.isAdmin) const Chip(label: Text('Amministratore')),
+              ],
+            ),
+            if (widget.email.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(widget.email),
+            ],
+            const SizedBox(height: 10),
+            const Text(
+              'Puoi giocare online e i progressi si sincronizzano '
+              'con questo account.',
+              style: TextStyle(height: 1.45),
+            ),
+            const Divider(height: 32),
+            const Text('Cambia nickname',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _nickname,
+              maxLength: 30,
+              decoration: const InputDecoration(
+                labelText: 'Nickname',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            FilledButton(
+              onPressed: _busy
+                  ? null
+                  : () => _run(
+                        () => widget.onSaveNickname(_nickname.text.trim()),
+                        'Nickname aggiornato.',
+                      ),
+              child: const Text('Salva nickname'),
+            ),
+            const Divider(height: 32),
+            const Text('Cambia password',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _currentPassword,
+              obscureText: true,
+              autofillHints: const [AutofillHints.password],
+              decoration: const InputDecoration(
+                labelText: 'Password attuale',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _newPassword,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(
+                labelText: 'Nuova password (almeno 6 caratteri)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _confirmPassword,
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              decoration: const InputDecoration(
+                labelText: 'Ripeti la nuova password',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _busy ? null : _changePassword,
+              child: Text(_busy ? 'Attendi...' : 'Cambia password'),
+            ),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => _run(
+                        widget.onResetPassword,
+                        'Email di recupero inviata. Controlla la posta.',
+                      ),
+              child: const Text(
+                  'Oppure inviami un\'email per reimpostare la password'),
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _message!,
+                style: TextStyle(
+                  color: _messageIsError ? danger : null,
+                  height: 1.4,
+                ),
+              ),
+            ],
+            const Divider(height: 32),
+            TextButton(
+              onPressed: widget.onPrivacy,
+              child: const Text('Informativa privacy'),
+            ),
+            const SizedBox(height: 8),
+            const Text('Elimina account',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            const Text(
+              'Elimina definitivamente i tuoi dati e il tuo account. '
+              'Ti chiederò la password per confermare.',
+              style: TextStyle(height: 1.45),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: danger),
+              onPressed: _busy ? null : _deleteFlow,
+              icon: const Icon(Icons.delete_outline),
+              label: const Text('Elimina i miei dati e il mio account'),
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton(
+              onPressed: _busy ? null : widget.onSignOut,
+              child: const Text('Esci'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Nota mostrata solo a chi non ha effettuato l'accesso.
+class GuestAccessNote extends StatelessWidget {
+  const GuestAccessNote({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const Text(
+      'Da ospite puoi giocare in locale con gli amici sullo stesso '
+      'telefono. Per l\'online serve un account.',
+      style: TextStyle(color: Colors.grey),
     );
   }
 }

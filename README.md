@@ -6,7 +6,7 @@ Cinque sezioni, come sul sito:
 
 - Home: presentazione, ultimi post del blog e chi sono
 - Giochi: Scacchi classici, Scacchi Multigiocatore e SCACCHIO, dentro l'app
-- Progetti: Me-tube, questo sito, disegni e pagine Instagram
+- Progetti: il sito dei progetti, disegni e pagine Instagram
 - Blog: i post sui progetti, con filtri per categoria
 - Proponi un'idea: modulo per inviare un'idea, la legge solo Peppe
 
