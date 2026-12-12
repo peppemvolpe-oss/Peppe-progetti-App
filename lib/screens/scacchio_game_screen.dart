@@ -54,7 +54,6 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
   String _lastData = '';
   bool _opponentJoined = false;
   bool _leftRoom = false;
-  bool _iResigned = false;
   ScacchioRoomFormat _roomFormat = ScacchioRoomFormat.v2;
   String _roomStatus = 'waiting';
   bool _isHost = false;
@@ -173,7 +172,6 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       _lastData = initialData;
       _opponentJoined = false;
       _leftRoom = false;
-      _iResigned = false;
       _started = true;
       _over = false;
       _result = '';
@@ -223,7 +221,6 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       _lastData = '';
       _opponentJoined = info.guestJoined || !_isHost;
       _leftRoom = false;
-      _iResigned = false;
       _started = true;
       _over = false;
       _result = '';
@@ -674,7 +671,6 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
             'vince ${loserWhite ? 'il Nero' : 'il Bianco'}!';
     _engine.markOver(resultText);
     if (_mode == _Mode.online) {
-      _iResigned = true;
       await _pushState(
         _roomFormat == ScacchioRoomFormat.legacyApp ? 'finished' : 'over',
       );
@@ -712,7 +708,6 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       _roomCode = null;
       _mySeat = -1;
       _opponentJoined = false;
-      _iResigned = false;
       _engine.reset();
       _over = false;
       _result = '';
