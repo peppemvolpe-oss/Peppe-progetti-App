@@ -1,7 +1,7 @@
 name: peppe_progetti
-description: "Peppe Progetti — Scacchi classici, SCACCHIO e Scacchi Multigiocatore in un'unica app, gratis e solo per Peppe."
+description: "Peppe Progetti — giochi di scacchi, Me-tube, disegni e blog di Peppe Volpe in un'unica app."
 publish_to: "none"
-version: 1.0.4+5
+version: 1.0.5+6
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
