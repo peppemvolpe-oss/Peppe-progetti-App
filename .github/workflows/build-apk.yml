@@ -53,8 +53,8 @@ jobs:
 
       - name: Controlla il codice
         run: flutter analyze
-    - name: Esegui i test
-    run: flutter test
+      - name: Esegui i test
+        run: flutter test
 
       - name: Prepara firma stabile
         if: github.event_name == 'workflow_dispatch' && inputs.publish_release
