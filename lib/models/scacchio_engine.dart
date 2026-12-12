@@ -29,9 +29,8 @@ import 'chess_engine.dart';
 /// - Arrocco con sfasamento diverso da zero: il sito controlla torre e
 ///   case libere sulla scacchiera logica e le case attraversate dal Re
 ///   in coordinate assolute; qui si fa lo stesso.
-/// - Dopo una sincronizzazione online l'arrocco non è più disponibile:
-///   [ChessEngine.loadSerialized] segna tutti i pezzi come già mossi.
-///   È un limite del motore classico, non di questa classe.
+/// - La sincronizzazione online canonica v2 conserva arrocco,
+///   en passant e contatore delle 50 mosse, come il sito.
 class ScacchioEngine {
   ScacchioEngine() {
     reset();
@@ -56,6 +55,10 @@ class ScacchioEngine {
   bool? _lastShiftByWhite;
   int _lastShiftPrevOffset = 0;
 
+  /// Fine partita e risultato testuale, nello stesso formato del sito.
+  bool over = false;
+  String result = '';
+
   List<List<Piece?>> get board => engine.board;
 
   bool get whiteToMove => engine.whiteToMove;
@@ -66,6 +69,34 @@ class ScacchioEngine {
 
   int get lastShiftPrevOffset => _lastShiftPrevOffset;
 
+  int? get enPassantRow => _epRow;
+
+  int? get enPassantAbsCol => _epAbs;
+
+  /// Diritti di arrocco correnti, derivati da Re e Torri non mossi.
+  ({bool wK, bool wQ, bool bK, bool bQ}) get castling {
+    bool right(bool white, int rookCol) {
+      final row = white ? 7 : 0;
+      final king = board[row][4];
+      final rook = board[row][rookCol];
+      return king != null &&
+          king.type == PieceType.king &&
+          king.white == white &&
+          !king.moved &&
+          rook != null &&
+          rook.type == PieceType.rook &&
+          rook.white == white &&
+          !rook.moved;
+    }
+
+    return (
+      wK: right(true, 7),
+      wQ: right(true, 0),
+      bK: right(false, 7),
+      bQ: right(false, 0),
+    );
+  }
+
   void reset() {
     engine.reset();
     offset = 0;
@@ -73,6 +104,8 @@ class ScacchioEngine {
     _epAbs = null;
     _lastShiftByWhite = null;
     _lastShiftPrevOffset = 0;
+    over = false;
+    result = '';
   }
 
   /// Colonna assoluta di una casa logica: la metà superiore è spostata.
@@ -536,6 +569,68 @@ class ScacchioEngine {
     return (move: bestMove, shift: bestShift);
   }
 
+  void markOver(String resultText) {
+    over = true;
+    result = resultText;
+  }
+
+  /// Carica lo stato canonico condiviso con il sito, conservando
+  /// arrocco, en passant, contatore 50 mosse e fine partita.
+  void loadCanonical({
+    required List<List<Piece?>> newBoard,
+    required bool whiteToMove,
+    required int newOffset,
+    required ({bool wK, bool wQ, bool bK, bool bQ}) castlingRights,
+    required int? epRow,
+    required int? epAbs,
+    required int halfmove,
+    required bool? lastShiftByWhite,
+    required int lastShiftPrevOffset,
+    required bool isOver,
+    required String resultText,
+  }) {
+    engine.board = [
+      for (final row in newBoard) [for (final p in row) p?.copy()],
+    ];
+    // Tutti mossi, poi si riaprono solo i diritti di arrocco dichiarati
+    // e coerenti con Re e Torri sulle case iniziali.
+    for (final row in board) {
+      for (final p in row) {
+        p?.moved = true;
+      }
+    }
+    void openRight(bool white, int rookCol, bool allowed) {
+      if (!allowed) return;
+      final row = white ? 7 : 0;
+      final king = board[row][4];
+      final rook = board[row][rookCol];
+      if (king != null &&
+          king.type == PieceType.king &&
+          king.white == white &&
+          rook != null &&
+          rook.type == PieceType.rook &&
+          rook.white == white) {
+        king.moved = false;
+        rook.moved = false;
+      }
+    }
+
+    openRight(true, 7, castlingRights.wK);
+    openRight(true, 0, castlingRights.wQ);
+    openRight(false, 7, castlingRights.bK);
+    openRight(false, 0, castlingRights.bQ);
+    engine.whiteToMove = whiteToMove;
+    offset = newOffset.clamp(-maxShift, maxShift);
+    _epRow = epRow;
+    _epAbs = epAbs;
+    engine.halfmoveClock = halfmove < 0 ? 0 : halfmove;
+    _lastShiftByWhite = lastShiftByWhite;
+    _lastShiftPrevOffset =
+        lastShiftPrevOffset.clamp(-maxShift, maxShift);
+    over = isOver;
+    result = resultText;
+  }
+
   /// Serializzazione: quella del motore classico, più sfasamento e
   /// memoria anti-loop. Esempio: "rnbqkbnr/... w 2 w:1".
   String serialize() {
@@ -561,6 +656,8 @@ class ScacchioEngine {
     }
     _epRow = null;
     _epAbs = null;
+    over = false;
+    result = '';
   }
 
   ({

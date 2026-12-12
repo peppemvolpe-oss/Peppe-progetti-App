@@ -5,14 +5,14 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
+import '../models/scacchio_online.dart';
 import 'auth_service.dart';
 
 /// Stanze online su Firebase Realtime Database, progetto scacchio-f27a6.
 /// Nodi (come il sito web):
-/// - rooms/<CODICE>         SCACCHIO
+/// - rooms/<CODICE>         SCACCHIO, schema canonico v2 condiviso col sito
 /// - mp-rooms/<CODICE>      Scacchi Multigiocatore
-/// - classic-rooms/<CODICE> Scacchi classici (nuovo nodo, stesso formato)
-/// Ogni stanza: hostUid, seats, status, rev, ply, ts, data (JSON string).
+/// - classic-rooms/<CODICE> Scacchi classici
 /// Se Firebase non è configurato, ogni chiamata ritorna un errore chiaro
 /// e l'app non va in crash.
 class OnlineService {
@@ -139,6 +139,121 @@ class OnlineService {
       AuthService.lastErrorCode = 'database-unknown';
       return -1;
     }
+  }
+
+  /// Crea una stanza SCACCHIO canonica v2, leggibile dal sito attuale.
+  /// [hostWhite] è il colore scelto da chi crea la stanza.
+  Future<String?> createScacchioRoom({
+    required String initialData,
+    required bool hostWhite,
+  }) async {
+    if (!available || _uid.isEmpty) return null;
+    AuthService.lastErrorCode = null;
+    try {
+      final code = makeRoomCode();
+      await _roomRef('rooms', code).set({
+        'v': 2,
+        'host': {'name': displayName, 'uid': _uid},
+        'hostUid': _uid,
+        'hostName': displayName,
+        'hostColor': hostWhite ? 'w' : 'b',
+        'status': 'waiting',
+        'rev': 0,
+        'ply': 0,
+        'ts': DateTime.now().millisecondsSinceEpoch,
+        'data': initialData,
+      });
+      await _indexRoom('rooms', code, hostWhite ? 0 : 1);
+      AuthService.lastErrorCode = null;
+      return code;
+    } on FirebaseException catch (e) {
+      AuthService.lastErrorCode = e.code;
+      return null;
+    } catch (_) {
+      AuthService.lastErrorCode = 'database-unknown';
+      return null;
+    }
+  }
+
+  /// Entra o rientra in una stanza SCACCHIO in qualunque formato noto.
+  /// Valida regole e dati prima di occupare il posto guest: una stanza
+  /// con regole speciali viene rifiutata senza scrivere nulla.
+  Future<({int seat, ScacchioRoomInfo info})?> joinScacchioRoom(
+    String code,
+  ) async {
+    if (!available || _uid.isEmpty) return null;
+    AuthService.lastErrorCode = null;
+    try {
+      final ref = _roomRef('rooms', code);
+      final snap = await ref.get();
+      if (!snap.exists || snap.value is! Map) return null;
+      final room = Map<String, dynamic>.from(snap.value as Map);
+      final info = ScacchioOnlineCodec.parseRoom(room);
+      ScacchioOnlineCodec.validateRoomData(info);
+      final existingSeat = info.seatFor(_uid);
+      if (existingSeat >= 0) {
+        await _indexRoom('rooms', code, existingSeat);
+        return (seat: existingSeat, info: info);
+      }
+      if (info.guestJoined) return null;
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final int seat;
+      if (info.format == ScacchioRoomFormat.legacyApp) {
+        seat = info.seatUids[0].isEmpty ? 0 : 1;
+        if (info.seatUids[seat].isNotEmpty) return null;
+        await ref.update({
+          'seats/$seat/name': displayName,
+          'seats/$seat/uid': _uid,
+          'ts': now,
+        });
+      } else {
+        seat = info.hostWhite ? 1 : 0;
+        await ref.update({
+          'guest': {'name': displayName, 'uid': _uid},
+          if (info.format == ScacchioRoomFormat.v2) 'guestUid': _uid,
+          'status': info.status == 'over' ? 'over' : 'playing',
+          'ts': now,
+        });
+      }
+      await _indexRoom('rooms', code, seat);
+      final updated = Map<String, dynamic>.from(room)
+        ..['guest'] = {'name': displayName, 'uid': _uid}
+        ..['guestUid'] = _uid
+        ..['status'] = info.status == 'over' ? 'over' : 'playing';
+      return (
+        seat: seat,
+        info: info.format == ScacchioRoomFormat.legacyApp
+            ? info
+            : ScacchioOnlineCodec.parseRoom(updated),
+      );
+    } on ScacchioRoomException {
+      rethrow;
+    } on FirebaseException catch (e) {
+      AuthService.lastErrorCode = e.code;
+      return null;
+    } catch (_) {
+      AuthService.lastErrorCode = 'database-unknown';
+      return null;
+    }
+  }
+
+  /// Uscita volontaria prima dell'inizio: l'host in attesa cancella
+  /// la propria stanza. A partita iniziata o finita il posto resta,
+  /// così identità, risultato e rientro restano possibili.
+  Future<void> leaveScacchioRoomBeforeStart(
+    String code, {
+    required bool isHost,
+    required String status,
+  }) async {
+    if (!available || _uid.isEmpty) return;
+    try {
+      if (isHost && status == 'waiting') {
+        await _roomRef('rooms', code).remove();
+        await FirebaseDatabase.instance
+            .ref('users/$_uid/roomIndex/rooms_$code')
+            .remove();
+      }
+    } catch (_) {}
   }
 
   /// Invia lo stato aggiornato (solo l'host o il giocatore di turno).

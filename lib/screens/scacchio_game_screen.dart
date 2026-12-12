@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../models/chess_engine.dart';
 import '../models/scacchio_engine.dart';
+import '../models/scacchio_online.dart';
 import '../services/auth_service.dart';
 import '../services/online_service.dart';
 import '../services/progress_service.dart';
@@ -54,6 +55,13 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
   bool _opponentJoined = false;
   bool _leftRoom = false;
   bool _iResigned = false;
+  ScacchioRoomFormat _roomFormat = ScacchioRoomFormat.v2;
+  String _roomStatus = 'waiting';
+  bool _isHost = false;
+  bool _createAsWhite = true;
+  ScacchioOpaqueData _opaque = ScacchioOpaqueData();
+  Map<String, dynamic>? _pendingLogEntry;
+  String _pendingNote = '';
   StreamSubscription<Map<String, dynamic>>? _roomSub;
 
   BoardTheme get _theme => ProgressService.instance.boardTheme;
@@ -75,7 +83,11 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     _roomSub?.cancel();
     _codeController.dispose();
     if (_mode == _Mode.online && _roomCode != null && !_leftRoom) {
-      OnlineService.instance.leaveRoom('rooms', _roomCode!, _mySeat);
+      OnlineService.instance.leaveScacchioRoomBeforeStart(
+        _roomCode!,
+        isHost: _isHost,
+        status: _roomStatus,
+      );
     }
     super.dispose();
   }
@@ -112,6 +124,18 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     });
   }
 
+  String _encodeOnlineData() {
+    if (_roomFormat == ScacchioRoomFormat.legacyApp) {
+      return _engine.serialize();
+    }
+    return ScacchioOnlineCodec.encode(_engine, opaque: _opaque);
+  }
+
+  void _applyDecoded(ScacchioDecodedState decoded) {
+    decoded.applyTo(_engine);
+    _opaque = decoded.opaque;
+  }
+
   Future<void> _createOnlineRoom() async {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     if (uid.isEmpty) {
@@ -120,31 +144,36 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
           : 'Accedi con il tuo account per giocare online.');
       return;
     }
-    final code = await OnlineService.instance.createRoom(
-      node: 'rooms',
-      initialData: _engine.serialize(),
-      seats: {
-        '0': {'uid': uid, 'name': OnlineService.instance.displayName},
-        '1': {'uid': '', 'name': ''},
-      },
+    _engine.reset();
+    _opaque = ScacchioOpaqueData(
+      history: [ScacchioOnlineCodec.encodeStateMap(_engine)],
+    );
+    _roomFormat = ScacchioRoomFormat.v2;
+    final initialData = _encodeOnlineData();
+    final code = await OnlineService.instance.createScacchioRoom(
+      initialData: initialData,
+      hostWhite: _createAsWhite,
     );
     if (code == null) {
-      if (mounted)
+      if (mounted) {
         _snack('Non è stato possibile creare la stanza. '
             'Controlla la connessione e riprova.'
             '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
+      }
       return;
     }
     setState(() {
-      _engine.reset();
       _mode = _Mode.online;
       _roomCode = code;
-      _mySeat = 0;
+      _mySeat = _createAsWhite ? 0 : 1;
+      _isHost = true;
+      _roomStatus = 'waiting';
       _ply = 0;
       _rev = 0;
-      _lastData = _engine.serialize();
+      _lastData = initialData;
       _opponentJoined = false;
       _leftRoom = false;
+      _iResigned = false;
       _started = true;
       _over = false;
       _result = '';
@@ -163,29 +192,38 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       _snack('Scrivi il codice della stanza.');
       return;
     }
-    final seat = await OnlineService.instance.joinRoom(
-      node: 'rooms',
-      code: code,
-    );
-    if (seat < 0) {
-      if (mounted)
+    ({int seat, ScacchioRoomInfo info})? joined;
+    try {
+      joined = await OnlineService.instance.joinScacchioRoom(code);
+    } on ScacchioRoomException catch (e) {
+      if (mounted) _snack(e.message);
+      return;
+    }
+    if (joined == null) {
+      if (mounted) {
         _snack(AuthService.instance.diagnosticCode == 'nessuno'
             ? 'Stanza non trovata o piena.'
             : 'Non è stato possibile entrare nella stanza. '
                 'Controlla la connessione e riprova.'
                 ' (codice: ${AuthService.instance.diagnosticCode})');
+      }
       return;
     }
+    final info = joined.info;
+    final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     setState(() {
-      _engine.reset();
       _mode = _Mode.online;
       _roomCode = code;
-      _mySeat = seat;
-      _ply = 0;
-      _rev = 0;
+      _mySeat = joined!.seat;
+      _roomFormat = info.format;
+      _roomStatus = info.status;
+      _isHost = info.isHost(uid);
+      _ply = info.ply;
+      _rev = info.rev;
       _lastData = '';
-      _opponentJoined = true;
+      _opponentJoined = info.guestJoined || !_isHost;
       _leftRoom = false;
+      _iResigned = false;
       _started = true;
       _over = false;
       _result = '';
@@ -195,7 +233,43 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       _lastMove = null;
       _startTime = DateTime.now();
     });
+    _applyRoomData(info, force: true);
     _listenRoom();
+  }
+
+  void _applyRoomData(ScacchioRoomInfo info, {bool force = false}) {
+    if (!force && info.rev <= _rev && info.data == _lastData) return;
+    if (!force && info.rev < _rev) return;
+    _roomStatus = info.status;
+    _opponentJoined = info.guestJoined;
+    if (info.data.isEmpty || info.data == _lastData) {
+      if (mounted) setState(() {});
+      _checkRemoteEnd(info.status);
+      return;
+    }
+    try {
+      if (info.format == ScacchioRoomFormat.legacyApp) {
+        _engine.loadSerialized(info.data);
+        _opaque = ScacchioOpaqueData();
+      } else {
+        _applyDecoded(ScacchioOnlineCodec.decode(info.data));
+      }
+    } on ScacchioRoomException catch (e) {
+      if (mounted) _snack(e.message);
+      return;
+    }
+    _lastData = info.data;
+    _rev = info.rev;
+    _ply = info.ply;
+    if (mounted) {
+      setState(() {
+        _selected = null;
+        _targets = {};
+        _selectionMoves = [];
+        _lastMove = null;
+      });
+    }
+    _checkRemoteEnd(info.status);
   }
 
   void _listenRoom() {
@@ -205,36 +279,19 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     _roomSub = OnlineService.instance.listenRoom('rooms', code).listen(
       (event) {
         if (!mounted || event.isEmpty) return;
-        final data = event['data'] as String?;
-        final status = event['status'] as String?;
-        final seats = event['seats'] as Map?;
-        var joined = _opponentJoined;
-        if (seats != null) {
-          final other = _mySeat == 0 ? '1' : '0';
-          final seat = seats[other] as Map?;
-          final uid = seat?['uid'] as String? ?? '';
-          joined = uid.isNotEmpty;
-        }
-        if (data != null && data.isNotEmpty && data != _lastData) {
-          _lastData = data;
+        final info = ScacchioOnlineCodec.parseRoom(event);
+        // Ingresso avversario e cambio stato possono arrivare con
+        // lo stesso rev: aggiorna presenza/stato senza riapplicare dati.
+        final presenceChanged = info.guestJoined != _opponentJoined ||
+            info.status != _roomStatus;
+        if (info.rev > _rev || info.data != _lastData) {
+          _applyRoomData(info);
+        } else if (presenceChanged) {
           setState(() {
-            _engine.loadSerialized(data);
-            _selected = null;
-            _targets = {};
-            _selectionMoves = [];
-            _lastMove = null;
-            _opponentJoined = joined;
+            _opponentJoined = info.guestJoined;
+            _roomStatus = info.status;
           });
-          _checkRemoteEnd(status);
-        } else if (joined != _opponentJoined) {
-          setState(() => _opponentJoined = joined);
-        } else if (status == 'finished' && !_over && !_iResigned) {
-          // L'avversario ha abbandonato senza muovere: la scacchiera
-          // non cambia, quindi arriva solo lo stato "finished".
-          _finishGame(
-            whiteWon: _mySeat == 0,
-            result: 'L\u2019avversario ha abbandonato. Hai vinto!',
-          );
+          _checkRemoteEnd(info.status);
         }
       },
     );
@@ -244,7 +301,8 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     if (_roomCode == null) return;
     _ply++;
     _rev++;
-    final data = _engine.serialize();
+    _roomStatus = status;
+    final data = _encodeOnlineData();
     _lastData = data;
     await OnlineService.instance.pushState(
       node: 'rooms',
@@ -258,18 +316,32 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
 
   void _checkRemoteEnd(String? status) {
     if (_over) return;
-    if (_engine.isCheckmate) {
+    if (_engine.over) {
+      final result = _engine.result.isNotEmpty
+          ? _engine.result
+          : 'Partita finita.';
+      final lower = result.toLowerCase();
+      final bool? whiteWon = lower.contains('vince il bianco') ||
+              lower.contains('bianco vince')
+          ? true
+          : lower.contains('vince il nero') || lower.contains('nero vince')
+              ? false
+              : null;
+      _finishGame(whiteWon: whiteWon, result: result);
+    } else if (_engine.isCheckmate) {
       final whiteWon = !_engine.whiteToMove;
       _finishGame(
         whiteWon: whiteWon,
         result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
       );
     } else if (_engine.isStalemate) {
-      _finishGame(whiteWon: null, result: 'Patta per stallo.');
+      _finishGame(
+          whiteWon: null,
+          result: 'Patta per stallo: nessuna mossa possibile.');
     } else if (_engine.isDrawByFiftyMoves) {
       _finishGame(
           whiteWon: null, result: 'Patta per la regola delle 50 mosse.');
-    } else if (status == 'finished') {
+    } else if (status == 'over' || status == 'finished') {
       _finishGame(
         whiteWon: _mySeat == 0,
         result: 'L\u2019avversario ha abbandonato. Hai vinto!',
@@ -338,6 +410,40 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     } else {
       move = candidates.first;
     }
+    final movingWhite = _engine.whiteToMove;
+    final moving = _engine.board[move.fromRow][move.fromCol];
+    final captured = move.isEnPassant ||
+        _engine.board[move.toRow][move.toCol] != null;
+    _pendingLogEntry = {
+      'kind': 'move',
+      'color': movingWhite ? 'w' : 'b',
+      'label': '${move.fromSquare}-${move.toSquare}',
+      'm': {
+        'fr': move.fromRow,
+        'fc': move.fromCol,
+        'tr': move.toRow,
+        'tax': _engine.absCol(move.toRow, move.toCol),
+        'promo': move.promotion == null
+            ? null
+            : switch (move.promotion!) {
+                PieceType.queen => 'q',
+                PieceType.rook => 'r',
+                PieceType.bishop => 'b',
+                PieceType.knight => 'n',
+                _ => null,
+              },
+        'cap': captured,
+        'ep': move.isEnPassant,
+        'castle': move.isCastleKingside
+            ? 'K'
+            : move.isCastleQueenside
+                ? 'Q'
+                : null,
+        'dbl': moving?.type == PieceType.pawn &&
+            (move.toRow - move.fromRow).abs() == 2,
+      },
+    };
+    _pendingNote = '${move.fromSquare}-${move.toSquare}';
     setState(() {
       _engine.makeMove(move);
       _lastMove = move;
@@ -399,12 +505,21 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     if (_over) return;
     if (_mode == _Mode.bot && !_engine.whiteToMove) return;
     if (_mode == _Mode.online && !_isMyTurn) return;
+    final shiftWhite = _engine.whiteToMove;
     final ok = _engine.applyShift(delta);
     if (!ok) {
       final reason = _engine.shiftBlockReason(delta);
       if (reason != null) _snack(reason);
       return;
     }
+    _pendingLogEntry = {
+      'kind': 'shift',
+      'color': shiftWhite ? 'w' : 'b',
+      'label': delta > 0 ? 'Spostamento a destra' : 'Spostamento a sinistra',
+      'd': delta,
+    };
+    _pendingNote =
+        delta > 0 ? 'Spostamento a destra' : 'Spostamento a sinistra';
     setState(() {
       _lastMove = null;
       _selected = null;
@@ -415,22 +530,42 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
   }
 
   void _afterMove() {
+    String? endResult;
+    bool? endWhiteWon;
     if (_engine.isCheckmate) {
-      final whiteWon = !_engine.whiteToMove;
-      _finishGame(
-        whiteWon: whiteWon,
-        result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
-      );
+      endWhiteWon = !_engine.whiteToMove;
+      endResult =
+          '${endWhiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!';
     } else if (_engine.isStalemate) {
-      _finishGame(whiteWon: null, result: 'Patta per stallo.');
+      endResult = 'Patta per stallo: nessuna mossa possibile.';
     } else if (_engine.isDrawByFiftyMoves) {
-      _finishGame(
-          whiteWon: null, result: 'Patta per la regola delle 50 mosse.');
+      endResult = 'Patta per la regola delle 50 mosse.';
+    }
+    if (endResult != null) {
+      _engine.markOver(endResult);
+    }
+    if (_mode == _Mode.online &&
+        _roomFormat != ScacchioRoomFormat.legacyApp &&
+        _pendingLogEntry != null) {
+      _opaque = ScacchioOnlineCodec.appendAction(
+        _engine,
+        _opaque,
+        logEntry: _pendingLogEntry!,
+        note: _pendingNote,
+      );
+    }
+    _pendingLogEntry = null;
+    _pendingNote = '';
+    if (_mode == _Mode.online) {
+      final legacy = _roomFormat == ScacchioRoomFormat.legacyApp;
+      _pushState(endResult != null
+          ? (legacy ? 'finished' : 'over')
+          : 'playing');
+    }
+    if (endResult != null) {
+      _finishGame(whiteWon: endWhiteWon, result: endResult);
     } else if (_mode == _Mode.bot && !_engine.whiteToMove) {
       _scheduleBot();
-    }
-    if (_mode == _Mode.online) {
-      _pushState(_over ? 'finished' : 'playing');
     }
   }
 
@@ -531,21 +666,22 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       ),
     );
     if (ok != true) return;
-    final turnWhite = _engine.whiteToMove;
+    final loserWhite =
+        _mode == _Mode.online ? _mySeat == 0 : _engine.whiteToMove;
+    final resultText = _mode == _Mode.bot
+        ? 'Hai abbandonato. Vince il Nero.'
+        : '${loserWhite ? 'Il Bianco' : 'Il Nero'} abbandona: '
+            'vince ${loserWhite ? 'il Nero' : 'il Bianco'}!';
+    _engine.markOver(resultText);
     if (_mode == _Mode.online) {
       _iResigned = true;
-      await _pushState('finished');
-      if (_roomCode != null && !_leftRoom) {
-        _leftRoom = true;
-        await OnlineService.instance.leaveRoom('rooms', _roomCode!, _mySeat);
-      }
+      await _pushState(
+        _roomFormat == ScacchioRoomFormat.legacyApp ? 'finished' : 'over',
+      );
     }
     _finishGame(
-      whiteWon: _mode == _Mode.bot ? false : !turnWhite,
-      result: _mode == _Mode.bot
-          ? 'Hai abbandonato. Vince il Nero.'
-          : '${turnWhite ? 'Bianco' : 'Nero'} abbandona. '
-              'Vince ${turnWhite ? 'Nero' : 'Bianco'}.',
+      whiteWon: _mode == _Mode.bot ? false : !loserWhite,
+      result: resultText,
     );
   }
 
@@ -565,7 +701,11 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     _roomSub?.cancel();
     if (_mode == _Mode.online && _roomCode != null && !_leftRoom) {
       _leftRoom = true;
-      OnlineService.instance.leaveRoom('rooms', _roomCode!, _mySeat);
+      OnlineService.instance.leaveScacchioRoomBeforeStart(
+        _roomCode!,
+        isHost: _isHost,
+        status: _roomStatus,
+      );
     }
     setState(() {
       _started = false;
@@ -700,7 +840,26 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
                     onPlayLocal: _startLocal,
                   ),
                 ] else ...[
-                  const Text('Crea una stanza e condividi il codice.'),
+                  const Text('Crea una stanza e condividi il codice. '
+                      'Online si gioca con le regole base.'),
+                  const SizedBox(height: 12),
+                  SegmentedButton<bool>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                        value: true,
+                        label: Text('Bianco', maxLines: 1, softWrap: false),
+                      ),
+                      ButtonSegment(
+                        value: false,
+                        label: Text('Nero', maxLines: 1, softWrap: false),
+                      ),
+                    ],
+                    selected: {_createAsWhite},
+                    onSelectionChanged: (values) {
+                      setState(() => _createAsWhite = values.first);
+                    },
+                  ),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _createOnlineRoom,

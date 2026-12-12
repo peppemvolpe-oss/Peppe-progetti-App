@@ -63,9 +63,41 @@ class AccountDeletionService {
           final roomRef = db.ref('$node/$code');
           final room = await roomRef.get();
           if (!room.exists || room.value is! Map) continue;
-          final hostUid = (room.value as Map)['hostUid'] as String? ?? '';
+          final roomMap = Map<String, dynamic>.from(room.value as Map);
+          final hostMap = roomMap['host'] is Map
+              ? Map<String, dynamic>.from(roomMap['host'] as Map)
+              : const <String, dynamic>{};
+          final hostUid = (roomMap['hostUid'] as String?) ??
+              (hostMap['uid'] as String?) ??
+              '';
           if (hostUid == uid) {
             await roomRef.remove();
+          } else if (node == 'rooms' &&
+              (roomMap.containsKey('host') || roomMap['v'] == 2)) {
+            // Stanza SCACCHIO v2/sito: cancella i propri messaggi
+            // chat e libera il posto guest, senza toccare l'host.
+            final chat = roomMap['chat'];
+            if (chat is Map) {
+              for (final entry in chat.entries) {
+                final msg = entry.value;
+                if (msg is Map && msg['uid'] == uid) {
+                  await roomRef.child('chat/${entry.key}').remove();
+                }
+              }
+            }
+            final guestMap = roomMap['guest'] is Map
+                ? Map<String, dynamic>.from(roomMap['guest'] as Map)
+                : const <String, dynamic>{};
+            if (guestMap['uid'] == uid || roomMap['guestUid'] == uid) {
+              await roomRef.update({
+                'guest': null,
+                'guestUid': null,
+                'status': roomMap['status'] == 'over'
+                    ? 'over'
+                    : 'waiting',
+                'ts': DateTime.now().millisecondsSinceEpoch,
+              });
+            }
           } else if (seat != null) {
             await roomRef.update({
               'seats/$seat/name': '',
