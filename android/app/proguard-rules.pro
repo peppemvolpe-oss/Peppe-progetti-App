@@ -28,3 +28,8 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+
+# Classi Google Play opzionali richiamate da Flutter per i componenti
+# differiti: l'app non usa asset pack ne installazione frazionata.
+-dontwarn com.google.android.play.core.assetpacks.**
+-dontwarn com.google.android.play.core.splitinstall.**
