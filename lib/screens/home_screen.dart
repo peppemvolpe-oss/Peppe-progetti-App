@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -796,6 +797,7 @@ class _IdeaPageState extends State<_IdeaPage> {
         'descrizione': descrizione,
         'quando': DateTime.now().toUtc().toIso8601String(),
         'ts': ServerValue.timestamp,
+        'uid': FirebaseAuth.instance.currentUser?.uid ?? '',
       });
       _nome.clear();
       _email.clear();
@@ -828,12 +830,14 @@ class _IdeaPageState extends State<_IdeaPage> {
       const SizedBox(height: 16),
       TextField(
         controller: _nome,
+        maxLength: 80,
         decoration: const InputDecoration(
             labelText: 'Il tuo nome', border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: _email,
+        maxLength: 120,
         keyboardType: TextInputType.emailAddress,
         decoration: const InputDecoration(
             labelText: 'La tua email (se vuoi una risposta)',
@@ -855,12 +859,14 @@ class _IdeaPageState extends State<_IdeaPage> {
       const SizedBox(height: 12),
       TextField(
         controller: _titolo,
+        maxLength: 120,
         decoration: const InputDecoration(
             labelText: "Titolo dell'idea", border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: _descrizione,
+        maxLength: 2000,
         minLines: 5,
         maxLines: 9,
         decoration: const InputDecoration(
@@ -879,7 +885,7 @@ class _IdeaPageState extends State<_IdeaPage> {
       ],
       const SizedBox(height: 12),
       const Text(
-        "Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non compare da nessuna parte sul sito.",
+        "Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non compare da nessuna parte sul sito. Dettagli in Impostazioni, Informativa privacy.",
         style: TextStyle(height: 1.45),
       ),
       const SizedBox(height: 12),

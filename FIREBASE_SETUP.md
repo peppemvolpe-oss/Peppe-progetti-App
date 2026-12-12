@@ -31,7 +31,7 @@ vengono passate direttamente da `firebase_options.dart`.
 
 Usa le stesse regole del sito web: lettura/scrittura solo per utenti
 autenticati, amministratore `peppevolpe@outlook.com`
-(UID `S4VPd4zjv0hqDstca9mLUFq8it52`).
+.
 
 ## 4. Nodi usati dall'app
 

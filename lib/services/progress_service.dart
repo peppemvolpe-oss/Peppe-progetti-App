@@ -133,6 +133,16 @@ class ProgressService {
     return after.where((t) => !before.contains(t.id)).toList();
   }
 
+  /// Cancella i dati locali dell'app su questo telefono.
+  /// Usata dopo la cancellazione account; la presentazione iniziale
+  /// resta segnata come vista.
+  Future<void> clearLocalData() async {
+    final seen = welcomeSeen;
+    await _p.clear();
+    await _p.setBool(_kWelcomeSeen, seen);
+    appearanceVersion.value++;
+  }
+
   Future<void> addPlayMinutes(int minutes) async {
     if (minutes <= 0) return;
     await _p.setInt(_kMinutes, playMinutes + minutes);

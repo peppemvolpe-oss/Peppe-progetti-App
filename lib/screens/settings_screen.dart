@@ -186,6 +186,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 16),
+          const _SectionTitle('Privacy'),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: const Text('Informativa privacy'),
+            subtitle: const Text(
+              'Quali dati uso e come cancellare account e dati',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.pushNamed(context, '/privacy')
+                .then((_) => setState(() {})),
+          ),
+          const SizedBox(height: 16),
           const _SectionTitle('Statistiche'),
           _StatRow(label: 'Partite giocate', value: '${progress.gamesPlayed}'),
           _StatRow(label: 'Partite vinte', value: '${progress.gamesWon}'),

@@ -81,6 +81,7 @@ class OnlineService {
         'ts': DateTime.now().millisecondsSinceEpoch,
         'data': initialData,
       });
+      await _indexRoom(node, code, 0);
       AuthService.lastErrorCode = null;
       return code;
     } on FirebaseException catch (e) {
@@ -109,7 +110,11 @@ class OnlineService {
       final seats = Map<String, dynamic>.from(data['seats'] as Map? ?? {});
       for (final entry in seats.entries) {
         final seat = Map<String, dynamic>.from(entry.value as Map? ?? {});
-        if (seat['uid'] == _uid) return int.tryParse(entry.key) ?? -1;
+        if (seat['uid'] == _uid) {
+          final seatIndex = int.tryParse(entry.key) ?? -1;
+          if (seatIndex >= 0) await _indexRoom(node, code, seatIndex);
+          return seatIndex;
+        }
       }
       for (final entry in seats.entries) {
         final seat = Map<String, dynamic>.from(entry.value as Map? ?? {});
@@ -122,6 +127,7 @@ class OnlineService {
             'seats/${entry.key}/uid': _uid,
             'ts': DateTime.now().millisecondsSinceEpoch,
           });
+          await _indexRoom(node, code, seatIndex);
           return seatIndex;
         }
       }
@@ -181,6 +187,24 @@ class OnlineService {
       await _roomRef(node, code).update({
         'seats/$seat/name': '',
         'seats/$seat/uid': '',
+        'ts': DateTime.now().millisecondsSinceEpoch,
+      });
+      await FirebaseDatabase.instance
+          .ref('users/$_uid/roomIndex/${node}_$code')
+          .remove();
+    } catch (_) {}
+  }
+
+  /// Indice personale delle stanze, per ritrovarle e cancellarle
+  /// se l'utente elimina account e dati.
+  Future<void> _indexRoom(String node, String code, int seat) async {
+    try {
+      await FirebaseDatabase.instance
+          .ref('users/$_uid/roomIndex/${node}_$code')
+          .set({
+        'node': node,
+        'code': code,
+        'seat': seat,
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
     } catch (_) {}

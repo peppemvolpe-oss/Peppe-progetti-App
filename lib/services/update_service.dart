@@ -79,8 +79,15 @@ class UpdateService {
   ) async {
     final apkUrl = data['apkUrl'] as String? ?? '';
     final fallback = data['downloadUrl'] as String? ?? '';
-    if (!apkUrl.startsWith('https://')) {
-      if (fallback.isNotEmpty) {
+    // Solo file ufficiale e verifica completa: senza dimensione e
+    // impronta reali non si installa dall'app, si passa dal sito.
+    final sha = (data['sha256'] as String? ?? '').trim();
+    final size = (data['sizeBytes'] as num?)?.toInt() ?? 0;
+    const officialPrefix =
+        'https://github.com/peppemvolpe-oss/Peppe-progetti-App/releases/';
+    if (!apkUrl.startsWith(officialPrefix) || sha.length != 64 || size <= 0) {
+      if (fallback.startsWith(
+          'https://peppemvolpe-oss.github.io/I-miei-progetti/')) {
         await launchUrl(Uri.parse(fallback),
             mode: LaunchMode.externalApplication);
       }
@@ -190,17 +197,19 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       if (mounted) setState(() => _status = 'Verifico il file…');
       final expectedSize = (widget.data['sizeBytes'] as num?)?.toInt() ?? 0;
       final actualSize = await file.length();
-      if (expectedSize > 0 && actualSize != expectedSize) {
+      if (expectedSize <= 0 || actualSize != expectedSize) {
         await file.delete();
         throw const FormatException('dimensione');
       }
       final expectedSha = (widget.data['sha256'] as String? ?? '').trim();
-      if (expectedSha.isNotEmpty) {
-        final digest = await sha256.bind(file.openRead()).first;
-        if (digest.toString().toLowerCase() != expectedSha.toLowerCase()) {
-          await file.delete();
-          throw const FormatException('sha256');
-        }
+      if (expectedSha.length != 64) {
+        await file.delete();
+        throw const FormatException('sha256');
+      }
+      final digest = await sha256.bind(file.openRead()).first;
+      if (digest.toString().toLowerCase() != expectedSha.toLowerCase()) {
+        await file.delete();
+        throw const FormatException('sha256');
       }
       final verified = await UpdateService._channel
           .invokeMethod<Map<dynamic, dynamic>>(
@@ -284,7 +293,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       ),
       actions: [
         if (_error != null) ...[
-          if (fallback.isNotEmpty)
+          if (fallback.startsWith(
+                'https://peppemvolpe-oss.github.io/I-miei-progetti/'))
             TextButton(
               onPressed: () => launchUrl(Uri.parse(fallback),
                   mode: LaunchMode.externalApplication),

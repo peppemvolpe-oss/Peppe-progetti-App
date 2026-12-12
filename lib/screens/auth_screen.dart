@@ -187,6 +187,10 @@ class _AuthScreenState extends State<AuthScreen> {
             'telefono. Per l\'online serve un account.',
             style: TextStyle(color: Colors.grey),
           ),
+          TextButton(
+            onPressed: () => Navigator.pushNamed(context, '/privacy'),
+            child: const Text('Informativa privacy'),
+          ),
         ],
       ),
     );

@@ -1,0 +1,97 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_database/firebase_database.dart';
+
+import 'progress_service.dart';
+
+/// Cancellazione account e dati collegati, su richiesta dell'utente.
+/// Riautenticazione obbligatoria con password. Cancella, dove
+/// identificabili in modo certo: idee inviate da loggato (campo uid),
+/// stanze indicizzate nel profilo, profilo cloud e account Firebase.
+/// Le idee inviate senza account non sono collegabili in automatico:
+/// per quelle l'utente scrive a Peppe, come detto in informativa.
+class AccountDeletionService {
+  AccountDeletionService._();
+  static final AccountDeletionService instance = AccountDeletionService._();
+
+  static const _roomNodes = ['rooms', 'mp-rooms', 'classic-rooms'];
+
+  /// Ritorna null se tutto è stato cancellato, altrimenti un
+  /// messaggio chiaro. Se la cancellazione dati fallisce, l'account
+  /// resta attivo così l'utente può riprovare.
+  Future<String?> deleteAccountAndData(String password) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || (user.email ?? '').isEmpty) {
+      return 'Accedi prima con il tuo account.';
+    }
+    final uid = user.uid;
+    try {
+      await user.reauthenticateWithCredential(
+        EmailAuthProvider.credential(email: user.email!, password: password),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        return 'Password non corretta: account non cancellato.';
+      }
+      return 'Verifica non riuscita (${e.code}): account non cancellato.';
+    } catch (_) {
+      return 'Verifica non riuscita: controlla la connessione e riprova.';
+    }
+
+    final db = FirebaseDatabase.instance;
+    try {
+      // Idee inviate da loggato.
+      final ideas = await db
+          .ref('idee-hub')
+          .orderByChild('uid')
+          .equalTo(uid)
+          .get();
+      if (ideas.exists && ideas.value is Map) {
+        for (final key in (ideas.value as Map).keys) {
+          await db.ref('idee-hub/$key').remove();
+        }
+      }
+      // Stanze indicizzate: se ospite della stanza la rimuove,
+      // altrimenti libera solo il proprio posto e nome.
+      final index = await db.ref('users/$uid/roomIndex').get();
+      if (index.exists && index.value is Map) {
+        for (final entry in (index.value as Map).values) {
+          if (entry is! Map) continue;
+          final node = entry['node'] as String? ?? '';
+          final code = entry['code'] as String? ?? '';
+          final seat = (entry['seat'] as num?)?.toInt();
+          if (!_roomNodes.contains(node) || code.isEmpty) continue;
+          final roomRef = db.ref('$node/$code');
+          final room = await roomRef.get();
+          if (!room.exists || room.value is! Map) continue;
+          final hostUid = (room.value as Map)['hostUid'] as String? ?? '';
+          if (hostUid == uid) {
+            await roomRef.remove();
+          } else if (seat != null) {
+            await roomRef.update({
+              'seats/$seat/name': '',
+              'seats/$seat/uid': '',
+              'ts': DateTime.now().millisecondsSinceEpoch,
+            });
+          }
+        }
+      }
+      // Profilo cloud completo, indice stanze incluso.
+      await db.ref('users/$uid').remove();
+    } catch (_) {
+      return 'Non sono riuscito a cancellare tutti i dati: '
+          'l\'account è ancora attivo, riprova tra poco o scrivimi.';
+    }
+
+    try {
+      await user.delete();
+    } on FirebaseAuthException catch (e) {
+      return 'Dati cancellati, ma account non chiuso (${e.code}): '
+          'accedi di nuovo e riprova, oppure scrivimi.';
+    } catch (_) {
+      return 'Dati cancellati, ma chiusura account non riuscita: '
+          'accedi di nuovo e riprova, oppure scrivimi.';
+    }
+    await ProgressService.instance.clearLocalData();
+    return null;
+  }
+}

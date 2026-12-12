@@ -65,35 +65,10 @@ di sblocco.
 - Se Firebase non è configurato, l'app funziona in Locale e avvisa che
   il salvataggio cloud non è attivo. Niente crash.
 
-## Regole Realtime Database (da mettere in Console)
+## Regole Realtime Database
 
-```json
-{
-  "rules": {
-    "users": {
-      "$uid": {
-        ".read": "auth != null && (auth.uid == $uid || root.child('users').child(auth.uid).child('profile').child('isAdmin').val() == true)",
-        ".write": "auth != null && auth.uid == $uid"
-      }
-    },
-    "rooms": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    },
-    "mp-rooms": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    },
-    "classic-rooms": {
-      ".read": "auth != null",
-      ".write": "auth != null"
-    }
-  }
-}
-```
-
-Nota: l'amministratore è Peppe (`peppevolpe@outlook.com`, UID
-`S4VPd4zjv0hqDstca9mLUFq8it52`). La regola qui sopra gli permette di
-leggere i profili di tutti; la scrittura resta solo del proprietario.
-Le regole delle stanze online sono volutamente semplici, come nel sito
-web: serve essere autenticati, poi chi crea la stanza ne è l'host.
+Minimo privilegio: ospite nessuna lettura/scrittura online; ogni utente
+legge e scrive solo profilo e stanze proprie; idee leggibili solo
+dall'amministratore; campi admin non auto-assegnabili. Le regole
+complete si applicano solo dalla Console del proprietario, dopo test
+nel simulatore: non vanno copiate da esempi generici.

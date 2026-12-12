@@ -4,6 +4,7 @@ import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/classic_game_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/privacy_screen.dart';
 import 'screens/multiplayer_game_screen.dart';
 import 'screens/scacchio_game_screen.dart';
 import 'screens/settings_screen.dart';
@@ -75,6 +76,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp> {
             '/temi': (_) => const ThemePickerScreen(),
             '/impostazioni': (_) => const SettingsScreen(),
             '/accedi': (_) => const AuthScreen(),
+            '/privacy': (_) => const PrivacyScreen(),
           },
         );
       },
