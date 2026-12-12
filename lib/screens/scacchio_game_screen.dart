@@ -12,6 +12,7 @@ import '../services/online_service.dart';
 import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_board.dart';
+import '../widgets/online_access_card.dart';
 
 enum _Mode { local, bot, online }
 
@@ -113,7 +114,9 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
   Future<void> _createOnlineRoom() async {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     if (uid.isEmpty) {
-      _snack('Online non attivo: configura Firebase e accedi.');
+      _snack(AuthService.instance.isSignedIn
+          ? 'Servizio online momentaneamente non disponibile.'
+          : 'Accedi con il tuo account per giocare online.');
       return;
     }
     final code = await OnlineService.instance.createRoom(
@@ -125,7 +128,9 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       },
     );
     if (code == null) {
-      if (mounted) _snack('Non è stato possibile creare la stanza.');
+      if (mounted) _snack('Non è stato possibile creare la stanza. '
+            'Controlla la connessione e riprova.'
+            '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
       return;
     }
     setState(() {
@@ -161,7 +166,11 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       code: code,
     );
     if (seat < 0) {
-      if (mounted) _snack('Stanza non trovata o piena.');
+      if (mounted) _snack(AuthService.instance.diagnosticCode == 'nessuno'
+            ? 'Stanza non trovata o piena.'
+            : 'Non è stato possibile entrare nella stanza. '
+                  'Controlla la connessione e riprova.'
+                  ' (codice: ${AuthService.instance.diagnosticCode})');
       return;
     }
     setState(() {
@@ -621,10 +630,25 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
                 ),
                 const SizedBox(height: 8),
                 SegmentedButton<int>(
+                  showSelectedIcon: false,
+                  style: SegmentedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    textStyle: const TextStyle(fontSize: 14),
+                  ),
                   segments: const [
-                    ButtonSegment(value: 0, label: Text('Facile')),
-                    ButtonSegment(value: 1, label: Text('Normale')),
-                    ButtonSegment(value: 2, label: Text('Difficile')),
+                    ButtonSegment(
+                      value: 0,
+                      label: Text('Facile', maxLines: 1, softWrap: false),
+                    ),
+                    ButtonSegment(
+                      value: 1,
+                      label: Text('Normale', maxLines: 1, softWrap: false),
+                    ),
+                    ButtonSegment(
+                      value: 2,
+                      label: Text('Difficile', maxLines: 1, softWrap: false),
+                    ),
                   ],
                   selected: {_botLevel},
                   onSelectionChanged: (values) {
@@ -654,23 +678,11 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
                 ),
                 const SizedBox(height: 4),
                 if (!_onlineAvailable) ...[
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .errorContainer
-                          .withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Text(
-                      'Online non attivo: configura Firebase e accedi.',
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  OutlinedButton(
-                    onPressed: _startLocal,
-                    child: const Text('Gioca in locale'),
+                  OnlineAccessCard(
+                    onChanged: () {
+                      if (mounted) setState(() {});
+                    },
+                    onPlayLocal: _startLocal,
                   ),
                 ] else ...[
                   const Text('Crea una stanza e condividi il codice.'),

@@ -10,6 +10,7 @@ import '../services/auth_service.dart';
 import '../services/online_service.dart';
 import '../services/progress_service.dart';
 import '../widgets/multiplayer_board.dart';
+import '../widgets/online_access_card.dart';
 
 /// Scacchi Multigiocatore: scacchiera 12x12, 3-6 giocatori in locale
 /// (si passa il dispositivo) e massimo 4 giocatori online.
@@ -155,11 +156,11 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
 
   Future<void> _startOnlineCreate() async {
     if (!OnlineService.instance.available) {
-      _snack('Online non attivo: configura Firebase per giocare online.');
+      _snack('Servizio online momentaneamente non disponibile.');
       return;
     }
     if (!AuthService.instance.isSignedIn) {
-      _snack('Per giocare online serve un account. Accedi prima.');
+      _snack('Accedi con il tuo account per giocare online.');
       return;
     }
     if (_humanCount < 2) {
@@ -186,7 +187,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       seats: seats,
     );
     if (code == null) {
-      _snack('Non riesco a creare la stanza. Controlla la connessione.');
+      _snack('Non riesco a creare la stanza. Controlla la connessione.'
+        '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
       return;
     }
     setState(() {
@@ -214,11 +216,11 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       return;
     }
     if (!OnlineService.instance.available) {
-      _snack('Online non attivo: configura Firebase per giocare online.');
+      _snack('Servizio online momentaneamente non disponibile.');
       return;
     }
     if (!AuthService.instance.isSignedIn) {
-      _snack('Per giocare online serve un account. Accedi prima.');
+      _snack('Accedi con il tuo account per giocare online.');
       return;
     }
     setState(() => _joining = true);
@@ -228,7 +230,10 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     );
     if (seat < 0) {
       if (mounted) setState(() => _joining = false);
-      _snack('Stanza non trovata o al completo.');
+      _snack(AuthService.instance.diagnosticCode == 'nessuno'
+          ? 'Stanza non trovata o al completo.'
+          : 'Non è stato possibile entrare nella stanza.'
+                ' (codice: ${AuthService.instance.diagnosticCode})');
       return;
     }
     setState(() {
@@ -544,12 +549,12 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             segments: const [
               ButtonSegment(
                 value: _Mode.locale,
-                label: Text('Locale'),
+                label: Text('Locale', maxLines: 1, softWrap: false),
                 icon: Icon(Icons.people),
               ),
               ButtonSegment(
                 value: _Mode.online,
-                label: Text('Online'),
+                label: Text('Online', maxLines: 1, softWrap: false),
                 icon: Icon(Icons.wifi),
               ),
             ],
@@ -668,13 +673,15 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               ),
           ],
           if (onlineBlocked)
-            const Padding(
-              padding: EdgeInsets.only(top: 16),
+            Padding(
+              padding: const EdgeInsets.only(top: 16),
               child: Card(
                 child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Text(
-                    'Per giocare online serve un account e Firebase configurato. Accedi dalle Impostazioni: in locale puoi giocare subito.',
+                  padding: const EdgeInsets.all(12),
+                  child: OnlineAccessCard(
+                    onChanged: () {
+                      if (mounted) setState(() {});
+                    },
                   ),
                 ),
               ),

@@ -46,10 +46,11 @@ class _AuthScreenState extends State<AuthScreen> {
 
   Future<void> _submit() async {
     final auth = AuthService.instance;
-    if (!auth.firebaseConfigured) {
+    if (auth.onlineState == OnlineState.unavailable) {
       setState(() {
         _message =
-            'Online non attivo: configura Firebase (vedi FIREBASE_SETUP.md) e riprova.';
+            'Accesso online momentaneamente non disponibile. '
+            'Puoi giocare in locale da ospite e riprovare tra poco.';
       });
       return;
     }
@@ -87,14 +88,13 @@ class _AuthScreenState extends State<AuthScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          if (!auth.firebaseConfigured)
+          if (auth.onlineState == OnlineState.unavailable)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
                 child: Text(
-                  'Online non attivo: Firebase non è configurato. '
-                  'Puoi giocare in locale da ospite. '
-                  'Per l\'online segui FIREBASE_SETUP.md.',
+                  'Accesso online momentaneamente non disponibile. '
+                  'Puoi giocare in locale da ospite e riprovare tra poco.',
                 ),
               ),
             ),

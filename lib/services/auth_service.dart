@@ -1,12 +1,15 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import '../firebase_options.dart';
 import 'cloud_profile_service.dart';
 import 'progress_service.dart';
 
+/// Stato reale dell'online, per messaggi chiari all'utente.
+enum OnlineState { ready, signedOut, unavailable }
+
 /// Accesso con email/password (stesso account del sito web),
 /// oppure ospite solo in locale. L'amministratore è Peppe:
-/// peppevolpe@outlook.com. Se Firebase non è configurato,
-/// l'app resta in locale e l'accesso online non è disponibile.
+/// peppevolpe@outlook.com.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
@@ -14,6 +17,39 @@ class AuthService {
   static const String adminEmail = 'peppevolpe@outlook.com';
 
   bool get firebaseConfigured => AppFirebaseOptions.configured;
+
+  /// Codice dell'errore di avvio del servizio online, se c'è stato.
+  /// Solo il codice, mai chiavi o dati personali.
+  static String? initErrorCode;
+
+  /// Ultimo codice di errore di accesso/online, per la diagnostica.
+  static String? lastErrorCode;
+
+  bool get firebaseInitialized {
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  OnlineState get onlineState {
+    if (!firebaseConfigured || !firebaseInitialized) {
+      return OnlineState.unavailable;
+    }
+    return isSignedIn ? OnlineState.ready : OnlineState.signedOut;
+  }
+
+  String get diagnosticCode =>
+      initErrorCode ?? lastErrorCode ?? 'nessuno';
+
+  String get email {
+    try {
+      return FirebaseAuth.instance.currentUser?.email ?? '';
+    } catch (_) {
+      return '';
+    }
+  }
 
   bool get isSignedIn {
     if (!firebaseConfigured) return false;
@@ -48,10 +84,13 @@ class AuthService {
       await FirebaseAuth.instance
           .signInWithEmailAndPassword(email: email, password: password);
       await CloudProfileService.instance.syncFromCloud();
+      lastErrorCode = null;
       return null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = e.code;
       return _message(e);
     } catch (_) {
+      lastErrorCode = 'auth-unknown';
       return 'Accesso non riuscito. Controlla la connessione.';
     }
   }
@@ -65,6 +104,7 @@ class AuthService {
       await CloudProfileService.instance.syncToCloud();
       return null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = e.code;
       return _message(e);
     } catch (_) {
       return 'Registrazione non riuscita. Controlla la connessione.';
@@ -76,6 +116,7 @@ class AuthService {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
       return null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = e.code;
       return _message(e);
     } catch (_) {
       return 'Invio non riuscito. Controlla la connessione.';
@@ -98,6 +139,7 @@ class AuthService {
       await CloudProfileService.instance.syncToCloud();
       return null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = e.code;
       return _message(e);
     } catch (_) {
       return 'Salvataggio non riuscito. Controlla la connessione.';

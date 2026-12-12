@@ -57,14 +57,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final progress = _progress;
-    final firebaseOk = _auth.firebaseConfigured;
     final signedIn = _auth.isSignedIn;
-    final cloudActive = firebaseOk && signedIn;
-    final cloudSubtitle = !firebaseOk
-        ? 'Non attivo: configura Firebase'
-        : !signedIn
-        ? 'Non attivo: accedi per attivarlo'
-        : 'Attivo — i progressi sono salvati in cloud';
+    final onlineState = _auth.onlineState;
+    final cloudActive = onlineState == OnlineState.ready;
+    final cloudSubtitle = switch (onlineState) {
+      OnlineState.unavailable =>
+        'Momentaneamente non disponibile, riprova tra poco',
+      OnlineState.signedOut => 'Accedi con il tuo account per attivarlo',
+      OnlineState.ready => 'Attivo — i progressi sono salvati in cloud',
+    };
+    final onlineSubtitle = switch (onlineState) {
+      OnlineState.unavailable => 'Non disponibile in questo momento',
+      OnlineState.signedOut => 'Accedi per giocare online',
+      OnlineState.ready => 'Pronto: puoi creare o entrare in una stanza',
+    };
 
     return Scaffold(
       appBar: AppBar(title: const Text('Impostazioni')),
@@ -135,8 +141,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
             leading: const Icon(Icons.person),
             title: const Text('Account'),
             subtitle: Text(
-              signedIn ? _auth.displayName : 'Non hai effettuato l\'accesso',
+              signedIn
+                  ? '${_auth.displayName} — ${_auth.email}'
+                        '${_auth.isAdmin ? ' (Amministratore)' : ''}'
+                  : 'Non hai effettuato l\'accesso: sei ospite, '
+                        'solo partite in locale',
             ),
+          ),
+          ListTile(
+            leading: Icon(
+              onlineState == OnlineState.ready
+                  ? Icons.wifi
+                  : Icons.wifi_off,
+              color: onlineState == OnlineState.ready
+                  ? Colors.green
+                  : Colors.grey,
+            ),
+            title: const Text('Gioco online'),
+            subtitle: Text(onlineSubtitle),
+          ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('Diagnostica online'),
+            subtitle: Text('Codice errore: ${_auth.diagnosticCode}'),
           ),
           ListTile(
             leading: Icon(
@@ -183,7 +210,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: const Text('Peppe Progetti'),
             subtitle: Text(
               _info == null
-                  ? 'Versione 1.0.2'
+                  ? 'Versione in caricamento'
                   : 'Versione ${_info!.version} (${_info!.buildNumber})',
             ),
           ),

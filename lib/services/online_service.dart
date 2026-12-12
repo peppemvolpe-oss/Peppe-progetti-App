@@ -2,8 +2,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
+import 'auth_service.dart';
 
 /// Stanze online su Firebase Realtime Database, progetto scacchio-f27a6.
 /// Nodi (come il sito web):
@@ -25,7 +27,15 @@ class OnlineService {
         .join();
   }
 
-  bool get available => AppFirebaseOptions.configured;
+  /// Vero solo se il servizio è configurato e avviato davvero.
+  bool get available {
+    if (!AppFirebaseOptions.configured) return false;
+    try {
+      return Firebase.apps.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
 
   String get _uid {
     try {
@@ -58,6 +68,7 @@ class OnlineService {
     required Map<String, dynamic> seats,
   }) async {
     if (!available || _uid.isEmpty) return null;
+    AuthService.lastErrorCode = null;
     try {
       final code = makeRoomCode();
       await _roomRef(node, code).set({
@@ -70,8 +81,13 @@ class OnlineService {
         'ts': DateTime.now().millisecondsSinceEpoch,
         'data': initialData,
       });
+      AuthService.lastErrorCode = null;
       return code;
+    } on FirebaseException catch (e) {
+      AuthService.lastErrorCode = e.code;
+      return null;
     } catch (_) {
+      AuthService.lastErrorCode = 'database-unknown';
       return null;
     }
   }
@@ -84,6 +100,7 @@ class OnlineService {
     required String code,
   }) async {
     if (!available || _uid.isEmpty) return -1;
+    AuthService.lastErrorCode = null;
     try {
       final ref = _roomRef(node, code);
       final snap = await ref.get();
@@ -109,7 +126,11 @@ class OnlineService {
         }
       }
       return -1;
+    } on FirebaseException catch (e) {
+      AuthService.lastErrorCode = e.code;
+      return -1;
     } catch (_) {
+      AuthService.lastErrorCode = 'database-unknown';
       return -1;
     }
   }
@@ -133,7 +154,11 @@ class OnlineService {
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
       return true;
+    } on FirebaseException catch (e) {
+      AuthService.lastErrorCode = e.code;
+      return false;
     } catch (_) {
+      AuthService.lastErrorCode = 'database-unknown';
       return false;
     }
   }
@@ -144,6 +169,9 @@ class OnlineService {
       final v = event.snapshot.value;
       if (v == null) return <String, dynamic>{};
       return Map<String, dynamic>.from(v as Map);
+    }).handleError((Object error) {
+      AuthService.lastErrorCode =
+          error is FirebaseException ? error.code : 'database-unknown';
     });
   }
 

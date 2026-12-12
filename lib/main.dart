@@ -9,20 +9,28 @@ import 'screens/scacchio_game_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/theme_picker_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'services/auth_service.dart';
 import 'services/progress_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ProgressService.instance.init();
-  // Firebase è facoltativo: senza credenziali l'app funziona in Locale.
+  // Il servizio online è facoltativo: se non parte, l'app
+  // funziona in locale e la diagnostica conserva il codice errore.
   if (AppFirebaseOptions.configured) {
     try {
       await Firebase.initializeApp(
         options: AppFirebaseOptions.currentPlatform,
       );
+    } on FirebaseException catch (e) {
+      if (e.code != 'duplicate-app') {
+        AuthService.initErrorCode = e.code;
+      }
     } catch (_) {
-      // Online non attivo: l'app continua in locale.
+      AuthService.initErrorCode = 'init-failed';
     }
+  } else {
+    AuthService.initErrorCode = 'not-configured';
   }
   runApp(const PeppeProgettiApp());
 }

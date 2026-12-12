@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+import '../services/auth_service.dart';
+
+/// Riquadro mostrato nella sezione Online quando non si può ancora
+/// giocare online: distingue "devi accedere" da "servizio non
+/// disponibile", con pulsante Accedi diretto nel primo caso.
+class OnlineAccessCard extends StatelessWidget {
+  const OnlineAccessCard({
+    super.key,
+    required this.onChanged,
+    this.onPlayLocal,
+  });
+
+  /// Chiamata al ritorno dalla schermata di accesso, per aggiornare
+  /// la schermata di gioco.
+  final VoidCallback onChanged;
+
+  /// Se presente, mostra anche il pulsante per giocare in locale.
+  final VoidCallback? onPlayLocal;
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = AuthService.instance;
+    final signedOut = auth.onlineState == OnlineState.signedOut;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(context)
+                .colorScheme
+                .surfaceContainerHighest
+                .withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            signedOut
+                ? 'Accedi con il tuo account per giocare online. '
+                      'È lo stesso account del sito.'
+                : 'Servizio online momentaneamente non disponibile. '
+                      'Puoi giocare in locale e riprovare tra poco.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (signedOut)
+          FilledButton.icon(
+            onPressed: () async {
+              await Navigator.pushNamed(context, '/accedi');
+              onChanged();
+            },
+            icon: const Icon(Icons.login),
+            label: const Text('Accedi'),
+          ),
+        if (onPlayLocal != null) ...[
+          if (signedOut) const SizedBox(height: 8),
+          OutlinedButton(
+            onPressed: onPlayLocal,
+            child: const Text('Gioca in locale'),
+          ),
+        ],
+      ],
+    );
+  }
+}
