@@ -11,6 +11,11 @@ class CloudProfileService {
   CloudProfileService._();
   static final CloudProfileService instance = CloudProfileService._();
 
+  /// Identificativo tecnico dell'account amministratore, lo stesso
+  /// usato da AuthService. Non è una credenziale: senza accesso
+  /// con quell'account non dà nessun permesso.
+  static const String _adminUid = 'S4VPd4zjv0hqDstca9mLUFq8it52';
+
   bool get available {
     try {
       FirebaseAuth.instance.currentUser;
@@ -26,8 +31,7 @@ class CloudProfileService {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return false;
       final email = user.email ?? '';
-      final isAdmin =
-          email.trim().toLowerCase() == 'peppevolpe@outlook.com';
+      final isAdmin = user.uid == _adminUid;
       final progress = ProgressService.instance;
       final data = progress.toCloudMap(
         username: user.displayName ?? email.split('@').first,

@@ -30,8 +30,8 @@ vengono passate direttamente da `firebase_options.dart`.
 ## 3. Regole Realtime Database
 
 Usa le stesse regole del sito web: lettura/scrittura solo per utenti
-autenticati, amministratore `peppevolpe@outlook.com`
-.
+autenticati, amministratore riconosciuto dall'identificativo tecnico
+Firebase dell'account di Peppe.
 
 ## 4. Nodi usati dall'app
 

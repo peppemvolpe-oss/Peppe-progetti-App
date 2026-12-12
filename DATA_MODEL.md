@@ -19,7 +19,7 @@ Campi (tutti sotto `users/<uid>/profile`):
 |---|---|---|
 | `username` | string | Nome scelto in registrazione (2–16 caratteri) |
 | `email` | string | Email dell'account |
-| `isAdmin` | bool | `true` solo per `peppevolpe@outlook.com` |
+| `isAdmin` | bool | `true` solo per l'account amministratore di Peppe, riconosciuto dal suo identificativo tecnico Firebase |
 | `role` | string | `"admin"` o `"player"` |
 | `boardThemeId` | string | Tema scacchiera scelto (es. `legno`, `verde`) |
 | `pieceStyle` | string | Stile pezzi: `classico`, `contorno`, `semplice` |

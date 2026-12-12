@@ -424,8 +424,8 @@ class _HomePage extends StatelessWidget {
           child: const Text('@peppefoxx_drawings'),
         ),
         TextButton(
-          onPressed: () => _open(context, 'mailto:peppevolpe@outlook.com'),
-          child: const Text('peppevolpe@outlook.com'),
+          onPressed: () => go(4),
+          child: const Text("Proponi un'idea"),
         ),
       ]),
     ]);
@@ -894,10 +894,6 @@ class _IdeaPageState extends State<_IdeaPage> {
           onPressed: () =>
               _open(context, 'https://www.instagram.com/progetti.di.peppe/'),
           child: const Text('Scrivimi su Instagram'),
-        ),
-        OutlinedButton(
-          onPressed: () => _open(context, 'mailto:peppevolpe@outlook.com'),
-          child: const Text('Scrivimi via email'),
         ),
       ]),
       const _Section('Accesso amministratore — solo peppe'),

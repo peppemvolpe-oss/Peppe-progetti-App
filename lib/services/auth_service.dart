@@ -8,13 +8,16 @@ import 'progress_service.dart';
 enum OnlineState { ready, signedOut, unavailable }
 
 /// Accesso con email/password (stesso account del sito web),
-/// oppure ospite solo in locale. L'amministratore è Peppe:
-/// peppevolpe@outlook.com.
+/// oppure ospite solo in locale. L'amministratore è Peppe,
+/// riconosciuto dall'identificativo tecnico del suo account.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
 
-  static const String adminEmail = 'peppevolpe@outlook.com';
+  /// Identificativo tecnico dell'account amministratore.
+  /// Non è una credenziale: senza accesso con quell'account
+  /// non dà nessun permesso.
+  static const String adminUid = 'S4VPd4zjv0hqDstca9mLUFq8it52';
 
   bool get firebaseConfigured => AppFirebaseOptions.configured;
 
@@ -72,8 +75,7 @@ class AuthService {
 
   bool get isAdmin {
     try {
-      final email = FirebaseAuth.instance.currentUser?.email ?? '';
-      return email.trim().toLowerCase() == adminEmail;
+      return FirebaseAuth.instance.currentUser?.uid == adminUid;
     } catch (_) {
       return false;
     }
