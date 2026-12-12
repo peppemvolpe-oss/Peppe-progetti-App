@@ -18,6 +18,18 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "nuovo-disegno-scacchio-vicino",
+    date: "2026-12-12",
+    category: "Disegni",
+    title: "Un nuovo disegno, e SCACCHIO sempre più vicino",
+    excerpt:
+        "Oggi ho pubblicato su @peppefoxx_drawings un nuovo disegno a matita: una coppia anime abbracciata.",
+    body: [
+      "Oggi ho pubblicato su @peppefoxx_drawings un nuovo disegno a matita: una coppia anime abbracciata. È uno di quei disegni nati senza troppi piani, solo io e la matita, e sono curioso di vedere come verrà accolto.",
+      "Intanto continuo a lavorare su SCACCHIO: le stanze online tra app e sito sono state unite nel codice, così una partita potrà iniziare da una parte e continuare dall'altra. La prova definitiva arriverà con la prima versione stabile dell'app.",
+    ],
+  ),
+  BlogPost(
     slug: "solo-progetti-pronti",
     date: "2026-12-12",
     category: "Progetti",

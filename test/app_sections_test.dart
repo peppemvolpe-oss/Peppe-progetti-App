@@ -47,8 +47,9 @@ void main() {
   setUpAll(_loadRoboto);
 
   test('blog senza progetti rimossi, ultimo post coerente', () {
-    expect(blogPosts.length, 6);
-    expect(blogPosts.first.slug, 'solo-progetti-pronti');
+    expect(blogPosts.length, 7);
+    expect(blogPosts.first.slug, 'nuovo-disegno-scacchio-vicino');
+    expect(blogPosts.first.date, '2026-12-12');
     for (final post in blogPosts) {
       final text = '${post.slug} ${post.title} ${post.excerpt} '
           '${post.body.join(' ')}';
