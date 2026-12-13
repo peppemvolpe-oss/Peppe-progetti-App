@@ -12,6 +12,7 @@ import 'screens/theme_picker_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
 import 'services/progress_service.dart';
+import 'services/update_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -43,7 +44,33 @@ class PeppeProgettiApp extends StatefulWidget {
   State<PeppeProgettiApp> createState() => _PeppeProgettiAppState();
 }
 
-class _PeppeProgettiAppState extends State<PeppeProgettiApp> {
+class _PeppeProgettiAppState extends State<PeppeProgettiApp>
+    with WidgetsBindingObserver {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkForUpdate();
+  }
+
+  void _checkForUpdate() {
+    final context = _navigatorKey.currentContext;
+    if (context != null) UpdateService.checkForUpdate(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     // L'aspetto (tema chiaro/scuro, colore dell'app) si aggiorna subito
@@ -53,6 +80,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp> {
       builder: (context, _, __) {
         final progress = ProgressService.instance;
         return MaterialApp(
+          navigatorKey: _navigatorKey,
           title: 'Peppe Progetti',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(

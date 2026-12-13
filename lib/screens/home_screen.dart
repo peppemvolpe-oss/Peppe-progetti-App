@@ -7,7 +7,6 @@ import '../data/blog_posts.dart';
 import '../firebase_options.dart';
 import '../services/auth_service.dart';
 import '../services/progress_service.dart';
-import '../services/update_service.dart';
 
 const _fox = Color(0xFFC2571B);
 const _navy = Color(0xFF232C42);
@@ -22,14 +21,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      UpdateService.checkForUpdate(context);
-    });
-  }
 
   void _go(int tab) => setState(() => _tab = tab);
 

@@ -7,20 +7,38 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+enum UpdateCheckResult { updateAvailable, upToDate, failed }
+
 /// Aggiornamento dentro l'app: avviso, download con progresso,
 /// verifica del file e avvio dell'installazione Android.
 /// Resta solo la conferma finale nella schermata di sistema.
 class UpdateService {
   UpdateService._();
 
-  static bool _checked = false;
+  static bool _checking = false;
+  static bool _dialogOpen = false;
+  static bool _downloadOpen = false;
+  static DateTime? _lastSuccessfulCheck;
+  static const _automaticCheckInterval = Duration(hours: 6);
   static const _channel = MethodChannel('peppe_progetti/updater');
   static const _versionUrl =
       'https://raw.githubusercontent.com/peppemvolpe-oss/Peppe-progetti-App/main/version.json';
 
-  static Future<void> checkForUpdate(BuildContext context) async {
-    if (_checked) return;
-    _checked = true;
+  static Future<UpdateCheckResult> checkForUpdate(
+    BuildContext context, {
+    bool manual = false,
+  }) async {
+    if (_checking || _dialogOpen || _downloadOpen) {
+      return UpdateCheckResult.failed;
+    }
+    final now = DateTime.now();
+    final last = _lastSuccessfulCheck;
+    if (!manual &&
+        last != null &&
+        now.difference(last) < _automaticCheckInterval) {
+      return UpdateCheckResult.upToDate;
+    }
+    _checking = true;
     try {
       final info = await PackageInfo.fromPlatform();
       final client = HttpClient()
@@ -31,15 +49,31 @@ class UpdateService {
             .timeout(const Duration(seconds: 5));
         final response =
             await request.close().timeout(const Duration(seconds: 5));
-        if (response.statusCode != 200) return;
+        if (response.statusCode != 200) {
+          throw HttpException('HTTP ${response.statusCode}');
+        }
         final body = await response
             .transform(utf8.decoder)
             .join()
             .timeout(const Duration(seconds: 5));
         final data = jsonDecode(body) as Map<String, dynamic>;
         final latest = data['latestVersion'] as String? ?? '';
-        if (latest.isEmpty || !_isNewer(latest, info.version)) return;
-        if (!context.mounted) return;
+        if (latest.isEmpty) throw const FormatException('latestVersion');
+        _lastSuccessfulCheck = DateTime.now();
+        if (!isNewerVersion(latest, info.version)) {
+          if (manual && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  'Hai già l\'ultima versione: ${info.version}.',
+                ),
+              ),
+            );
+          }
+          return UpdateCheckResult.upToDate;
+        }
+        if (!context.mounted) return UpdateCheckResult.failed;
+        _dialogOpen = true;
         await showDialog<void>(
           context: context,
           builder: (dialogContext) => AlertDialog(
@@ -64,11 +98,25 @@ class UpdateService {
             ],
           ),
         );
+        return UpdateCheckResult.updateAvailable;
       } finally {
         client.close();
       }
     } catch (_) {
-      // Controllo non riuscito: l'app continua senza avviso.
+      // Controllo automatico non riuscito: l'app continua senza avviso.
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Controllo aggiornamenti non riuscito. Riprova tra poco.',
+            ),
+          ),
+        );
+      }
+      return UpdateCheckResult.failed;
+    } finally {
+      _checking = false;
+      _dialogOpen = false;
     }
   }
 
@@ -86,22 +134,27 @@ class UpdateService {
     const officialPrefix =
         'https://github.com/peppemvolpe-oss/Peppe-progetti-App/releases/';
     if (!apkUrl.startsWith(officialPrefix) || sha.length != 64 || size <= 0) {
-      if (fallback.startsWith(
-          'https://peppemvolpe-oss.github.io/I-miei-progetti/')) {
+      if (fallback
+          .startsWith('https://peppemvolpe-oss.github.io/I-miei-progetti/')) {
         await launchUrl(Uri.parse(fallback),
             mode: LaunchMode.externalApplication);
       }
       return;
     }
     if (!context.mounted) return;
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => _UpdateDialog(data: data, info: info),
-    );
+    _downloadOpen = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => _UpdateDialog(data: data, info: info),
+      );
+    } finally {
+      _downloadOpen = false;
+    }
   }
 
-  static bool _isNewer(String latest, String current) {
+  static bool isNewerVersion(String latest, String current) {
     List<int> parse(String version) =>
         version.split('.').map((part) => int.tryParse(part) ?? 0).toList();
     final a = parse(latest);
@@ -161,8 +214,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       _status = 'Download in corso…';
     });
     try {
-      final dir = await UpdateService._channel
-          .invokeMethod<String>('downloadDir');
+      final dir =
+          await UpdateService._channel.invokeMethod<String>('downloadDir');
       if (dir == null || dir.isEmpty) throw const FormatException('dir');
       final file = File('$dir/peppe-progetti.apk');
       _file = file;
@@ -223,9 +276,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         throw const FormatException('pacchetto');
       }
 
-      final canInstall = await UpdateService._channel
-              .invokeMethod<bool>('canInstall') ??
-          false;
+      final canInstall =
+          await UpdateService._channel.invokeMethod<bool>('canInstall') ??
+              false;
       if (!canInstall) {
         if (mounted) {
           setState(() {
@@ -250,8 +303,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     final file = _file;
     if (file == null) return;
     final canInstall =
-        await UpdateService._channel.invokeMethod<bool>('canInstall') ??
-            false;
+        await UpdateService._channel.invokeMethod<bool>('canInstall') ?? false;
     if (!canInstall) {
       setState(() {
         _needsPermission = true;
@@ -293,8 +345,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       ),
       actions: [
         if (_error != null) ...[
-          if (fallback.startsWith(
-                'https://peppemvolpe-oss.github.io/I-miei-progetti/'))
+          if (fallback
+              .startsWith('https://peppemvolpe-oss.github.io/I-miei-progetti/'))
             TextButton(
               onPressed: () => launchUrl(Uri.parse(fallback),
                   mode: LaunchMode.externalApplication),

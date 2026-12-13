@@ -4,6 +4,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../services/auth_service.dart';
 import '../services/cloud_profile_service.dart';
 import '../services/progress_service.dart';
+import '../services/update_service.dart';
 import '../theme/app_colors.dart';
 
 /// Impostazioni dell'app: aspetto, salvataggio cloud, statistiche
@@ -17,6 +18,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _syncing = false;
+  bool _checkingUpdate = false;
   PackageInfo? _info;
 
   ProgressService get _progress => ProgressService.instance;
@@ -52,6 +54,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _checkForUpdate() async {
+    setState(() => _checkingUpdate = true);
+    await UpdateService.checkForUpdate(context, manual: true);
+    if (mounted) setState(() => _checkingUpdate = false);
   }
 
   @override
@@ -128,8 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : null,
                       ),
                       const SizedBox(height: 4),
-                      Text(choice.name,
-                          style: const TextStyle(fontSize: 12)),
+                      Text(choice.name, style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
@@ -143,19 +150,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: Text(
               signedIn
                   ? '${_auth.displayName} — ${_auth.email}'
-                        '${_auth.isAdmin ? ' (Amministratore)' : ''}'
+                      '${_auth.isAdmin ? ' (Amministratore)' : ''}'
                   : 'Non hai effettuato l\'accesso: sei ospite, '
-                        'solo partite in locale',
+                      'solo partite in locale',
             ),
           ),
           ListTile(
             leading: Icon(
-              onlineState == OnlineState.ready
-                  ? Icons.wifi
-                  : Icons.wifi_off,
-              color: onlineState == OnlineState.ready
-                  ? Colors.green
-                  : Colors.grey,
+              onlineState == OnlineState.ready ? Icons.wifi : Icons.wifi_off,
+              color:
+                  onlineState == OnlineState.ready ? Colors.green : Colors.grey,
             ),
             title: const Text('Gioco online'),
             subtitle: Text(onlineSubtitle),
@@ -225,6 +229,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ? 'Versione in caricamento'
                   : 'Versione ${_info!.version} (${_info!.buildNumber})',
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.system_update_alt),
+            title: const Text('Controlla aggiornamenti'),
+            subtitle: const Text(
+              'Automatici all\'apertura e alla riapertura dell\'app',
+            ),
+            trailing: _checkingUpdate
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right),
+            onTap: _checkingUpdate ? null : _checkForUpdate,
           ),
           const ListTile(
             leading: Icon(Icons.favorite),
