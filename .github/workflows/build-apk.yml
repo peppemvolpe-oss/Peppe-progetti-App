@@ -129,7 +129,7 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk peppe-progetti.apk
           SIZE=$(stat -c%s peppe-progetti.apk)
           SHA=$(sha256sum peppe-progetti.apk | awk '{print $1}')
-          NOTES="${CHANGELOG:-Home, Giochi, Progetti, Blog e Proponi un'idea, come sul sito.}"
+          NOTES="${CHANGELOG:-Home, Giochi, Progetti, Blog e idee, come sul sito.}"
           if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "::error::Release v$VERSION gia esistente: aumenta la versione prima di ripubblicare."
             exit 1
