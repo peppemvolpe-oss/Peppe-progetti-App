@@ -124,17 +124,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CHANGELOG: ${{ inputs.changelog }}
         run: |
-          set -euo pipefail
+          set -euxo pipefail
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}' | cut -d+ -f1)
           cp build/app/outputs/flutter-apk/app-release.apk peppe-progetti.apk
           SIZE=$(stat -c%s peppe-progetti.apk)
           SHA=$(sha256sum peppe-progetti.apk | awk '{print $1}')
           NOTES="${CHANGELOG:-Home, Giochi, Progetti, Blog e Proponi un'idea, come sul sito.}"
-          if gh release view "v$VERSION" > /dev/null 2>&1; then
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "::error::Release v$VERSION gia esistente: aumenta la versione prima di ripubblicare."
             exit 1
           fi
           gh release create "v$VERSION" peppe-progetti.apk \
+            --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "Peppe Progetti $VERSION" \
             --notes "$NOTES"
