@@ -13,9 +13,22 @@ import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
 import 'services/progress_service.dart';
 import 'services/update_service.dart';
+import 'widgets/fox_worker_animation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (details) => const Material(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: FoxWorkerAnimation(
+              error: true,
+              message:
+                  'Ops, questa pagina si è inceppata. La volpe è già al lavoro: torna indietro e riprova.',
+            ),
+          ),
+        ),
+      );
   await ProgressService.instance.init();
   // Il servizio online è facoltativo: se non parte, l'app
   // funziona in locale e la diagnostica conserva il codice errore.

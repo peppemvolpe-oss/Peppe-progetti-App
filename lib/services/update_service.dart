@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../widgets/fox_worker_animation.dart';
+
 enum UpdateCheckResult { updateAvailable, upToDate, failed }
 
 /// Aggiornamento dentro l'app: avviso, download con progresso,
@@ -332,7 +334,13 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_error ?? _status),
+          Center(
+            child: FoxWorkerAnimation(
+              size: 140,
+              error: _error != null,
+              message: _error ?? _status,
+            ),
+          ),
           const SizedBox(height: 14),
           if (_error == null && !_done && !_needsPermission) ...[
             LinearProgressIndicator(value: _progress),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import 'fox_worker_animation.dart';
 
 /// Riquadro mostrato nella sezione Online quando non si può ancora
 /// giocare online: distingue "devi accedere" da "servizio non
@@ -26,6 +27,15 @@ class OnlineAccessCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (!signedOut) ...[
+          const FoxWorkerAnimation(
+            error: true,
+            size: 150,
+            message:
+                'Servizio online inceppato: la volpe sta controllando i fili.',
+          ),
+          const SizedBox(height: 12),
+        ],
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
@@ -38,9 +48,9 @@ class OnlineAccessCard extends StatelessWidget {
           child: Text(
             signedOut
                 ? 'Accedi con il tuo account per giocare online. '
-                      'È lo stesso account del sito.'
+                    'È lo stesso account del sito.'
                 : 'Servizio online momentaneamente non disponibile. '
-                      'Puoi giocare in locale e riprovare tra poco.',
+                    'Puoi giocare in locale e riprovare tra poco.',
           ),
         ),
         const SizedBox(height: 12),

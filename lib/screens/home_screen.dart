@@ -7,6 +7,7 @@ import '../data/blog_posts.dart';
 import '../firebase_options.dart';
 import '../services/auth_service.dart';
 import '../services/progress_service.dart';
+import '../widgets/fox_worker_animation.dart';
 
 const _fox = Color(0xFFC2571B);
 const _navy = Color(0xFF232C42);
@@ -21,17 +22,46 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
+  final _scrollControllers = List.generate(5, (_) => ScrollController());
 
   void _go(int tab) => setState(() => _tab = tab);
+
+  void _handleNavPointer(PointerDownEvent event, double width) {
+    final tab = (event.localPosition.dx / (width / 5)).floor().clamp(0, 4);
+    if (tab == _tab) _selectTab(tab);
+  }
+
+  void _selectTab(int tab) {
+    if (tab == _tab) {
+      final controller = _scrollControllers[tab];
+      if (controller.hasClients && controller.offset > 0) {
+        controller.animateTo(
+          0,
+          duration: const Duration(milliseconds: 450),
+          curve: Curves.easeOutCubic,
+        );
+      }
+      return;
+    }
+    _go(tab);
+  }
+
+  @override
+  void dispose() {
+    for (final controller in _scrollControllers) {
+      controller.dispose();
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      _HomePage(go: _go),
-      const _GamesPage(),
-      _ProjectsPage(go: _go),
-      const _BlogPage(),
-      const _IdeaPage(),
+      _HomePage(go: _go, controller: _scrollControllers[0]),
+      _GamesPage(controller: _scrollControllers[1]),
+      _ProjectsPage(go: _go, controller: _scrollControllers[2]),
+      _BlogPage(controller: _scrollControllers[3]),
+      _IdeaPage(controller: _scrollControllers[4]),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -92,26 +122,33 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: _tab,
-          onDestinationSelected: _go,
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.home_outlined), label: 'Home'),
-            NavigationDestination(
-                icon: Icon(Icons.sports_esports_outlined), label: 'Giochi'),
-            NavigationDestination(
-                icon: Icon(Icons.folder_outlined), label: 'Progetti'),
-            NavigationDestination(
-                icon: Icon(Icons.article_outlined), label: 'Blog'),
-            NavigationDestination(
-              icon: Icon(Icons.lightbulb_outline),
-              selectedIcon: Icon(Icons.lightbulb),
-              label: 'Proponi idea',
-              tooltip: "Proponi un'idea",
+        child: LayoutBuilder(
+          builder: (context, constraints) => Listener(
+            behavior: HitTestBehavior.translucent,
+            onPointerDown: (event) =>
+                _handleNavPointer(event, constraints.maxWidth),
+            child: NavigationBar(
+              selectedIndex: _tab,
+              onDestinationSelected: _selectTab,
+              labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+              destinations: const [
+                NavigationDestination(
+                    icon: Icon(Icons.home_outlined), label: 'Home'),
+                NavigationDestination(
+                    icon: Icon(Icons.sports_esports_outlined), label: 'Giochi'),
+                NavigationDestination(
+                    icon: Icon(Icons.folder_outlined), label: 'Progetti'),
+                NavigationDestination(
+                    icon: Icon(Icons.article_outlined), label: 'Blog'),
+                NavigationDestination(
+                  icon: Icon(Icons.lightbulb_outline),
+                  selectedIcon: Icon(Icons.lightbulb),
+                  label: 'Proponi idea',
+                  tooltip: "Proponi un'idea",
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -149,12 +186,14 @@ String _fmtDate(String iso) {
 }
 
 class _Page extends StatelessWidget {
-  const _Page({required this.children});
+  const _Page({required this.children, this.controller});
   final List<Widget> children;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
+      controller: controller,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: children,
     );
@@ -292,14 +331,15 @@ class _InfoCard extends StatelessWidget {
 }
 
 class _HomePage extends StatelessWidget {
-  const _HomePage({required this.go});
+  const _HomePage({required this.go, required this.controller});
   final ValueChanged<int> go;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
     final progress = ProgressService.instance;
-    return _Page(children: [
+    return _Page(controller: controller, children: [
       Card(
         color: _navy,
         child: Padding(
@@ -443,11 +483,12 @@ class _HomePage extends StatelessWidget {
 }
 
 class _GamesPage extends StatelessWidget {
-  const _GamesPage();
+  const _GamesPage({required this.controller});
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
-    return _Page(children: [
+    return _Page(controller: controller, children: [
       const _Title(
         'I miei giochi',
         sub:
@@ -522,12 +563,13 @@ class _GamesPage extends StatelessWidget {
 }
 
 class _ProjectsPage extends StatelessWidget {
-  const _ProjectsPage({required this.go});
+  const _ProjectsPage({required this.go, required this.controller});
   final ValueChanged<int> go;
+  final ScrollController controller;
 
   @override
   Widget build(BuildContext context) {
-    return _Page(children: [
+    return _Page(controller: controller, children: [
       const _Title(
         'Gli altri progetti',
         sub:
@@ -648,7 +690,8 @@ class _PostCard extends StatelessWidget {
 }
 
 class _BlogPage extends StatefulWidget {
-  const _BlogPage();
+  const _BlogPage({required this.controller});
+  final ScrollController controller;
 
   @override
   State<_BlogPage> createState() => _BlogPageState();
@@ -666,7 +709,7 @@ class _BlogPageState extends State<_BlogPage> {
     final posts = _filter == 'Tutti'
         ? blogPosts
         : blogPosts.where((p) => p.category == _filter).toList();
-    return _Page(children: [
+    return _Page(controller: widget.controller, children: [
       const _Title(
         'Il mio blog',
         sub:
@@ -717,7 +760,8 @@ class _ArticlePage extends StatelessWidget {
 }
 
 class _IdeaPage extends StatefulWidget {
-  const _IdeaPage();
+  const _IdeaPage({required this.controller});
+  final ScrollController controller;
 
   @override
   State<_IdeaPage> createState() => _IdeaPageState();
@@ -791,7 +835,7 @@ class _IdeaPageState extends State<_IdeaPage> {
   @override
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
-    return _Page(children: [
+    return _Page(controller: widget.controller, children: [
       const _Title(
         "Hai un'idea da propormi?",
         sub:
@@ -894,9 +938,18 @@ class _AdminIdeas extends StatelessWidget {
       stream: FirebaseDatabase.instance.ref('idee-hub').onValue,
       builder: (context, snap) {
         if (snap.hasError) {
-          return const Text('Non riesco a leggere le idee: riprova tra poco.');
+          return const FoxWorkerAnimation(
+            error: true,
+            message:
+                'Non riesco a leggere le idee. La volpe è già al lavoro: riprova tra poco.',
+          );
         }
-        if (!snap.hasData) return const CircularProgressIndicator();
+        if (!snap.hasData) {
+          return const FoxWorkerAnimation(
+            message:
+                'Carico le idee: la volpe sta aprendo la cassetta degli attrezzi.',
+          );
+        }
         final value = snap.data!.snapshot.value;
         if (value is! Map || value.isEmpty) {
           return const Text('Nessuna idea ricevuta per ora.');
