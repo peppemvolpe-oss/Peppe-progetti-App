@@ -90,7 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Fox Store',
+                  Text('Fox\'n Games',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
@@ -596,11 +596,11 @@ class _ProjectsPage extends StatelessWidget {
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.web_outlined,
-        title: 'Fox Store — il sito',
+        title: 'Fox\'n Games — il sito',
         status: "Sei nell'app",
         subtitle: 'La vetrina da cui scaricare le app',
         body:
-            'Tu sei già nell\'app. Il sito è la vetrina Fox Store: da lì si scarica questa app e, in futuro, anche le prossime.',
+            'Tu sei già nell\'app. Il sito è la vetrina Fox\'n Games: da lì si scarica questa app e, in futuro, anche le prossime.',
         details: const [
           'Cosa trovi: le app da scaricare',
           "Extra: si apre fuori dall'app, nel browser",

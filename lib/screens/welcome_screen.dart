@@ -4,7 +4,7 @@ import '../services/progress_service.dart';
 import 'auth_screen.dart';
 
 /// Schermata di presentazione alla prima apertura dell'app:
-/// che cos'è Fox Store, poi Registrati, Accedi o Continua da ospite.
+/// che cos'è Fox'n Games, poi Registrati, Accedi o Continua da ospite.
 /// Si mostra solo la prima volta, poi si va direttamente alla Home.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -46,7 +46,7 @@ class WelcomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             const Text(
-              'Fox Store',
+              'Fox\'n Games',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
             ),

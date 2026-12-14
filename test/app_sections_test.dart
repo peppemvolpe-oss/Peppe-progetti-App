@@ -228,10 +228,10 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2600));
       await tester.pump();
       await tester.scrollUntilVisible(
-        find.text('Fox Store — il sito'),
+        find.text('Fox\'n Games — il sito'),
         200,
       );
-      expect(find.text('Fox Store — il sito'), findsOneWidget);
+      expect(find.text('Fox\'n Games — il sito'), findsOneWidget);
       expect(find.text("Sei nell'app"), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Apri il sito'), findsOneWidget);
       expect(find.text('Questo sito'), findsNothing);
