@@ -18,6 +18,18 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "piccoli-lavori-in-corso",
+    date: "2026-12-14",
+    category: "App",
+    title: "Piccoli lavori in corso",
+    excerpt:
+        "Ho sistemato qualche dettaglio e dato più spazio alla volpe. Il resto scoprilo usando l'app.",
+    body: [
+      "Oggi ho fatto un po' di manutenzione: un collegamento che non portava da nessuna parte adesso porta nel posto giusto, e qualche passaggio è diventato più piacevole da guardare.",
+      "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. Non dico dove: aprendo l'app la incontrerai da solo.",
+    ],
+  ),
+  BlogPost(
     slug: "nuovo-disegno-scacchio-vicino",
     date: "2026-12-12",
     category: "Disegni",
