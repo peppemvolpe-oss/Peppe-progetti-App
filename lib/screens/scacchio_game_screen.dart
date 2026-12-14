@@ -14,6 +14,7 @@ import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/chess_piece.dart';
+import '../widgets/fox_worker_animation.dart';
 import '../widgets/online_access_card.dart';
 
 enum _Mode { local, bot, online }
@@ -108,7 +109,13 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     });
   }
 
-  void _startBot() {
+  Future<void> _startBot() async {
+    await withFoxLoading(
+      context,
+      'La volpe sta preparando la stanza SCACCHIO contro il Bot.',
+      () async {},
+    );
+    if (!mounted) return;
     setState(() {
       _engine.reset();
       _mode = _Mode.bot;
@@ -149,9 +156,13 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     );
     _roomFormat = ScacchioRoomFormat.v2;
     final initialData = _encodeOnlineData();
-    final code = await OnlineService.instance.createScacchioRoom(
-      initialData: initialData,
-      hostWhite: _createAsWhite,
+    final code = await withFoxLoading(
+      context,
+      'La volpe sta creando la stanza SCACCHIO online.',
+      () => OnlineService.instance.createScacchioRoom(
+        initialData: initialData,
+        hostWhite: _createAsWhite,
+      ),
     );
     if (code == null) {
       if (mounted) {
@@ -279,8 +290,8 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
         final info = ScacchioOnlineCodec.parseRoom(event);
         // Ingresso avversario e cambio stato possono arrivare con
         // lo stesso rev: aggiorna presenza/stato senza riapplicare dati.
-        final presenceChanged = info.guestJoined != _opponentJoined ||
-            info.status != _roomStatus;
+        final presenceChanged =
+            info.guestJoined != _opponentJoined || info.status != _roomStatus;
         if (info.rev > _rev || info.data != _lastData) {
           _applyRoomData(info);
         } else if (presenceChanged) {
@@ -314,16 +325,15 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
   void _checkRemoteEnd(String? status) {
     if (_over) return;
     if (_engine.over) {
-      final result = _engine.result.isNotEmpty
-          ? _engine.result
-          : 'Partita finita.';
+      final result =
+          _engine.result.isNotEmpty ? _engine.result : 'Partita finita.';
       final lower = result.toLowerCase();
-      final bool? whiteWon = lower.contains('vince il bianco') ||
-              lower.contains('bianco vince')
-          ? true
-          : lower.contains('vince il nero') || lower.contains('nero vince')
-              ? false
-              : null;
+      final bool? whiteWon =
+          lower.contains('vince il bianco') || lower.contains('bianco vince')
+              ? true
+              : lower.contains('vince il nero') || lower.contains('nero vince')
+                  ? false
+                  : null;
       _finishGame(whiteWon: whiteWon, result: result);
     } else if (_engine.isCheckmate) {
       final whiteWon = !_engine.whiteToMove;
@@ -333,8 +343,7 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
       );
     } else if (_engine.isStalemate) {
       _finishGame(
-          whiteWon: null,
-          result: 'Patta per stallo: nessuna mossa possibile.');
+          whiteWon: null, result: 'Patta per stallo: nessuna mossa possibile.');
     } else if (_engine.isDrawByFiftyMoves) {
       _finishGame(
           whiteWon: null, result: 'Patta per la regola delle 50 mosse.');
@@ -409,8 +418,8 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     }
     final movingWhite = _engine.whiteToMove;
     final moving = _engine.board[move.fromRow][move.fromCol];
-    final captured = move.isEnPassant ||
-        _engine.board[move.toRow][move.toCol] != null;
+    final captured =
+        move.isEnPassant || _engine.board[move.toRow][move.toCol] != null;
     _pendingLogEntry = {
       'kind': 'move',
       'color': movingWhite ? 'w' : 'b',
@@ -531,8 +540,7 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     bool? endWhiteWon;
     if (_engine.isCheckmate) {
       endWhiteWon = !_engine.whiteToMove;
-      endResult =
-          '${endWhiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!';
+      endResult = '${endWhiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!';
     } else if (_engine.isStalemate) {
       endResult = 'Patta per stallo: nessuna mossa possibile.';
     } else if (_engine.isDrawByFiftyMoves) {
@@ -555,9 +563,8 @@ class _ScacchioGameScreenState extends State<ScacchioGameScreen> {
     _pendingNote = '';
     if (_mode == _Mode.online) {
       final legacy = _roomFormat == ScacchioRoomFormat.legacyApp;
-      _pushState(endResult != null
-          ? (legacy ? 'finished' : 'over')
-          : 'playing');
+      _pushState(
+          endResult != null ? (legacy ? 'finished' : 'over') : 'playing');
     }
     if (endResult != null) {
       _finishGame(whiteWon: endWhiteWon, result: endResult);

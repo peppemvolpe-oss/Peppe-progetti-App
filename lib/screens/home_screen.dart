@@ -24,7 +24,20 @@ class _HomeScreenState extends State<HomeScreen> {
   int _tab = 0;
   final _scrollControllers = List.generate(5, (_) => ScrollController());
 
-  void _go(int tab) => setState(() => _tab = tab);
+  bool _projectsLoading = false;
+
+  void _go(int tab) {
+    final openingProjects = tab == 2 && _tab != 2;
+    setState(() => _tab = tab);
+    if (openingProjects && !_projectsLoading) {
+      _projectsLoading = true;
+      withFoxLoading(
+        context,
+        'La volpe sta aprendo i progetti e sistemando gli attrezzi.',
+        () async {},
+      ).whenComplete(() => _projectsLoading = false);
+    }
+  }
 
   void _handleNavPointer(PointerDownEvent event, double width) {
     final tab = (event.localPosition.dx / (width / 5)).floor().clamp(0, 4);
@@ -456,7 +469,7 @@ class _HomePage extends StatelessWidget {
             onPressed: () => go(4), child: const Text("Hai un'idea per me?")),
         OutlinedButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/progetti.di.peppe/'),
+              _open(context, 'https://www.instagram.com/progetti_di_peppe/'),
           child: const Text('Instagram dei progetti'),
         ),
       ]),
@@ -465,8 +478,8 @@ class _HomePage extends StatelessWidget {
       Wrap(spacing: 14, children: [
         TextButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/progetti.di.peppe/'),
-          child: const Text('@progetti.di.peppe'),
+              _open(context, 'https://www.instagram.com/progetti_di_peppe/'),
+          child: const Text('@progetti_di_peppe'),
         ),
         TextButton(
           onPressed: () =>
@@ -627,7 +640,7 @@ class _ProjectsPage extends StatelessWidget {
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.photo_camera_outlined,
-        title: '@progetti.di.peppe',
+        title: '@progetti_di_peppe',
         status: 'Aggiornata',
         subtitle: 'La pagina Instagram dei progetti',
         body:
@@ -639,7 +652,7 @@ class _ProjectsPage extends StatelessWidget {
         ],
         button: 'Segui la pagina',
         onButton: () =>
-            _open(context, 'https://www.instagram.com/progetti.di.peppe/'),
+            _open(context, 'https://www.instagram.com/progetti_di_peppe/'),
       ),
     ]);
   }
@@ -909,7 +922,7 @@ class _IdeaPageState extends State<_IdeaPage> {
       Wrap(spacing: 8, children: [
         OutlinedButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/progetti.di.peppe/'),
+              _open(context, 'https://www.instagram.com/progetti_di_peppe/'),
           child: const Text('Scrivimi su Instagram'),
         ),
       ]),

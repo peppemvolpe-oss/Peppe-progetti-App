@@ -2,6 +2,34 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+Future<T> withFoxLoading<T>(
+  BuildContext context,
+  String message,
+  Future<T> Function() task, {
+  Duration minimum = const Duration(milliseconds: 2500),
+}) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => PopScope(
+      canPop: false,
+      child: AlertDialog(
+        content: FoxWorkerAnimation(size: 190, message: message),
+      ),
+    ),
+  );
+  try {
+    final results = await Future.wait<dynamic>([
+      task(),
+      Future<void>.delayed(minimum),
+    ]);
+    return results.first as T;
+  } finally {
+    if (navigator.mounted && navigator.canPop()) navigator.pop();
+  }
+}
+
 enum FoxWorkerKind {
   tecnico('tecnico'),
   idraulico('idraulico'),

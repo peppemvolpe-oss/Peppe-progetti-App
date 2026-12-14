@@ -223,6 +223,10 @@ void main() {
         matching: find.text('Progetti'),
       ));
       await tester.pump();
+      expect(
+          find.textContaining('volpe sta aprendo i progetti'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pump();
       await tester.scrollUntilVisible(
         find.text('Il sito — Peppe, i miei progetti'),
         200,

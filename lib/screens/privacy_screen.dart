@@ -139,7 +139,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const _H('I tuoi diritti'),
           const _P(
             'Puoi chiedermi di vedere, correggere o cancellare i tuoi '
-            'dati scrivendomi su Instagram @progetti.di.peppe oppure '
+            'dati scrivendomi su Instagram @progetti_di_peppe oppure '
             'con il modulo Proponi un\'idea. Se hai un account, qui '
             'sotto puoi cancellare da solo dati e account. Le idee '
             'inviate senza account non sono collegate a te in '
@@ -149,7 +149,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           const _H('Contatto'),
           const _P(
             'Per qualsiasi domanda sulla privacy scrivimi su '
-            'Instagram @progetti.di.peppe oppure usa il modulo '
+            'Instagram @progetti_di_peppe oppure usa il modulo '
             'Proponi un\'idea.',
           ),
           const SizedBox(height: 20),

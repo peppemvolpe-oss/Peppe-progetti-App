@@ -9,6 +9,7 @@ import '../models/multiplayer_engine.dart';
 import '../services/auth_service.dart';
 import '../services/online_service.dart';
 import '../services/progress_service.dart';
+import '../widgets/fox_worker_animation.dart';
 import '../widgets/multiplayer_board.dart';
 import '../widgets/online_access_card.dart';
 
@@ -103,8 +104,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
   ProgressService get _progress => ProgressService.instance;
 
   List<String> get _names => [
-    for (var i = 0; i < _playerCount; i++) _nameCtrls[i].text.trim(),
-  ];
+        for (var i = 0; i < _playerCount; i++) _nameCtrls[i].text.trim(),
+      ];
 
   List<bool> get _bots => [for (var i = 0; i < _playerCount; i++) _isBot[i]];
 
@@ -128,11 +129,19 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
   // Avvio partita in locale
   // ------------------------------------------------------------------
 
-  void _startLocal() {
+  Future<void> _startLocal() async {
     final names = _names.map((n) => n.isEmpty ? 'Giocatore' : n).toList();
     if (_humanCount < 1) {
       _snack('Serve almeno un giocatore umano.');
       return;
+    }
+    if (_bots.any((bot) => bot)) {
+      await withFoxLoading(
+        context,
+        'La volpe sta preparando la stanza con i Bot.',
+        () async {},
+      );
+      if (!mounted) return;
     }
     _engine.setup(playerCount: _playerCount, names: names, isBot: _bots);
     setState(() {
@@ -181,14 +190,18 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
           'uid': _bots[i] ? '' : (i == 0 ? _uid : ''),
         },
     };
-    final code = await OnlineService.instance.createRoom(
-      node: 'mp-rooms',
-      initialData: OnlineService.encodeState(_engine.toJson()),
-      seats: seats,
+    final code = await withFoxLoading(
+      context,
+      'La volpe sta creando la stanza multigiocatore online.',
+      () => OnlineService.instance.createRoom(
+        node: 'mp-rooms',
+        initialData: OnlineService.encodeState(_engine.toJson()),
+        seats: seats,
+      ),
     );
     if (code == null) {
       _snack('Non riesco a creare la stanza. Controlla la connessione.'
-        '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
+          '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
       return;
     }
     setState(() {
@@ -233,7 +246,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       _snack(AuthService.instance.diagnosticCode == 'nessuno'
           ? 'Stanza non trovata o al completo.'
           : 'Non è stato possibile entrare nella stanza.'
-                ' (codice: ${AuthService.instance.diagnosticCode})');
+              ' (codice: ${AuthService.instance.diagnosticCode})');
       return;
     }
     setState(() {
@@ -458,9 +471,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     if (unlocked.isNotEmpty) {
       _snack('Tema sbloccato: ${unlocked.map((t) => t.name).join(', ')}!');
     }
-    final winnerName = winnerId == null
-        ? 'Nessuno'
-        : _engine.players[winnerId].name;
+    final winnerName =
+        winnerId == null ? 'Nessuno' : _engine.players[winnerId].name;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -537,8 +549,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
 
   Widget _buildSetup(BuildContext context) {
     final maxPlayers = _mode == _Mode.online ? 4 : 6;
-    final onlineBlocked =
-        _mode == _Mode.online &&
+    final onlineBlocked = _mode == _Mode.online &&
         (!OnlineService.instance.available || !AuthService.instance.isSignedIn);
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -691,10 +702,10 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             onPressed: _joining
                 ? null
                 : _mode == _Mode.locale
-                ? _startLocal
-                : _onlineAction == _OnlineAction.crea
-                ? _startOnlineCreate
-                : _joinOnline,
+                    ? _startLocal
+                    : _onlineAction == _OnlineAction.crea
+                        ? _startOnlineCreate
+                        : _joinOnline,
             icon: const Icon(Icons.play_arrow),
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -702,10 +713,10 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                 _joining
                     ? 'Accesso alla stanza…'
                     : _mode == _Mode.locale
-                    ? 'Inizia la partita'
-                    : _onlineAction == _OnlineAction.crea
-                    ? 'Crea stanza e gioca'
-                    : 'Entra nella stanza',
+                        ? 'Inizia la partita'
+                        : _onlineAction == _OnlineAction.crea
+                            ? 'Crea stanza e gioca'
+                            : 'Entra nella stanza',
                 style: const TextStyle(fontSize: 17),
               ),
             ),
@@ -732,9 +743,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     final theme = _progress.boardTheme;
     final style = _progress.pieceStyle;
     final currentPlayer = _engine.players[_engine.current];
-    final inCheck = _engine.isKingInCheck(_engine.current)
-        ? _engine.current
-        : null;
+    final inCheck =
+        _engine.isKingInCheck(_engine.current) ? _engine.current : null;
     final width = MediaQuery.of(context).size.width;
     final boardSize = width - 32 > 480 ? 480.0 : width - 32;
 
@@ -778,8 +788,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                           _engine.over
                               ? 'Partita finita'
                               : _myTurn
-                              ? 'Tocca a ${currentPlayer.name}'
-                              : 'Tocca a ${currentPlayer.name} ${currentPlayer.isBot ? '(Bot)' : ''}',
+                                  ? 'Tocca a ${currentPlayer.name}'
+                                  : 'Tocca a ${currentPlayer.name} ${currentPlayer.isBot ? '(Bot)' : ''}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -846,8 +856,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                     _RankingRow(
                       position: i + 1,
                       player: _engine.ranking[i],
-                      isCurrent:
-                          _engine.ranking[i].id == _engine.current &&
+                      isCurrent: _engine.ranking[i].id == _engine.current &&
                           !_engine.over,
                       showStatus: true,
                     ),

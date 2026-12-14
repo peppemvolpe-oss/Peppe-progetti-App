@@ -12,6 +12,7 @@ import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_board.dart';
 import '../widgets/chess_piece.dart';
+import '../widgets/fox_worker_animation.dart';
 import '../widgets/online_access_card.dart';
 
 enum _Mode { local, bot, online }
@@ -95,7 +96,13 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     });
   }
 
-  void _startBot() {
+  Future<void> _startBot() async {
+    await withFoxLoading(
+      context,
+      'La volpe sta preparando la stanza contro il Bot.',
+      () async {},
+    );
+    if (!mounted) return;
     setState(() {
       _engine.reset();
       _mode = _Mode.bot;
@@ -118,13 +125,17 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
           : 'Accedi con il tuo account per giocare online.');
       return;
     }
-    final code = await OnlineService.instance.createRoom(
-      node: 'classic-rooms',
-      initialData: _engine.serialize(),
-      seats: {
-        '0': {'uid': uid, 'name': OnlineService.instance.displayName},
-        '1': {'uid': '', 'name': ''},
-      },
+    final code = await withFoxLoading(
+      context,
+      'La volpe sta creando la stanza online e stringendo i bulloni.',
+      () => OnlineService.instance.createRoom(
+        node: 'classic-rooms',
+        initialData: _engine.serialize(),
+        seats: {
+          '0': {'uid': uid, 'name': OnlineService.instance.displayName},
+          '1': {'uid': '', 'name': ''},
+        },
+      ),
     );
     if (code == null) {
       if (mounted)
