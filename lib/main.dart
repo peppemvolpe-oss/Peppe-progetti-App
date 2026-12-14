@@ -94,7 +94,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
         final progress = ProgressService.instance;
         return MaterialApp(
           navigatorKey: _navigatorKey,
-          title: 'Peppe Progetti',
+          title: 'Fox Store',
           debugShowCheckedModeBanner: false,
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(

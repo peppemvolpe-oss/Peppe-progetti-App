@@ -223,7 +223,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const _SectionTitle('Info app'),
           ListTile(
             leading: const Icon(Icons.apps),
-            title: const Text('Peppe Progetti'),
+            title: const Text('Fox Store'),
             subtitle: Text(
               _info == null
                   ? 'Versione in caricamento'

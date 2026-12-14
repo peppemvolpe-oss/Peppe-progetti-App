@@ -286,7 +286,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           setState(() {
             _needsPermission = true;
             _status =
-                'Per installare serve un permesso, una volta sola: consenti «Installa app sconosciute» per Peppe Progetti, poi torna qui e tocca Installa.';
+                'Per installare serve un permesso, una volta sola: consenti «Installa app sconosciute» per Fox Store, poi torna qui e tocca Installa.';
           });
         }
         return;
@@ -310,7 +310,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       setState(() {
         _needsPermission = true;
         _status =
-            'Consenti «Installa app sconosciute» per Peppe Progetti, poi torna qui e tocca Installa.';
+            'Consenti «Installa app sconosciute» per Fox Store, poi torna qui e tocca Installa.';
       });
       return;
     }

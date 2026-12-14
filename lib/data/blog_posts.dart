@@ -26,7 +26,7 @@ const List<BlogPost> blogPosts = [
         "Ho sistemato qualche dettaglio e dato più spazio alla volpe. Il resto scoprilo usando l'app.",
     body: [
       "Oggi ho fatto un po' di manutenzione: un collegamento che non portava da nessuna parte adesso porta nel posto giusto, e qualche passaggio è diventato più piacevole da guardare.",
-      "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. Non dico dove: aprendo l'app la incontrerai da solo.",
+      "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. E da oggi tutto questo ha anche un nome nuovo: Fox Store.",
     ],
   ),
   BlogPost(
