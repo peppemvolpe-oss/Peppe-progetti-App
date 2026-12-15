@@ -9,6 +9,7 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
 import '../services/watch_room_service.dart';
+import '../services/youtube_search_service.dart';
 import '../widgets/online_access_card.dart';
 
 const _fox = Color(0xFFC2571B);
@@ -241,6 +242,14 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   late final TabController _tabs;
   final _chatController = TextEditingController();
   final _videoController = TextEditingController();
+  final _searchController = TextEditingController();
+
+  /// Ricerca video: risultati correnti e stato. La ricerca parte
+  /// solo su invio o pulsante, per non sprecare quota giornaliera.
+  List<YouTubeSearchResult> _searchResults = const [];
+  bool _searching = false;
+  bool _searchFailed = false;
+  bool _searchDone = false;
   late final WebViewController _webController;
   Timer? _heartbeat;
   Timer? _poll;
@@ -328,6 +337,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     _poll?.cancel();
     _chatController.dispose();
     _videoController.dispose();
+    _searchController.dispose();
     _tabs.dispose();
     _service.leaveRoom(widget.code);
     PresenceService.instance.setGame(null);
@@ -565,36 +575,69 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
     _snack('$label copiato: incollalo nella chat con gli amici.');
   }
 
-  /// Aggiungi video: se la stanza è ferma e controlli il
-  /// player parte subito, altrimenti va in coda.
-  Future<void> _addVideo(WatchRoom room) async {
-    final link = _videoController.text;
+  /// Aggiungi video da link: se la stanza è ferma e controlli
+  /// il player parte subito, altrimenti va in coda.
+  Future<void> _addVideo(WatchRoom room) =>
+      _addVideoId(room, _videoController.text, title: '', fromLink: true);
+
+  /// Aggiunge un video (link o risultato di ricerca, col titolo
+  /// vero se arriva dalla ricerca): parte subito se la stanza è
+  /// ferma e controlli il player, altrimenti va in playlist.
+  Future<void> _addVideoId(WatchRoom room, String linkOrId,
+      {required String title, bool fromLink = false}) async {
     final roomIdle =
         !room.player.hasVideo || room.player.state == WatchPlayerState.ended;
     if (room.canControl(_uid) && roomIdle) {
-      final ok = await _service.playVideoNow(widget.code, link);
+      final ok = await _service.playVideoNow(widget.code, linkOrId);
       if (!mounted) return;
       if (ok) {
-        _videoController.clear();
+        if (fromLink) _videoController.clear();
         _snack('Video in riproduzione per tutti.');
       } else {
         _snack('Link non valido o servizio non disponibile.');
       }
       return;
     }
-    await _queueVideo();
-  }
-
-  Future<void> _queueVideo() async {
-    final ok = await _service.addToQueue(widget.code, _videoController.text);
+    final ok =
+        await _service.addToQueue(widget.code, linkOrId, title: title);
     if (!mounted) return;
     if (ok) {
-      _videoController.clear();
+      if (fromLink) _videoController.clear();
       _snack('Video aggiunto alla playlist.');
       _tabs.animateTo(1);
     } else {
       _snack('Link non valido o servizio non disponibile.');
     }
+  }
+
+  /// Ricerca video YouTube: parte solo su invio o pulsante,
+  /// ogni ricerca consuma quota giornaliera.
+  Future<void> _searchVideos() async {
+    final query = _searchController.text.trim();
+    if (query.isEmpty || _searching) return;
+    setState(() {
+      _searching = true;
+      _searchFailed = false;
+    });
+    final results = await YouTubeSearchService.instance.search(query);
+    if (!mounted) return;
+    setState(() {
+      _searching = false;
+      _searchDone = true;
+      _searchFailed = results == null;
+      _searchResults = results ?? const [];
+    });
+  }
+
+  /// Tocca un risultato: va in playlist col titolo vero, o parte
+  /// subito se controlli e la stanza è ferma.
+  Future<void> _pickResult(WatchRoom room, YouTubeSearchResult result) async {
+    setState(() {
+      _searchResults = const [];
+      _searchDone = false;
+      _searchController.clear();
+    });
+    await _addVideoId(room, result.videoId, title: result.title);
   }
 
   Future<void> _playNow(WatchRoom room) async {
@@ -907,31 +950,125 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
   Widget _buildAddVideo(WatchRoom room, bool canControl) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Expanded(
-            child: TextField(
-              controller: _videoController,
-              keyboardType: TextInputType.url,
-              decoration: const InputDecoration(
-                labelText: 'Aggiungi video: incolla un link YouTube',
-                border: OutlineInputBorder(),
-                isDense: true,
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  decoration: const InputDecoration(
+                    labelText: 'Cerca un video',
+                    hintText: 'Titolo, artista, argomento…',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                  onSubmitted: (_) => _searchVideos(),
+                ),
               ),
-              onSubmitted: (_) => _addVideo(room),
-            ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: _searching ? null : _searchVideos,
+                child: Text(_searching ? 'Cerco…' : 'Cerca'),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          FilledButton(
-            onPressed: () => _addVideo(room),
-            child: const Text('Aggiungi'),
-          ),
-          if (canControl)
-            IconButton(
-              icon: const Icon(Icons.play_circle_outline),
-              tooltip: 'Guarda ora per tutti',
-              onPressed: () => _playNow(room),
+          if (_searching)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: LinearProgressIndicator(),
+            )
+          else if (_searchFailed)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Ricerca non disponibile, incolla il link qui sotto.',
+                style: TextStyle(color: _fox, fontSize: 13),
+              ),
+            )
+          else if (_searchDone && _searchResults.isEmpty)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'Nessun video trovato: prova con altre parole o '
+                'incolla il link qui sotto.',
+                style: TextStyle(fontSize: 13),
+              ),
+            )
+          else if (_searchResults.isNotEmpty)
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              constraints: const BoxConstraints(maxHeight: 264),
+              decoration: BoxDecoration(
+                border: Border.all(color: Colors.black12),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ListView.builder(
+                shrinkWrap: true,
+                itemCount: _searchResults.length,
+                itemBuilder: (context, i) {
+                  final result = _searchResults[i];
+                  return ListTile(
+                    dense: true,
+                    leading: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.network(
+                        result.thumbnailUrl,
+                        width: 72,
+                        height: 42,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 72,
+                          height: 42,
+                          color: _fox.withValues(alpha: 0.15),
+                          child: const Icon(Icons.play_circle_outline,
+                              color: _fox),
+                        ),
+                      ),
+                    ),
+                    title: Text(result.title,
+                        maxLines: 2, overflow: TextOverflow.ellipsis),
+                    subtitle: result.channelTitle.isEmpty
+                        ? null
+                        : Text(result.channelTitle,
+                            maxLines: 1, overflow: TextOverflow.ellipsis),
+                    trailing: const Icon(Icons.playlist_add),
+                    onTap: () => _pickResult(room, result),
+                  );
+                },
+              ),
             ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _videoController,
+                  keyboardType: TextInputType.url,
+                  decoration: const InputDecoration(
+                    labelText: 'Aggiungi video: incolla un link YouTube',
+                    border: OutlineInputBorder(),
+                    isDense: true,
+                  ),
+                  onSubmitted: (_) => _addVideo(room),
+                ),
+              ),
+              const SizedBox(width: 8),
+              FilledButton(
+                onPressed: () => _addVideo(room),
+                child: const Text('Aggiungi'),
+              ),
+              if (canControl)
+                IconButton(
+                  icon: const Icon(Icons.play_circle_outline),
+                  tooltip: 'Guarda ora per tutti',
+                  onPressed: () => _playNow(room),
+                ),
+            ],
+          ),
         ],
       ),
     );

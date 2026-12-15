@@ -1,1 +1,1 @@
-Stanze video ridisegnate: player in alto, schede Chat, Playlist e Persone, playlist condivisa con i video in coda che partono uno dopo l'altro.
+Stanze video: cerca i video YouTube dentro la stanza e aggiungili alla playlist con un tocco, senza incollare link.
