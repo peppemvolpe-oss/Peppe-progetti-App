@@ -20,12 +20,12 @@ import 'chess_engine.dart';
 ///
 /// Dubbi aperti (il sito non li chiarisce del tutto, qui è annotato
 /// cosa si è scelto):
-/// - Nel sito la scacchiera si allarga (fino a 12 colonne) quando la
-///   metà superiore esce dai bordi; in questa app la scacchiera resta
-///   8x8 e i pezzi sono mostrati sulla loro casa logica, mentre lo
-///   sfasamento è indicato dal riquadro spostamento. Le mosse e gli
-///   scacchi sono comunque calcolati con le coordinate assolute del
-///   sito, quindi il gioco resta fedele.
+/// - Come sul sito, la scacchiera si allarga (fino a 12 colonne)
+///   quando la metà superiore esce dai bordi: fuori dalle due metà
+///   non ci sono caselle. Mosse e scacchi sono calcolati con le
+///   coordinate assolute del sito (absX/colFromAbs/isAttacked/
+///   pseudoMoves replicati), quindi l'allineamento è quello fisico
+///   delle caselle come si vedono, per entrambi i colori.
 /// - Arrocco con sfasamento diverso da zero: il sito controlla torre e
 ///   case libere sulla scacchiera logica e le case attraversate dal Re
 ///   in coordinate assolute; qui si fa lo stesso.

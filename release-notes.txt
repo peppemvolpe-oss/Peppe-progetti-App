@@ -1,1 +1,1 @@
-Scacchi Multigiocatore: corrette le strisce nere sulle caselle di destinazione quando selezioni un pezzo.
+SCACCHIO come sul sito: con lo sfasamento si vedono solo le due metà spostate, senza caselle finte ai bordi.

@@ -80,6 +80,48 @@ class ChessBoardWidget extends StatelessWidget {
                   ],
                 ),
               ),
+              // Come sul sito SCACCHIO: le due metà sono riquadri
+              // separati e fuori da esse non ci sono caselle.
+              if (boardOffset != 0) ...[
+                Positioned(
+                  left: squareSize *
+                      (orientationWhite
+                          ? boardOffset - minAbs
+                          : minAbs + cols - boardOffset - 8),
+                  top: orientationWhite ? 0 : squareSize * 4,
+                  width: squareSize * 8,
+                  height: squareSize * 4,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: theme.accent.withValues(alpha: 0.55),
+                          width: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: squareSize *
+                      (orientationWhite ? -minAbs : minAbs + cols - 8),
+                  top: orientationWhite ? squareSize * 4 : 0,
+                  width: squareSize * 8,
+                  height: squareSize * 4,
+                  child: IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(
+                          color: theme.accent.withValues(alpha: 0.55),
+                          width: 2,
+                        ),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
               if (showSeam)
                 Positioned(
                   left: 0,
@@ -118,7 +160,11 @@ class ChessBoardWidget extends StatelessWidget {
     final isCheck = valid && inCheckSquare == (r, c);
     final isTarget = valid && legalTargets.contains((r, c));
 
-    Color base = light ? theme.light : theme.dark;
+    // Fuori dalle due metà non c'è casella (come sul sito):
+    // trasparente, così si vede solo la forma sfasata.
+    Color base = !valid
+        ? Colors.transparent
+        : (light ? theme.light : theme.dark);
     if (isCheck) {
       base = const Color(0xFFD32F2F);
     } else if (isSelected) {
