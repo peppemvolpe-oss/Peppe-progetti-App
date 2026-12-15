@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_locale.dart';
 import 'update_downloader_stub.dart'
     if (dart.library.io) 'update_downloader_io.dart' as update_downloader;
 
@@ -51,9 +52,9 @@ class UpdateService {
       // sola a ogni ricarica, niente controllo da fare.
       if (manual && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Stai usando la versione web: si aggiorna da sola.',
+              tr('Stai usando la versione web: si aggiorna da sola.'),
             ),
           ),
         );
@@ -77,7 +78,7 @@ class UpdateService {
           .get(versionUri(), headers: noCacheHeaders)
           .timeout(const Duration(seconds: 5));
       if (response.statusCode != 200) {
-        throw Exception('HTTP ${response.statusCode}');
+        throw Exception(tr('HTTP ${response.statusCode}'));
       }
       final body = response.body;
       final data = jsonDecode(body) as Map<String, dynamic>;
@@ -89,7 +90,7 @@ class UpdateService {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Hai già l\'ultima versione: ${info.version}.',
+                tr('Hai già l\'ultima versione: ${info.version}.'),
               ),
             ),
           );
@@ -101,23 +102,23 @@ class UpdateService {
       await showDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('Nuovo aggiornamento disponibile'),
+          title: Text(tr('Nuovo aggiornamento disponibile')),
           content: Text(
-            'È uscita la versione $latest.'
-            '${(data['changelog'] as String? ?? '').isEmpty ? '' : '\n\n${data['changelog']}'}'
-            '\n\nScaricala qui, senza uscire dall\'app. Alla fine Android ti chiederà solo la conferma di installazione.',
+            tr('È uscita la versione $latest.'
+                '${(data['changelog'] as String? ?? '').isEmpty ? '' : '\n\n${data['changelog']}'}'
+                '\n\nScaricala qui, senza uscire dall\'app. Alla fine Android ti chiederà solo la conferma di installazione.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text('Dopo'),
+              child: Text(tr('Dopo')),
             ),
             FilledButton(
               onPressed: () {
                 Navigator.of(dialogContext).pop();
                 _downloadAndInstall(context, data, info);
               },
-              child: const Text('Aggiorna ora'),
+              child: Text(tr('Aggiorna ora')),
             ),
           ],
         ),
@@ -127,9 +128,9 @@ class UpdateService {
       // Controllo automatico non riuscito: l'app continua senza avviso.
       if (manual && context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Controllo aggiornamenti non riuscito. Riprova tra poco.',
+              tr('Controllo aggiornamenti non riuscito. Riprova tra poco.'),
             ),
           ),
         );

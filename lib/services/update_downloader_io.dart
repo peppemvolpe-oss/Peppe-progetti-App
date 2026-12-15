@@ -7,6 +7,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/fox_worker_animation.dart';
+import '../l10n/app_locale.dart';
 
 /// Download e installazione dell'APK: solo piattaforme con
 /// dart:io (Android). Su web questo file non viene compilato:
@@ -47,7 +48,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
   double? _progress;
   int _received = 0;
   int _total = 0;
-  String _status = 'Download in corso…';
+  String _status = tr('Download in corso…');
   String? _error;
   bool _done = false;
   bool _needsPermission = false;
@@ -76,7 +77,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       _progress = null;
       _received = 0;
       _total = 0;
-      _status = 'Download in corso…';
+      _status = tr('Download in corso…');
     });
     try {
       final dir = await _channel.invokeMethod<String>('downloadDir');
@@ -99,7 +100,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       widget.noCacheHeaders.forEach(request.headers.set);
       final response = await request.close();
       if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}');
+        throw HttpException(tr('HTTP ${response.statusCode}'));
       }
       _total = response.contentLength;
       final sink = file.openWrite();
@@ -119,7 +120,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       client.close();
       _client = null;
 
-      if (mounted) setState(() => _status = 'Verifico il file…');
+      if (mounted) setState(() => _status = tr('Verifico il file…'));
       final expectedSize = (widget.data['sizeBytes'] as num?)?.toInt() ?? 0;
       final actualSize = await file.length();
       if (expectedSize <= 0 || actualSize != expectedSize) {
@@ -153,8 +154,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         if (mounted) {
           setState(() {
             _needsPermission = true;
-            _status =
-                'Per installare serve un permesso, una volta sola: consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.';
+            _status = tr(
+                'Per installare serve un permesso, una volta sola: consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.');
           });
         }
         return;
@@ -163,8 +164,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _error =
-            'Download o verifica non riusciti. Controlla connessione e spazio libero, poi riprova.';
+        _error = tr(
+            'Download o verifica non riusciti. Controlla connessione e spazio libero, poi riprova.');
       });
     }
   }
@@ -176,16 +177,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     if (!canInstall) {
       setState(() {
         _needsPermission = true;
-        _status =
-            'Consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.';
+        _status = tr(
+            'Consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.');
       });
       return;
     }
     if (mounted) {
       setState(() {
         _done = true;
-        _status =
-            'Fatto. Android ti chiede solo la conferma finale: tocca Aggiorna o Installa.';
+        _status = tr(
+            'Fatto. Android ti chiede solo la conferma finale: tocca Aggiorna o Installa.');
       });
     }
     await _channel.invokeMethod<bool>('installApk', {'path': file.path});
@@ -193,9 +194,10 @@ class _UpdateDialogState extends State<_UpdateDialog> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final fallback = widget.data['downloadUrl'] as String? ?? '';
     return AlertDialog(
-      title: const Text('Aggiornamento'),
+      title: Text(tr('Aggiornamento')),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,8 +214,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             LinearProgressIndicator(value: _progress),
             const SizedBox(height: 8),
             Text(_total > 0
-                ? '${((_progress ?? 0) * 100).toStringAsFixed(0)}% · ${_mb(_received)} / ${_mb(_total)} MB'
-                : '${_mb(_received)} MB scaricati'),
+                ? tr(
+                    '${((_progress ?? 0) * 100).toStringAsFixed(0)}% · ${_mb(_received)} / ${_mb(_total)} MB')
+                : tr('${_mb(_received)} MB scaricati')),
           ],
         ],
       ),
@@ -224,23 +227,23 @@ class _UpdateDialogState extends State<_UpdateDialog> {
             TextButton(
               onPressed: () => launchUrl(Uri.parse(fallback),
                   mode: LaunchMode.externalApplication),
-              child: const Text('Apri Le mie app'),
+              child: Text(tr('Apri Le mie app')),
             ),
-          TextButton(onPressed: _start, child: const Text('Riprova')),
+          TextButton(onPressed: _start, child: Text(tr('Riprova'))),
         ],
         if (_needsPermission) ...[
           TextButton(
             onPressed: () => _channel.invokeMethod<bool>('openInstallSettings'),
-            child: const Text('Apri impostazioni'),
+            child: Text(tr('Apri impostazioni')),
           ),
-          FilledButton(onPressed: _install, child: const Text('Installa')),
+          FilledButton(onPressed: _install, child: Text(tr('Installa'))),
         ],
         TextButton(
           onPressed: () {
             _client?.close(force: true);
             Navigator.of(context).pop();
           },
-          child: Text(_done ? 'Chiudi' : 'Annulla'),
+          child: Text(_done ? tr('Chiudi') : tr('Annulla')),
         ),
       ],
     );

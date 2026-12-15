@@ -40,11 +40,8 @@ class AccountDeletionService {
     final db = FirebaseDatabase.instance;
     try {
       // Idee inviate da loggato.
-      final ideas = await db
-          .ref('idee-hub')
-          .orderByChild('uid')
-          .equalTo(uid)
-          .get();
+      final ideas =
+          await db.ref('idee-hub').orderByChild('uid').equalTo(uid).get();
       if (ideas.exists && ideas.value is Map) {
         for (final key in (ideas.value as Map).keys) {
           await db.ref('idee-hub/$key').remove();
@@ -92,9 +89,7 @@ class AccountDeletionService {
               await roomRef.update({
                 'guest': null,
                 'guestUid': null,
-                'status': roomMap['status'] == 'over'
-                    ? 'over'
-                    : 'waiting',
+                'status': roomMap['status'] == 'over' ? 'over' : 'waiting',
                 'ts': DateTime.now().millisecondsSinceEpoch,
               });
             }

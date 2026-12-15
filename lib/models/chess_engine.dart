@@ -48,8 +48,7 @@ class ChessMove {
   final bool isCastleQueenside;
   final bool isEnPassant;
 
-  String get fromSquare =>
-      '${String.fromCharCode(97 + fromCol)}${8 - fromRow}';
+  String get fromSquare => '${String.fromCharCode(97 + fromCol)}${8 - fromRow}';
   String get toSquare => '${String.fromCharCode(97 + toCol)}${8 - toRow}';
 
   @override
@@ -115,14 +114,19 @@ class ChessEngine {
     for (final dc in [-1, 1]) {
       final pr = r + dir, pc = c + dc;
       final p = pieceAt(pr, pc);
-      if (p != null &&
-          p.white == byWhite &&
-          p.type == PieceType.pawn) return true;
+      if (p != null && p.white == byWhite && p.type == PieceType.pawn)
+        return true;
     }
     // Cavalli
     const knights = [
-      (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-      (1, -2), (1, 2), (2, -1), (2, 1),
+      (-2, -1),
+      (-2, 1),
+      (-1, -2),
+      (-1, 2),
+      (1, -2),
+      (1, 2),
+      (2, -1),
+      (2, 1),
     ];
     for (final (dr, dc) in knights) {
       final p = pieceAt(r + dr, c + dc);
@@ -142,8 +146,14 @@ class ChessEngine {
     }
     // Scivolanti
     const dirs = [
-      (-1, 0), (1, 0), (0, -1), (0, 1),
-      (-1, -1), (-1, 1), (1, -1), (1, 1),
+      (-1, 0),
+      (1, 0),
+      (0, -1),
+      (0, 1),
+      (-1, -1),
+      (-1, 1),
+      (1, -1),
+      (1, 1),
     ];
     for (var i = 0; i < dirs.length; i++) {
       final (dr, dc) = dirs[i];
@@ -154,8 +164,7 @@ class ChessEngine {
           if (p.white == byWhite) {
             final straight = i < 4;
             if ((straight &&
-                    (p.type == PieceType.rook ||
-                        p.type == PieceType.queen)) ||
+                    (p.type == PieceType.rook || p.type == PieceType.queen)) ||
                 (!straight &&
                     (p.type == PieceType.bishop ||
                         p.type == PieceType.queen))) {
@@ -186,7 +195,10 @@ class ChessEngine {
       final t = board[nr][nc];
       if (t == null || t.white != p.white) {
         moves.add(ChessMove(
-          fromRow: r, fromCol: c, toRow: nr, toCol: nc,
+          fromRow: r,
+          fromCol: c,
+          toRow: nr,
+          toCol: nc,
           promotion: promotion,
         ));
       }
@@ -198,12 +210,11 @@ class ChessEngine {
         while (inBoard(nr, nc)) {
           final t = board[nr][nc];
           if (t == null) {
-            moves.add(ChessMove(
-                fromRow: r, fromCol: c, toRow: nr, toCol: nc));
+            moves.add(ChessMove(fromRow: r, fromCol: c, toRow: nr, toCol: nc));
           } else {
             if (t.white != p.white) {
-              moves.add(ChessMove(
-                  fromRow: r, fromCol: c, toRow: nr, toCol: nc));
+              moves
+                  .add(ChessMove(fromRow: r, fromCol: c, toRow: nr, toCol: nc));
             }
             break;
           }
@@ -221,8 +232,8 @@ class ChessEngine {
         final one = r + dir;
         if (inBoard(one, c) && board[one][c] == null) {
           if (one == lastRow) {
-            for (final pr in PieceType.values.where(
-                (t) => t != PieceType.pawn && t != PieceType.king)) {
+            for (final pr in PieceType.values
+                .where((t) => t != PieceType.pawn && t != PieceType.king)) {
               add(one, c, promotion: pr);
             }
           } else {
@@ -237,8 +248,8 @@ class ChessEngine {
           final t = board[nr][nc];
           if (t != null && t.white != p.white) {
             if (nr == lastRow) {
-              for (final pr in PieceType.values.where(
-                  (t) => t != PieceType.pawn && t != PieceType.king)) {
+              for (final pr in PieceType.values
+                  .where((t) => t != PieceType.pawn && t != PieceType.king)) {
                 add(nr, nc, promotion: pr);
               }
             } else {
@@ -247,7 +258,10 @@ class ChessEngine {
           }
           if (enPassantRow == nr && enPassantCol == nc) {
             moves.add(ChessMove(
-              fromRow: r, fromCol: c, toRow: nr, toCol: nc,
+              fromRow: r,
+              fromCol: c,
+              toRow: nr,
+              toCol: nc,
               isEnPassant: true,
             ));
           }
@@ -255,8 +269,14 @@ class ChessEngine {
         break;
       case PieceType.knight:
         for (final (dr, dc) in [
-          (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-          (1, -2), (1, 2), (2, -1), (2, 1),
+          (-2, -1),
+          (-2, 1),
+          (-1, -2),
+          (-1, 2),
+          (1, -2),
+          (1, 2),
+          (2, -1),
+          (2, 1),
         ]) {
           add(r + dr, c + dc);
         }
@@ -269,8 +289,14 @@ class ChessEngine {
         break;
       case PieceType.queen:
         slide([
-          (-1, 0), (1, 0), (0, -1), (0, 1),
-          (-1, -1), (-1, 1), (1, -1), (1, 1),
+          (-1, 0),
+          (1, 0),
+          (0, -1),
+          (0, 1),
+          (-1, -1),
+          (-1, 1),
+          (1, -1),
+          (1, 1),
         ]);
         break;
       case PieceType.king:
@@ -291,7 +317,10 @@ class ChessEngine {
               !isSquareAttacked(row, 5, !p.white) &&
               !isSquareAttacked(row, 6, !p.white)) {
             moves.add(ChessMove(
-              fromRow: row, fromCol: 4, toRow: row, toCol: 6,
+              fromRow: row,
+              fromCol: 4,
+              toRow: row,
+              toCol: 6,
               isCastleKingside: true,
             ));
           }
@@ -305,7 +334,10 @@ class ChessEngine {
               !isSquareAttacked(row, 3, !p.white) &&
               !isSquareAttacked(row, 2, !p.white)) {
             moves.add(ChessMove(
-              fromRow: row, fromCol: 4, toRow: row, toCol: 2,
+              fromRow: row,
+              fromCol: 4,
+              toRow: row,
+              toCol: 2,
               isCastleQueenside: true,
             ));
           }
@@ -349,8 +381,7 @@ class ChessEngine {
       _snapshot() {
     return (
       board: [
-        for (final row in board)
-          [for (final p in row) p?.copy()],
+        for (final row in board) [for (final p in row) p?.copy()],
       ],
       whiteToMove: whiteToMove,
       epRow: enPassantRow,
@@ -359,8 +390,12 @@ class ChessEngine {
   }
 
   void _restore(
-      ({List<List<Piece?>> board, bool whiteToMove, int? epRow, int? epCol})
-          snap) {
+      ({
+        List<List<Piece?>> board,
+        bool whiteToMove,
+        int? epRow,
+        int? epCol
+      }) snap) {
     board = snap.board;
     whiteToMove = snap.whiteToMove;
     enPassantRow = snap.epRow;

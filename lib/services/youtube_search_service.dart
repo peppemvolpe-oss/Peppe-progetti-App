@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../youtube_config.dart';
+import '../l10n/app_locale.dart';
 
 /// Un risultato della ricerca video YouTube.
 class YouTubeSearchResult {
@@ -100,7 +101,7 @@ class YouTubeSearchService {
       }
       results.add(YouTubeSearchResult(
         videoId: videoId,
-        title: title.isEmpty ? 'Video YouTube' : title,
+        title: title.isEmpty ? tr('Video YouTube') : title,
         channelTitle: channel,
         thumbnailUrl: thumbnail,
       ));

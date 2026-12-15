@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'watch_player_api.dart';
+import '../../l10n/app_locale.dart';
 
 /// Piattaforme senza WebView né iframe (non Android, non web):
 /// la stanza resta usabile (chat, playlist, persone), il video
@@ -44,12 +45,12 @@ class _StubWatchPlayerController implements WatchPlayerController {
 
   @override
   Widget buildView() {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(16),
         child: Text(
-          'Stanze video disponibili nell\'app Android '
-          'e nella versione web.',
+          tr('Stanze video disponibili nell\'app Android '
+              'e nella versione web.'),
           textAlign: TextAlign.center,
           style: TextStyle(color: Colors.white),
         ),

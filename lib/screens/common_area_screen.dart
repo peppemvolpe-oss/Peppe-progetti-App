@@ -7,6 +7,7 @@ import '../widgets/invite_user.dart';
 import '../widgets/online_access_card.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/user_profile_sheet.dart';
+import '../l10n/app_locale.dart';
 
 const _fox = Color(0xFFC2571B);
 
@@ -44,7 +45,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   Future<void> _sendChat() async {
@@ -57,23 +58,24 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
     if (ok) {
       _chatController.clear();
     } else {
-      _snack('Messaggio non inviato: servizio non disponibile, riprova.');
+      _snack(tr('Messaggio non inviato: servizio non disponibile, riprova.'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     return Scaffold(
-      appBar: widget.embedded ? null : AppBar(title: const Text('Area comune')),
+      appBar: widget.embedded ? null : AppBar(title: Text(tr('Area comune'))),
       body: !auth.isSignedIn
           ? ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Text(
-                  'Qui vedi chi è online, inviti gli altri a giocare, '
-                  'chatti e guardi video insieme nelle Stanze video, '
-                  'con il player dentro l\'app.',
+                Text(
+                  tr('Qui vedi chi è online, inviti gli altri a giocare, '
+                      'chatti e guardi video insieme nelle Stanze video, '
+                      'con il player dentro l\'app.'),
                   style: TextStyle(height: 1.5),
                 ),
                 const SizedBox(height: 16),
@@ -88,24 +90,24 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                   children: [
-                    _sectionTitle('Stanze video'),
+                    _sectionTitle(tr('Stanze video')),
                     Card(
                       child: ListTile(
                         leading: const Icon(Icons.meeting_room, color: _fox),
-                        title: const Text('Stanze video'),
-                        subtitle: const Text(
-                          'Crea una stanza, condividi il codice e '
-                          'guardate un video insieme, sincronizzati, '
-                          'con il player dentro l\'app: non si esce mai.',
+                        title: Text(tr('Stanze video')),
+                        subtitle: Text(
+                          tr('Crea una stanza, condividi il codice e '
+                              'guardate un video insieme, sincronizzati, '
+                              'con il player dentro l\'app: non si esce mai.'),
                         ),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () =>
                             Navigator.pushNamed(context, '/stanze-video'),
                       ),
                     ),
-                    _sectionTitle('Online ora'),
+                    _sectionTitle(tr('Online ora')),
                     _onlineSection(auth, profiles),
-                    _sectionTitle('Chat comune'),
+                    _sectionTitle(tr('Chat comune')),
                     _chatSection(auth, profiles),
                   ],
                 );
@@ -116,15 +118,15 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
 
   Widget _sectionTitle(String text) => Padding(
         padding: const EdgeInsets.fromLTRB(0, 18, 0, 10),
-        child: Text(text,
+        child: Text(tr(text),
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
       );
 
-  Widget _unavailableCard() => const Card(
+  Widget _unavailableCard() => Card(
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'Servizio non disponibile, riprova tra poco.',
+            tr('Servizio non disponibile, riprova tra poco.'),
             style: TextStyle(height: 1.45),
           ),
         ),
@@ -137,10 +139,10 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
         if (snapshot.hasError) return _unavailableCard();
         final users = snapshot.data;
         if (users == null) {
-          return const Card(
+          return Card(
             child: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('Sto guardando chi c\'è…'),
+              child: Text(tr('Sto guardando chi c\'è…')),
             ),
           );
         }
@@ -151,15 +153,15 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Utenti online: ${users.length}',
+                  tr('Utenti online: ${users.length}'),
                   style: const TextStyle(
                       fontSize: 17, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
                 if (users.isEmpty)
-                  const Text(
-                    'Per ora non c\'è nessuno. Appena qualcuno entra, '
-                    'lo vedi qui e puoi invitarlo a giocare.',
+                  Text(
+                    tr('Per ora non c\'è nessuno. Appena qualcuno entra, '
+                        'lo vedi qui e puoi invitarlo a giocare.'),
                     style: TextStyle(height: 1.45),
                   ),
                 for (final user in users)
@@ -167,10 +169,10 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: ProfileAvatar(profile: profiles[user.uid]),
                     title: Text(user.uid == auth.uid
-                        ? '${user.nickname} (Tu)'
+                        ? tr('${user.nickname} (Tu)')
                         : user.nickname),
                     subtitle: Text([
-                      user.statusLabel,
+                      tr(user.statusLabel),
                       if ((profiles[user.uid]?.status ?? '').isNotEmpty)
                         profiles[user.uid]!.status,
                     ].join(' · ')),
@@ -179,7 +181,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                         : FilledButton(
                             onPressed: () => inviteUserToGame(context,
                                 uid: user.uid, nickname: user.nickname),
-                            child: const Text('Invita'),
+                            child: Text(tr('Invita')),
                           ),
                     onTap: () => showUserProfileSheet(
                       context,
@@ -210,11 +212,11 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (messages == null)
-                  const Text('Sto caricando la chat…')
+                  Text(tr('Sto caricando la chat…'))
                 else if (messages.isEmpty)
-                  const Text(
-                    'Ancora nessun messaggio. Scrivi tu il primo: '
-                    'lo vedono tutti gli utenti loggati.',
+                  Text(
+                    tr('Ancora nessun messaggio. Scrivi tu il primo: '
+                        'lo vedono tutti gli utenti loggati.'),
                     style: TextStyle(height: 1.45),
                   )
                 else
@@ -244,7 +246,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                                 children: [
                                   TextSpan(
                                     text: message.uid == auth.uid
-                                        ? '${message.nickname} (Tu): '
+                                        ? tr('${message.nickname} (Tu): ')
                                         : '${message.nickname}: ',
                                     style: const TextStyle(
                                         fontWeight: FontWeight.bold),
@@ -257,14 +259,14 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                           if (message.uid == auth.uid || auth.isAdmin)
                             IconButton(
                               icon: const Icon(Icons.delete_outline, size: 20),
-                              tooltip: 'Cancella messaggio',
+                              tooltip: tr('Cancella messaggio'),
                               visualDensity: VisualDensity.compact,
                               onPressed: () async {
                                 final ok = await SocialService.instance
                                     .deleteChatMessage(message.id);
                                 if (!ok) {
-                                  _snack('Messaggio non cancellato: '
-                                      'servizio non disponibile, riprova.');
+                                  _snack(tr('Messaggio non cancellato: '
+                                      'servizio non disponibile, riprova.'));
                                 }
                               },
                             ),
@@ -280,8 +282,8 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                         maxLength: 500,
                         textInputAction: TextInputAction.send,
                         onSubmitted: (_) => _sendChat(),
-                        decoration: const InputDecoration(
-                          labelText: 'Scrivi a tutti',
+                        decoration: InputDecoration(
+                          labelText: tr('Scrivi a tutti'),
                           border: OutlineInputBorder(),
                           counterText: '',
                         ),
@@ -290,7 +292,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                     const SizedBox(width: 8),
                     FilledButton(
                       onPressed: _sendingChat ? null : _sendChat,
-                      child: const Text('Invia'),
+                      child: Text(tr('Invia')),
                     ),
                   ],
                 ),

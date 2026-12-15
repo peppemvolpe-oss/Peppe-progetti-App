@@ -118,15 +118,18 @@ class ProgressService {
     switch (game) {
       case 'classic':
         await _p.setInt(_kClassicGames, classicGames + 1);
-        if (won) await _p.setInt(_kClassicWins, (_p.getInt(_kClassicWins) ?? 0) + 1);
+        if (won)
+          await _p.setInt(_kClassicWins, (_p.getInt(_kClassicWins) ?? 0) + 1);
         break;
       case 'scacchio':
         await _p.setInt(_kScacchioGames, scacchioGames + 1);
-        if (won) await _p.setInt(_kScacchioWins, (_p.getInt(_kScacchioWins) ?? 0) + 1);
+        if (won)
+          await _p.setInt(_kScacchioWins, (_p.getInt(_kScacchioWins) ?? 0) + 1);
         break;
       case 'multi':
         await _p.setInt(_kMultiGames, multiGames + 1);
-        if (won) await _p.setInt(_kMultiWins, (_p.getInt(_kMultiWins) ?? 0) + 1);
+        if (won)
+          await _p.setInt(_kMultiWins, (_p.getInt(_kMultiWins) ?? 0) + 1);
         break;
     }
     final after = unlockedThemes();
@@ -177,7 +180,10 @@ class ProgressService {
   }
 
   /// Valori da inviare al cloud.
-  Map<String, dynamic> toCloudMap({required String username, required String email, required bool isAdmin}) {
+  Map<String, dynamic> toCloudMap(
+      {required String username,
+      required String email,
+      required bool isAdmin}) {
     return {
       'username': username,
       'email': email,

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../services/public_profile_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Avatar di un utente: foto profilo se c'è, altrimenti icona
 /// predefinita sul colore scelto. Senza profilo pubblico mostra
@@ -21,6 +22,7 @@ class ProfileAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final current = profile;
     if (current != null && current.hasPhoto) {
       try {

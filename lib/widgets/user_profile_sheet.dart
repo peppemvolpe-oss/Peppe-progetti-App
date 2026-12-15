@@ -4,6 +4,7 @@ import '../services/auth_service.dart';
 import '../services/public_profile_service.dart';
 import 'invite_user.dart';
 import 'profile_avatar.dart';
+import '../l10n/app_locale.dart';
 
 /// Scheda profilo di un utente: avatar, nickname, stato,
 /// gioco preferito e pulsante per invitarlo a giocare.
@@ -31,14 +32,14 @@ Future<void> showUserProfileSheet(
               ProfileAvatar(profile: profile, radius: 40),
               const SizedBox(height: 12),
               Text(
-                isMe ? '$nickname (Tu)' : nickname,
+                isMe ? tr('$nickname (Tu)') : nickname,
                 style:
                     const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               if (presenceLabel != null && presenceLabel.isNotEmpty) ...[
                 const SizedBox(height: 4),
-                Text(presenceLabel, textAlign: TextAlign.center),
+                Text(tr(presenceLabel), textAlign: TextAlign.center),
               ],
               if (status.isNotEmpty) ...[
                 const SizedBox(height: 10),
@@ -52,13 +53,13 @@ Future<void> showUserProfileSheet(
                 const SizedBox(height: 12),
                 Chip(
                   avatar: const Icon(Icons.sports_esports, size: 18),
-                  label: Text('Gioco preferito: ${favorite.label}'),
+                  label: Text(tr('Gioco preferito: ${favorite.label}')),
                 ),
               ],
               if (profile == null) ...[
                 const SizedBox(height: 10),
-                const Text(
-                  'Questo utente non ha ancora personalizzato il profilo.',
+                Text(
+                  tr('Questo utente non ha ancora personalizzato il profilo.'),
                   textAlign: TextAlign.center,
                 ),
               ],
@@ -70,7 +71,7 @@ Future<void> showUserProfileSheet(
                     inviteUserToGame(context, uid: uid, nickname: nickname);
                   },
                   icon: const Icon(Icons.sports_esports),
-                  label: const Text('Invita a giocare'),
+                  label: Text(tr('Invita a giocare')),
                 ),
               ],
             ],

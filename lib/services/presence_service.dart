@@ -7,6 +7,7 @@ import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
 import 'auth_service.dart';
 import 'public_profile_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Giochi in cui un utente può risultare presente.
 enum PresenceGame {
@@ -48,10 +49,10 @@ class PresenceUser {
   bool get inGame => game != null;
 
   String get statusLabel => game == null
-      ? 'Online'
+      ? tr('Online')
       : (game == PresenceGame.watch
-          ? 'In una stanza video'
-          : 'Sta giocando a ${game!.label}');
+          ? tr('In una stanza video')
+          : tr('Sta giocando a ${game!.label}'));
 }
 
 /// Presenza online su Firebase Realtime Database, nodo presence/<uid>.
@@ -173,7 +174,8 @@ class PresenceService {
 
   String _safeNickname() {
     final name = AuthService.instance.displayName.trim();
-    if (name.isEmpty || name == 'Ospite') return 'Giocatore';
+    if (name.isEmpty || name == 'Ospite' || name == 'Guest')
+      return tr('Giocatore');
     return name.length > 30 ? name.substring(0, 30) : name;
   }
 

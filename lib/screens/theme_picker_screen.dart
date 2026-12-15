@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_piece.dart';
+import '../l10n/app_locale.dart';
 
 /// Scelta del tema scacchiera e dello stile dei pezzi.
 /// Il tema scelto vale per tutte e tre le scacchiere insieme.
@@ -18,20 +19,20 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
 
   void _snack(String message) {
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   Future<void> _pickTheme(BoardTheme theme) async {
     if (!_progress.isThemeUnlocked(theme)) {
       _snack(
-        '${theme.name} è bloccato: '
-        '${theme.remainingText(_progress.gamesPlayed, _progress.playMinutes)}.',
+        '${tr(theme.name)} ${tr('è bloccato')}: '
+        '${tr(theme.remainingText(_progress.gamesPlayed, _progress.playMinutes))}.',
       );
       return;
     }
     await _progress.setBoardTheme(theme.id);
     setState(() {});
-    _snack('${theme.name} applicato a tutte le scacchiere.');
+    _snack('${tr(theme.name)} ${tr('applicato a tutte le scacchiere.')}');
   }
 
   Future<void> _pickStyle(PieceStyle style) async {
@@ -41,17 +42,18 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final currentThemeId = _progress.boardThemeId;
     final currentStyle = _progress.pieceStyle;
     return Scaffold(
-      appBar: AppBar(title: const Text('Temi scacchiera')),
+      appBar: AppBar(title: Text(tr('Temi scacchiera'))),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Scegli il tema: vale per Scacchi classici, SCACCHIO e Multigiocatore.',
+            Text(
+              tr('Scegli il tema: vale per Scacchi classici, SCACCHIO e Multigiocatore.'),
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),
@@ -74,20 +76,20 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
                   unlocked: unlocked,
                   inUse: inUse,
                   statusText: inUse
-                      ? 'In uso'
+                      ? tr('In uso')
                       : unlocked
-                          ? 'Tocca per usare'
-                          : theme.remainingText(
+                          ? tr('Tocca per usare')
+                          : tr(theme.remainingText(
                               _progress.gamesPlayed,
                               _progress.playMinutes,
-                            ),
+                            )),
                   onTap: () => _pickTheme(theme),
                 );
               },
             ),
             const SizedBox(height: 24),
-            const Text(
-              'Stile dei pezzi',
+            Text(
+              tr('Stile dei pezzi'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -111,9 +113,9 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(
-                  'Hai giocato ${_progress.gamesPlayed} ${_progress.gamesPlayed == 1 ? 'partita' : 'partite'} '
-                  'per ${_progress.playMinutes} minuti in totale. '
-                  'I temi premium si sbloccano giocando, senza pagare niente.',
+                  tr('Hai giocato ${_progress.gamesPlayed} ${_progress.gamesPlayed == 1 ? 'partita' : 'partite'} '
+                      'per ${_progress.playMinutes} minuti in totale. '
+                      'I temi premium si sbloccano giocando, senza pagare niente.'),
                 ),
               ),
             ),
@@ -141,6 +143,7 @@ class _ThemeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
@@ -175,14 +178,14 @@ class _ThemeCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                theme.name,
+                tr(theme.name),
                 style: const TextStyle(fontWeight: FontWeight.bold),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
               const SizedBox(height: 2),
               Text(
-                statusText,
+                tr(statusText),
                 style: TextStyle(
                   color: inUse
                       ? theme.accent
@@ -223,6 +226,7 @@ class _MiniBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: LayoutBuilder(
@@ -275,13 +279,14 @@ class _PieceStyleCard extends StatelessWidget {
   final VoidCallback onTap;
 
   String get _label => switch (style) {
-        PieceStyle.classico => 'Classico',
-        PieceStyle.contorno => 'Contorno',
-        PieceStyle.semplice => 'Semplice',
+        PieceStyle.classico => tr('Classico'),
+        PieceStyle.contorno => tr('Contorno'),
+        PieceStyle.semplice => tr('Semplice'),
       };
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -296,43 +301,46 @@ class _PieceStyleCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
           child: Column(
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: Column(
-                  children: [
-                    Container(
-                      color: const Color(0xFF6F8F5A),
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
-                            ChessPieceWidget(
-                              type: type,
-                              isWhite: true,
-                              size: 17,
-                              style: style,
-                            ),
-                        ],
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Column(
+                    children: [
+                      Container(
+                        color: const Color(0xFF6F8F5A),
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
+                              ChessPieceWidget(
+                                type: type,
+                                isWhite: true,
+                                size: 17,
+                                style: style,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Container(
-                      color: const Color(0xFFECECD6),
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
-                            ChessPieceWidget(
-                              type: type,
-                              isWhite: false,
-                              size: 17,
-                              style: style,
-                            ),
-                        ],
+                      Container(
+                        color: const Color(0xFFECECD6),
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            for (final type in ['K', 'Q', 'R', 'B', 'N', 'P'])
+                              ChessPieceWidget(
+                                type: type,
+                                isWhite: false,
+                                size: 17,
+                                style: style,
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -343,8 +351,8 @@ class _PieceStyleCard extends StatelessWidget {
                 ),
               ),
               if (selected)
-                const Text(
-                  'In uso',
+                Text(
+                  tr('In uso'),
                   style: TextStyle(color: Colors.grey, fontSize: 12),
                 ),
             ],

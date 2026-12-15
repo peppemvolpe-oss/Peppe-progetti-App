@@ -132,64 +132,88 @@ class MultiplayerEngine {
       case 'sud':
         return (
           pieces: [
-            (4, 11, 'R'), (5, 11, 'N'), (6, 11, 'K'),
-            (7, 11, 'Q'), (8, 11, 'B'),
+            (4, 11, 'R'),
+            (5, 11, 'N'),
+            (6, 11, 'K'),
+            (7, 11, 'Q'),
+            (8, 11, 'B'),
           ],
           pawns: [(4, 10), (5, 10), (6, 10), (7, 10)],
         );
       case 'nord':
         return (
           pieces: [
-            (4, 0, 'B'), (5, 0, 'Q'), (6, 0, 'K'),
-            (7, 0, 'N'), (8, 0, 'R'),
+            (4, 0, 'B'),
+            (5, 0, 'Q'),
+            (6, 0, 'K'),
+            (7, 0, 'N'),
+            (8, 0, 'R'),
           ],
           pawns: [(5, 1), (6, 1), (7, 1), (8, 1)],
         );
       case 'ovest':
         return (
           pieces: [
-            (0, 4, 'R'), (0, 5, 'N'), (0, 6, 'K'),
-            (0, 7, 'Q'), (0, 8, 'B'),
+            (0, 4, 'R'),
+            (0, 5, 'N'),
+            (0, 6, 'K'),
+            (0, 7, 'Q'),
+            (0, 8, 'B'),
           ],
           pawns: [(1, 4), (1, 5), (1, 6), (1, 7)],
         );
       case 'est':
         return (
           pieces: [
-            (11, 4, 'B'), (11, 5, 'Q'), (11, 6, 'K'),
-            (11, 7, 'N'), (11, 8, 'R'),
+            (11, 4, 'B'),
+            (11, 5, 'Q'),
+            (11, 6, 'K'),
+            (11, 7, 'N'),
+            (11, 8, 'R'),
           ],
           pawns: [(10, 5), (10, 6), (10, 7), (10, 8)],
         );
       case 'nordovest':
         return (
           pieces: [
-            (0, 0, 'K'), (1, 0, 'Q'), (2, 0, 'N'),
-            (0, 1, 'R'), (1, 1, 'B'),
+            (0, 0, 'K'),
+            (1, 0, 'Q'),
+            (2, 0, 'N'),
+            (0, 1, 'R'),
+            (1, 1, 'B'),
           ],
           pawns: [(2, 1), (1, 2), (2, 2), (0, 2)],
         );
       case 'nordest':
         return (
           pieces: [
-            (11, 0, 'K'), (10, 0, 'Q'), (9, 0, 'N'),
-            (11, 1, 'R'), (10, 1, 'B'),
+            (11, 0, 'K'),
+            (10, 0, 'Q'),
+            (9, 0, 'N'),
+            (11, 1, 'R'),
+            (10, 1, 'B'),
           ],
           pawns: [(9, 1), (10, 2), (9, 2), (11, 2)],
         );
       case 'sudovest':
         return (
           pieces: [
-            (0, 11, 'K'), (1, 11, 'Q'), (2, 11, 'N'),
-            (0, 10, 'R'), (1, 10, 'B'),
+            (0, 11, 'K'),
+            (1, 11, 'Q'),
+            (2, 11, 'N'),
+            (0, 10, 'R'),
+            (1, 10, 'B'),
           ],
           pawns: [(2, 10), (1, 9), (2, 9), (0, 9)],
         );
       default: // sudest
         return (
           pieces: [
-            (11, 11, 'K'), (10, 11, 'Q'), (9, 11, 'N'),
-            (11, 10, 'R'), (10, 10, 'B'),
+            (11, 11, 'K'),
+            (10, 11, 'Q'),
+            (9, 11, 'N'),
+            (11, 10, 'R'),
+            (10, 10, 'B'),
           ],
           pawns: [(9, 10), (10, 9), (9, 9), (11, 9)],
         );
@@ -317,8 +341,13 @@ class MultiplayerEngine {
       final t = board[nr][nc];
       if (t == null || t.player != player) {
         moves.add(MpMove(
-          player: player, fromRow: r, fromCol: c, toRow: nr, toCol: nc,
-          capturedType: t?.type, capturedPlayer: t?.player,
+          player: player,
+          fromRow: r,
+          fromCol: c,
+          toRow: nr,
+          toCol: nc,
+          capturedType: t?.type,
+          capturedPlayer: t?.player,
         ));
       }
     }
@@ -347,9 +376,7 @@ class MultiplayerEngine {
         if (inBoard(oneR, oneC) && board[oneR][oneC] == null) {
           add(oneR, oneC);
           final twoR = r + 2 * dir.$2, twoC = c + 2 * dir.$1;
-          if (!p.moved &&
-              inBoard(twoR, twoC) &&
-              board[twoR][twoC] == null) {
+          if (!p.moved && inBoard(twoR, twoC) && board[twoR][twoC] == null) {
             add(twoR, twoC);
           }
         }
@@ -366,8 +393,14 @@ class MultiplayerEngine {
         break;
       case 'N':
         for (final (dr, dc) in [
-          (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-          (1, -2), (1, 2), (2, -1), (2, 1),
+          (-2, -1),
+          (-2, 1),
+          (-1, -2),
+          (-1, 2),
+          (1, -2),
+          (1, 2),
+          (2, -1),
+          (2, 1),
         ]) {
           add(r + dr, c + dc);
         }
@@ -380,8 +413,14 @@ class MultiplayerEngine {
         break;
       case 'Q':
         slide([
-          (-1, 0), (1, 0), (0, -1), (0, 1),
-          (-1, -1), (-1, 1), (1, -1), (1, 1),
+          (-1, 0),
+          (1, 0),
+          (0, -1),
+          (0, 1),
+          (-1, -1),
+          (-1, 1),
+          (1, -1),
+          (1, 1),
         ]);
         break;
       case 'K':
@@ -436,16 +475,17 @@ class MultiplayerEngine {
       // Promozione automatica a Regina quando il passo successivo
       // in direzione di marcia esce dalla scacchiera.
       final dir = players[m.player].dir;
-      if (moving.type == 'P' &&
-          !inBoard(m.toRow + dir.$2, m.toCol + dir.$1)) {
+      if (moving.type == 'P' && !inBoard(m.toRow + dir.$2, m.toCol + dir.$1)) {
         board[m.toRow][m.toCol] = MpPiece(m.player, 'Q', moved: true);
         promoted = true;
       }
     }
     final done = MpMove(
       player: m.player,
-      fromRow: m.fromRow, fromCol: m.fromCol,
-      toRow: m.toRow, toCol: m.toCol,
+      fromRow: m.fromRow,
+      fromCol: m.fromCol,
+      toRow: m.toRow,
+      toCol: m.toCol,
       capturedType: target?.type,
       capturedPlayer: target?.player,
       promoted: promoted,
@@ -518,8 +558,12 @@ class MultiplayerEngine {
       'players': [
         for (final p in players)
           {
-            'id': p.id, 'name': p.name, 'isBot': p.isBot,
-            'color': p.color, 'alive': p.alive, 'score': p.score,
+            'id': p.id,
+            'name': p.name,
+            'isBot': p.isBot,
+            'color': p.color,
+            'alive': p.alive,
+            'score': p.score,
             'dir': [p.dir.$1, p.dir.$2],
           },
       ],
@@ -543,7 +587,9 @@ class MultiplayerEngine {
       'history': [
         for (final m in history)
           {
-            'pid': m.player, 'from': m.fromSquare, 'to': m.toSquare,
+            'pid': m.player,
+            'from': m.fromSquare,
+            'to': m.toSquare,
             'capturedType': m.capturedType,
             'promoted': m.promoted,
             'eliminatedPid': m.eliminatedPlayer,

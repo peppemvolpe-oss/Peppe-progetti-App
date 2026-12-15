@@ -22,6 +22,7 @@ import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
 import 'multiplayer_game_screen.dart';
 import 'scacchio_game_screen.dart';
+import '../l10n/app_locale.dart';
 
 const _fox = Color(0xFFC2571B);
 const _navy = Color(0xFF232C42);
@@ -101,20 +102,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final accepted = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Invito a giocare'),
+        title: Text(tr('Invito a giocare')),
         content: Text(
-          '${invite.fromNickname} ti invita a giocare a '
-          '${invite.game.label}. Vuoi entrare nella sua stanza?',
+          tr('${invite.fromNickname} ti invita a giocare a '
+              '${invite.game.label}. Vuoi entrare nella sua stanza?'),
           style: const TextStyle(height: 1.45),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Rifiuta'),
+            child: Text(tr('Rifiuta')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Accetta'),
+            child: Text(tr('Accetta')),
           ),
         ],
       ),
@@ -144,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _projectsLoading = true;
       withFoxLoading(
         context,
-        'La volpe sta aprendo i progetti e sistemando gli attrezzi.',
+        tr('La volpe sta aprendo i progetti e sistemando gli attrezzi.'),
         () async {},
       ).whenComplete(() => _projectsLoading = false);
     }
@@ -183,6 +184,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final pages = [
       _HomePage(go: _go, controller: _scrollControllers[0]),
       _GamesPage(controller: _scrollControllers[1]),
@@ -203,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   width: 38, height: 38, fit: BoxFit.cover),
             ),
             const SizedBox(width: 10),
-            const Flexible(
+            Flexible(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -212,7 +214,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       overflow: TextOverflow.ellipsis,
                       style:
                           TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  Text('giochi, app e disegni',
+                  Text(tr('giochi, app e disegni'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 11)),
@@ -224,17 +226,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         actions: [
           IconButton(
             icon: const Icon(Icons.palette_outlined),
-            tooltip: 'Temi scacchiera',
+            tooltip: tr('Temi scacchiera'),
             onPressed: () => Navigator.pushNamed(context, '/temi'),
           ),
           IconButton(
             icon: const Icon(Icons.settings_outlined),
-            tooltip: 'Impostazioni',
+            tooltip: tr('Impostazioni'),
             onPressed: () => Navigator.pushNamed(context, '/impostazioni'),
           ),
           IconButton(
             icon: const Icon(Icons.person_outline),
-            tooltip: 'Profilo',
+            tooltip: tr('Profilo'),
             onPressed: () => Navigator.push(
               context,
               MaterialPageRoute(builder: (_) => const _ProfilePage()),
@@ -264,24 +266,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               selectedIndex: _tab,
               onDestinationSelected: _selectTab,
               labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-              destinations: const [
+              destinations: [
                 NavigationDestination(
-                    icon: Icon(Icons.home_outlined), label: 'Home'),
+                    icon: Icon(Icons.home_outlined), label: tr('Home')),
                 NavigationDestination(
-                    icon: Icon(Icons.sports_esports_outlined), label: 'Giochi'),
+                    icon: Icon(Icons.sports_esports_outlined),
+                    label: tr('Giochi')),
                 NavigationDestination(
-                    icon: Icon(Icons.folder_outlined), label: 'Progetti'),
+                    icon: Icon(Icons.folder_outlined), label: tr('Progetti')),
                 NavigationDestination(
-                    icon: Icon(Icons.article_outlined), label: 'Blog'),
+                    icon: Icon(Icons.article_outlined), label: tr('Blog')),
                 NavigationDestination(
                     icon: Icon(Icons.groups_outlined),
                     selectedIcon: Icon(Icons.groups),
-                    label: 'Area comune'),
+                    label: tr('Area comune')),
                 NavigationDestination(
                   icon: Icon(Icons.lightbulb_outline),
                   selectedIcon: Icon(Icons.lightbulb),
-                  label: 'Proponi idea',
-                  tooltip: "Proponi un'idea",
+                  label: tr('Proponi idea'),
+                  tooltip: tr("Proponi un'idea"),
                 ),
               ],
             ),
@@ -297,13 +300,13 @@ Future<void> _open(BuildContext context, String url) async {
       await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   if (!ok && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Non riesco ad aprire il link.')),
+      SnackBar(content: Text(tr('Non riesco ad aprire il link.'))),
     );
   }
 }
 
 String _fmtDate(String iso) {
-  const months = [
+  const monthsIt = [
     'gennaio',
     'febbraio',
     'marzo',
@@ -317,9 +320,26 @@ String _fmtDate(String iso) {
     'novembre',
     'dicembre'
   ];
+  const monthsEn = [
+    'January',
+    'February',
+    'March',
+    'April',
+    'May',
+    'June',
+    'July',
+    'August',
+    'September',
+    'October',
+    'November',
+    'December'
+  ];
   final p = iso.split('-');
   if (p.length != 3) return iso;
-  return '${int.parse(p[2])} ${months[int.parse(p[1]) - 1]} ${p[0]}';
+  final day = int.parse(p[2]);
+  final month = int.parse(p[1]) - 1;
+  if (AppLocale.isEnglish) return '${monthsEn[month]} $day, ${p[0]}';
+  return '$day ${monthsIt[month]} ${p[0]}';
 }
 
 class _Page extends StatelessWidget {
@@ -329,6 +349,7 @@ class _Page extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return ListView(
       controller: controller,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
@@ -344,17 +365,18 @@ class _Title extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(text,
+          Text(tr(text),
               style: const TextStyle(
                   fontSize: 30, fontWeight: FontWeight.bold, height: 1.1)),
           if (sub != null) ...[
             const SizedBox(height: 8),
-            Text(sub!, style: const TextStyle(fontSize: 16, height: 1.45)),
+            Text(tr(sub!), style: const TextStyle(fontSize: 16, height: 1.45)),
           ],
         ],
       ),
@@ -368,9 +390,10 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(0, 22, 0, 10),
-      child: Text(text,
+      child: Text(tr(text),
           style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
     );
   }
@@ -401,6 +424,7 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: Padding(
@@ -431,18 +455,18 @@ class _InfoCard extends StatelessWidget {
                         spacing: 8,
                         crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Text(title,
+                          Text(tr(title),
                               style: const TextStyle(
                                   fontSize: 19, fontWeight: FontWeight.bold)),
                           if (status != null)
                             Chip(
-                              label: Text(status!),
+                              label: Text(tr(status!)),
                               visualDensity: VisualDensity.compact,
                             ),
                         ],
                       ),
                       if (subtitle != null)
-                        Text(subtitle!,
+                        Text(tr(subtitle!),
                             style: TextStyle(
                                 color: Theme.of(context)
                                     .colorScheme
@@ -453,10 +477,10 @@ class _InfoCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            Text(body, style: const TextStyle(height: 1.45)),
+            Text(tr(body), style: const TextStyle(height: 1.45)),
             for (final d in details) ...[
               const SizedBox(height: 6),
-              Text(d, style: const TextStyle(height: 1.4)),
+              Text(tr(d), style: const TextStyle(height: 1.4)),
             ],
             if (footer != null) ...[
               const SizedBox(height: 8),
@@ -464,7 +488,7 @@ class _InfoCard extends StatelessWidget {
             ],
             if (button != null) ...[
               const SizedBox(height: 14),
-              FilledButton(onPressed: onButton, child: Text(button!)),
+              FilledButton(onPressed: onButton, child: Text(tr(button!))),
             ],
           ],
         ),
@@ -480,6 +504,7 @@ class _HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     final progress = ProgressService.instance;
     return _Page(controller: controller, children: [
@@ -499,18 +524,20 @@ class _HomePage extends StatelessWidget {
                 const SizedBox(width: 14),
                 Expanded(
                   child: Text(
-                    auth.isSignedIn ? 'Ciao ${auth.displayName}!' : 'Ciao!',
+                    auth.isSignedIn
+                        ? tr('Ciao ${auth.displayName}!')
+                        : tr('Ciao!'),
                     style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold),
                   ),
                 ),
-                if (auth.isAdmin) const Chip(label: Text('Amministratore')),
+                if (auth.isAdmin) Chip(label: Text(tr('Amministratore'))),
               ]),
               const SizedBox(height: 14),
-              const Text(
-                'Ciao, sono Peppe. Qui ci sono i miei progetti.',
+              Text(
+                tr('Ciao, sono Peppe. Qui ci sono i miei progetti.'),
                 style: TextStyle(
                     color: Colors.white,
                     fontSize: 27,
@@ -518,89 +545,89 @@ class _HomePage extends StatelessWidget {
                     height: 1.15),
               ),
               const SizedBox(height: 10),
-              const Text(
-                'Faccio giochi, app e disegni a matita. '
-                'Qui li trovi tutti, e nel blog scrivo cosa sto facendo.',
+              Text(
+                tr('Faccio giochi, app e disegni a matita. '
+                    'Qui li trovi tutti, e nel blog scrivo cosa sto facendo.'),
                 style: TextStyle(color: Color(0xFFF3EAD6), height: 1.5),
               ),
               const SizedBox(height: 14),
               Wrap(spacing: 8, runSpacing: 8, children: [
                 FilledButton(
-                    onPressed: () => go(1), child: const Text('Vedi i giochi')),
+                    onPressed: () => go(1), child: Text(tr('Vedi i giochi'))),
                 OutlinedButton(
                   onPressed: () => go(2),
                   style:
                       OutlinedButton.styleFrom(foregroundColor: Colors.white),
-                  child: const Text('Gli altri progetti'),
+                  child: Text(tr('Gli altri progetti')),
                 ),
                 OutlinedButton(
                   onPressed: () => go(3),
                   style:
                       OutlinedButton.styleFrom(foregroundColor: Colors.white),
-                  child: const Text('Leggi il blog'),
+                  child: Text(tr('Leggi il blog')),
                 ),
               ]),
               const SizedBox(height: 12),
-              const Text(
-                'La volpe è il mio simbolo.',
+              Text(
+                tr('La volpe è il mio simbolo.'),
                 style: TextStyle(color: Color(0xFFF3EAD6), height: 1.4),
               ),
               const SizedBox(height: 10),
               Text(
-                'Partite giocate: ${progress.gamesPlayed}  •  Minuti di gioco: ${progress.playMinutes}  •  Tema: ${progress.boardTheme.name}',
+                tr('Partite giocate: ${progress.gamesPlayed}  •  Minuti di gioco: ${progress.playMinutes}  •  Tema: ${tr(progress.boardTheme.name)}'),
                 style: const TextStyle(color: Color(0xFFF3EAD6)),
               ),
             ],
           ),
         ),
       ),
-      const _Section('Da dove vuoi partire?'),
+      _Section(tr('Da dove vuoi partire?')),
       _InfoCard(
         icon: Icons.sports_esports_outlined,
-        title: 'Giochi',
-        body:
-            'Gli scacchi classici da giocare qui, gli Scacchi Multigiocatore da 3 a 6 persone e SCACCHIO, la mia variante. Tre giochi di scacchi, ognuno spiegato per bene.',
-        button: 'Vai ai giochi',
+        title: tr('Giochi'),
+        body: tr(
+            'Gli scacchi classici da giocare qui, gli Scacchi Multigiocatore da 3 a 6 persone e SCACCHIO, la mia variante. Tre giochi di scacchi, ognuno spiegato per bene.'),
+        button: tr('Vai ai giochi'),
         onButton: () => go(1),
       ),
       _InfoCard(
         icon: Icons.folder_outlined,
-        title: 'Progetti',
-        body:
-            'Il sito dei miei progetti, i miei disegni a matita e le pagine Instagram dove racconto tutto.',
-        button: 'Vedi i progetti',
+        title: tr('Progetti'),
+        body: tr(
+            'Il sito dei miei progetti, i miei disegni a matita e le pagine Instagram dove racconto tutto.'),
+        button: tr('Vedi i progetti'),
         onButton: () => go(2),
       ),
       _InfoCard(
         icon: Icons.article_outlined,
-        title: 'Blog',
-        body:
-            'Aggiornamenti veri, scritti quando succede qualcosa: una funzione nuova, un progetto che parte, un disegno finito.',
-        button: 'Leggi gli ultimi post',
+        title: tr('Blog'),
+        body: tr(
+            'Aggiornamenti veri, scritti quando succede qualcosa: una funzione nuova, un progetto che parte, un disegno finito.'),
+        button: tr('Leggi gli ultimi post'),
         onButton: () => go(3),
       ),
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const _Section('Ultimo dal blog'),
-          TextButton(onPressed: () => go(3), child: const Text('Tutti i post')),
+          _Section(tr('Ultimo dal blog')),
+          TextButton(onPressed: () => go(3), child: Text(tr('Tutti i post'))),
         ],
       ),
       for (final post in blogPosts.take(2)) _PostCard(post: post),
       const _Section('Peppe'),
-      const Text(
-        'Sono Peppe: faccio giochi, app e disegni a matita. '
-        'Li trovi qui e su Instagram.',
+      Text(
+        tr('Sono Peppe: faccio giochi, app e disegni a matita. '
+            'Li trovi qui e su Instagram.'),
         style: TextStyle(height: 1.5),
       ),
       const SizedBox(height: 16),
       Wrap(spacing: 8, runSpacing: 8, children: [
         FilledButton(
-            onPressed: () => go(5), child: const Text("Hai un'idea per me?")),
+            onPressed: () => go(5), child: Text(tr("Hai un'idea per me?"))),
         OutlinedButton(
           onPressed: () =>
               _open(context, 'https://www.instagram.com/fox_store_new/'),
-          child: const Text('Instagram dei progetti'),
+          child: Text(tr('Instagram dei progetti')),
         ),
       ]),
       const SizedBox(height: 22),
@@ -618,7 +645,7 @@ class _HomePage extends StatelessWidget {
         ),
         TextButton(
           onPressed: () => go(5),
-          child: const Text("Proponi un'idea"),
+          child: Text(tr("Proponi un'idea")),
         ),
       ]),
     ]);
@@ -631,75 +658,76 @@ class _GamesPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return _Page(controller: controller, children: [
-      const _Title(
-        'I miei giochi',
-        sub:
-            "Tre giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare.",
+      _Title(
+        tr('I miei giochi'),
+        sub: tr(
+            "Tre giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare."),
       ),
-      const _InfoCard(
+      _InfoCard(
         icon: Icons.key_outlined,
-        title: 'Un solo account per SCACCHIO e Scacchi Multigiocatore',
-        body:
-            'Non servono due registrazioni. I due giochi online usano lo stesso account: stessa email e stessa password. Ti registri una volta sola e poi accedi a entrambi.',
+        title: tr('Un solo account per SCACCHIO e Scacchi Multigiocatore'),
+        body: tr(
+            'Non servono due registrazioni. I due giochi online usano lo stesso account: stessa email e stessa password. Ti registri una volta sola e poi accedi a entrambi.'),
       ),
       _InfoCard(
         icon: Icons.grid_on_outlined,
-        title: 'Scacchi classici',
-        status: 'Giocabile qui',
-        subtitle: 'Il gioco di sempre, senza uscire da questa pagina',
-        body:
-            'Gli scacchi classici con tutte le regole: arrocco, en passant, promozione, scacco e scacco matto. Si gioca in due sullo stesso schermo oppure contro il computer, con tre livelli di difficoltà.',
-        details: const [
-          'Come si gioca: tocca un pezzo, poi la casa di destinazione',
-          'Giocatori: 1–2',
-          'Account: non serve',
+        title: tr('Scacchi classici'),
+        status: tr('Giocabile qui'),
+        subtitle: tr('Il gioco di sempre, senza uscire da questa pagina'),
+        body: tr(
+            'Gli scacchi classici con tutte le regole: arrocco, en passant, promozione, scacco e scacco matto. Si gioca in due sullo stesso schermo oppure contro il computer, con tre livelli di difficoltà.'),
+        details: [
+          tr('Come si gioca: tocca un pezzo, poi la casa di destinazione'),
+          tr('Giocatori: 1–2'),
+          tr('Account: non serve'),
         ],
         footer: const InGameNowLine(game: PresenceGame.classic),
-        button: 'Vai alla scacchiera',
+        button: tr('Vai alla scacchiera'),
         onButton: () => Navigator.pushNamed(context, '/classici'),
       ),
       _InfoCard(
         icon: Icons.groups_outlined,
-        title: 'Scacchi Multigiocatore',
-        status: 'Online',
-        subtitle: 'La mia idea: gli scacchi da 3 a 6 giocatori',
-        body:
+        title: tr('Scacchi Multigiocatore'),
+        status: tr('Online'),
+        subtitle: tr('La mia idea: gli scacchi da 3 a 6 giocatori'),
+        body: tr(
             'La partita di scacchi come non l\'hai mai giocata: da 3 a 6 giocatori insieme su una scacchiera 12×12, ognuno con il suo esercito, il suo nome e il suo colore.\n\n'
-            'Si gioca sullo stesso dispositivo oppure online, con account, stanze a codice e mosse in diretta su tutti gli schermi. Ci sono anche il Bot con 4 livelli di difficoltà, il salvataggio della partita, l\'Istruttore e l\'Analisi.',
-        details: const [
-          'Come si gioca: crea una stanza e condividi il codice con gli amici',
-          'Giocatori: 3–6, anche contro il Bot',
-          'Account: sì, lo stesso di SCACCHIO',
+            'Si gioca sullo stesso dispositivo oppure online, con account, stanze a codice e mosse in diretta su tutti gli schermi. Ci sono anche il Bot con 4 livelli di difficoltà, il salvataggio della partita, l\'Istruttore e l\'Analisi.'),
+        details: [
+          tr('Come si gioca: crea una stanza e condividi il codice con gli amici'),
+          tr('Giocatori: 3–6, anche contro il Bot'),
+          tr('Account: sì, lo stesso di SCACCHIO'),
         ],
         footer: const InGameNowLine(game: PresenceGame.multi),
-        button: 'Gioca ora',
+        button: tr('Gioca ora'),
         onButton: () => Navigator.pushNamed(context, '/multi'),
       ),
       _InfoCard(
         icon: Icons.swap_horiz,
         title: 'SCACCHIO',
-        status: 'Online',
-        subtitle: 'La mia variante degli scacchi',
-        body:
+        status: tr('Online'),
+        subtitle: tr('La mia variante degli scacchi'),
+        body: tr(
             'SCACCHIO è la variante che ho progettato io: gioco, sito, dinamiche e regole sono nati dal lavoro con la community e dalla mia immaginazione.\n\n'
             'Si gioca online con account oppure in allenamento contro il Bot, con abbandona partita e pre-move: imposti la mossa mentre tocca all\'avversario e parte da sola al tuo turno.\n\n'
-            'Idea originale di @andrea_antognetti_.',
-        details: const [
-          'Come si gioca: accedi, crea una stanza o entra con un codice',
-          'Giocatori: 2, o allenamento contro il Bot a 4 livelli',
-          'Account: sì, lo stesso del Multigiocatore',
+            'Idea originale di @andrea_antognetti_.'),
+        details: [
+          tr('Come si gioca: accedi, crea una stanza o entra con un codice'),
+          tr('Giocatori: 2, o allenamento contro il Bot a 4 livelli'),
+          tr('Account: sì, lo stesso del Multigiocatore'),
         ],
         footer: const InGameNowLine(game: PresenceGame.scacchio),
-        button: 'Gioca ora',
+        button: tr('Gioca ora'),
         onButton: () => Navigator.pushNamed(context, '/scacchio'),
       ),
       Card(
         child: ListTile(
           leading: const Icon(Icons.palette_outlined, color: _gold),
-          title: const Text('Temi scacchiera'),
+          title: Text(tr('Temi scacchiera')),
           subtitle:
-              const Text('Scegli i colori. Alcuni temi si sbloccano giocando.'),
+              Text(tr('Scegli i colori. Alcuni temi si sbloccano giocando.')),
           trailing: const Icon(Icons.chevron_right),
           onTap: () => Navigator.pushNamed(context, '/temi'),
         ),
@@ -715,75 +743,76 @@ class _ProjectsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return _Page(controller: controller, children: [
-      const _Title(
-        'Gli altri progetti',
-        sub:
-            'Non solo giochi. Qui trovi il sito dei miei progetti, i miei disegni e le pagine Instagram dove racconto tutto.',
+      _Title(
+        tr('Gli altri progetti'),
+        sub: tr(
+            'Non solo giochi. Qui trovi il sito dei miei progetti, i miei disegni e le pagine Instagram dove racconto tutto.'),
       ),
-      const _Section('Siti web'),
-      const Text(
-        "Siti fatti da me, dal primo all'ultimo pixel. Se hai un'attività e ti serve un sito, scrivimi dalla pagina delle idee.",
+      _Section(tr('Siti web')),
+      Text(
+        tr("Siti fatti da me, dal primo all'ultimo pixel. Se hai un'attività e ti serve un sito, scrivimi dalla pagina delle idee."),
         style: TextStyle(height: 1.45),
       ),
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.web_outlined,
-        title: 'Fox\'n Games — il sito',
-        status: "Sei nell'app",
-        subtitle: 'La vetrina da cui scaricare le app',
-        body:
-            'Tu sei già nell\'app. Il sito è la vetrina Fox\'n Games: da lì si scarica questa app e, in futuro, anche le prossime.',
-        details: const [
-          'Cosa trovi: le app da scaricare',
-          "Extra: si apre fuori dall'app, nel browser",
+        title: tr('Fox\'n Games — il sito'),
+        status: tr("Sei nell'app"),
+        subtitle: tr('La vetrina da cui scaricare le app'),
+        body: tr(
+            'Tu sei già nell\'app. Il sito è la vetrina Fox\'n Games: da lì si scarica questa app e, in futuro, anche le prossime.'),
+        details: [
+          tr('Cosa trovi: le app da scaricare'),
+          tr("Extra: si apre fuori dall'app, nel browser"),
         ],
-        button: 'Apri il sito',
+        button: tr('Apri il sito'),
         onButton: () => _open(
             context, 'https://peppemvolpe-oss.github.io/I-miei-progetti/'),
       ),
       OutlinedButton(
-          onPressed: () => go(5), child: const Text("Proponi un'idea")),
-      const _Section('Disegni'),
-      const Text(
-        'Matita, grafite e tanta pazienza. Disegno da sempre, soprattutto personaggi anime e fantasy.\n'
-        "L'album tipo: volpe, sphynx e personaggi fantasy. I disegni veri sono sulla pagina Instagram.",
+          onPressed: () => go(5), child: Text(tr("Proponi un'idea"))),
+      _Section(tr('Disegni')),
+      Text(
+        tr('Matita, grafite e tanta pazienza. Disegno da sempre, soprattutto personaggi anime e fantasy.\n'
+            "L'album tipo: volpe, sphynx e personaggi fantasy. I disegni veri sono sulla pagina Instagram."),
         style: TextStyle(height: 1.45),
       ),
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.draw_outlined,
         title: '@peppefoxx_drawings',
-        status: 'Aggiornata',
-        subtitle: 'Solo io e la mia matita',
-        body:
+        status: tr('Aggiornata'),
+        subtitle: tr('Solo io e la mia matita'),
+        body: tr(
             'Sulla pagina pubblico i miei disegni a matita e grafite: linee espressive, tratteggio e ombreggiature, soggetti anime e fantasy e personaggi originali.\n\n'
             'Tra gli ultimi c\'è un gatto sphynx che mi è venuto particolarmente bene.\n\n'
-            'Ogni disegno è firmato a mano, come si faceva una volta.',
-        details: const [
-          'Cosa trovi: disegni finiti e lavori in corso',
-          'Tecnica: matita e grafite su carta',
+            'Ogni disegno è firmato a mano, come si faceva una volta.'),
+        details: [
+          tr('Cosa trovi: disegni finiti e lavori in corso'),
+          tr('Tecnica: matita e grafite su carta'),
         ],
-        button: 'Guarda i disegni',
+        button: tr('Guarda i disegni'),
         onButton: () =>
             _open(context, 'https://www.instagram.com/peppefoxx_drawings/'),
       ),
       const _Section('Instagram'),
-      const Text('La pagina dove racconto i progetti giorno per giorno.'),
+      Text(tr('La pagina dove racconto i progetti giorno per giorno.')),
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.photo_camera_outlined,
         title: '@fox_store_new',
-        status: 'Aggiornata',
-        subtitle: 'La pagina Instagram dei progetti',
-        body:
+        status: tr('Aggiornata'),
+        subtitle: tr('La pagina Instagram dei progetti'),
+        body: tr(
             'Qui racconto i progetti in video e foto: un reel o un post al giorno, con le interfacce vere dei giochi e dei siti, così si capisce subito come funzionano.\n\n'
-            'Niente voce parlante, solo testo e immagini, con una musichetta di sottofondo.',
-        details: const [
-          'Cosa trovi: novità sui giochi, i siti e i disegni',
-          'Ritmo: un contenuto al giorno',
+            'Niente voce parlante, solo testo e immagini, con una musichetta di sottofondo.'),
+        details: [
+          tr('Cosa trovi: novità sui giochi, i siti e i disegni'),
+          tr('Ritmo: un contenuto al giorno'),
         ],
-        button: 'Segui la pagina',
+        button: tr('Segui la pagina'),
         onButton: () =>
             _open(context, 'https://www.instagram.com/fox_store_new/'),
       ),
@@ -797,6 +826,7 @@ class _PostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: InkWell(
@@ -812,20 +842,20 @@ class _PostCard extends StatelessWidget {
             children: [
               Wrap(spacing: 8, children: [
                 Chip(
-                    label: Text(post.category),
+                    label: Text(tr(post.category)),
                     visualDensity: VisualDensity.compact),
                 Chip(
                     label: Text(_fmtDate(post.date)),
                     visualDensity: VisualDensity.compact),
               ]),
               const SizedBox(height: 10),
-              Text(post.title,
+              Text(tr(post.title),
                   style: const TextStyle(
                       fontSize: 19, fontWeight: FontWeight.bold)),
               const SizedBox(height: 6),
-              Text(post.excerpt, style: const TextStyle(height: 1.45)),
+              Text(tr(post.excerpt), style: const TextStyle(height: 1.45)),
               const SizedBox(height: 8),
-              const Text('Leggi il post',
+              Text(tr('Leggi il post'),
                   style: TextStyle(color: _fox, fontWeight: FontWeight.bold)),
             ],
           ),
@@ -848,6 +878,7 @@ class _BlogPageState extends State<_BlogPage> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final cats = <String>['Tutti'];
     for (final p in blogPosts) {
       if (!cats.contains(p.category)) cats.add(p.category);
@@ -856,17 +887,17 @@ class _BlogPageState extends State<_BlogPage> {
         ? blogPosts
         : blogPosts.where((p) => p.category == _filter).toList();
     return _Page(controller: widget.controller, children: [
-      const _Title(
-        'Il mio blog',
-        sub:
-            'Qui scrivo cosa sto facendo, quando succede davvero: una funzione nuova in un gioco, un progetto che parte, un disegno finito. Niente post di riempimento.',
+      _Title(
+        tr('Il mio blog'),
+        sub: tr(
+            'Qui scrivo cosa sto facendo, quando succede davvero: una funzione nuova in un gioco, un progetto che parte, un disegno finito. Niente post di riempimento.'),
       ),
       Wrap(
         spacing: 8,
         children: [
           for (final c in cats)
             ChoiceChip(
-              label: Text(c),
+              label: Text(tr(c)),
               selected: _filter == c,
               onSelected: (_) => setState(() => _filter = c),
             ),
@@ -884,20 +915,21 @@ class _ArticlePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Blog')),
+      appBar: AppBar(title: Text(tr('Blog'))),
       body: _Page(children: [
         Wrap(spacing: 8, children: [
-          Chip(label: Text(post.category)),
+          Chip(label: Text(tr(post.category))),
           Chip(label: Text(_fmtDate(post.date))),
         ]),
         const SizedBox(height: 14),
-        Text(post.title,
+        Text(tr(post.title),
             style: const TextStyle(
                 fontSize: 28, fontWeight: FontWeight.bold, height: 1.15)),
         const SizedBox(height: 16),
         for (final p in post.body) ...[
-          Text(p, style: const TextStyle(fontSize: 16, height: 1.55)),
+          Text(tr(p), style: const TextStyle(fontSize: 16, height: 1.55)),
           const SizedBox(height: 14),
         ],
       ]),
@@ -918,7 +950,7 @@ class _IdeaPageState extends State<_IdeaPage> {
   final _email = TextEditingController();
   final _titolo = TextEditingController();
   final _descrizione = TextEditingController();
-  String _tipo = 'App';
+  String _tipo = tr('App');
   bool _busy = false;
   String? _message;
 
@@ -988,51 +1020,52 @@ class _IdeaPageState extends State<_IdeaPage> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     return _Page(controller: widget.controller, children: [
-      const _Title(
-        "Hai un'idea da propormi?",
-        sub:
-            "Un'app, un gioco o un sito web che vorresti vedere realizzato? Raccontamelo qui sotto: l'idea mi arriva subito e la leggo appena posso.",
+      _Title(
+        tr("Hai un'idea da propormi?"),
+        sub: tr(
+            "Un'app, un gioco o un sito web che vorresti vedere realizzato? Raccontamelo qui sotto: l'idea mi arriva subito e la leggo appena posso."),
       ),
-      const _Section("Scrivimi la tua idea"),
-      const Text(
-          'Compila il modulo e premi Invia. Se lasci la tua email, ti rispondo.'),
+      _Section(tr("Scrivimi la tua idea")),
+      Text(tr(
+          'Compila il modulo e premi Invia. Se lasci la tua email, ti rispondo.')),
       const SizedBox(height: 16),
       TextField(
         controller: _nome,
         maxLength: 80,
-        decoration: const InputDecoration(
-            labelText: 'Il tuo nome', border: OutlineInputBorder()),
+        decoration: InputDecoration(
+            labelText: tr('Il tuo nome'), border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: _email,
         maxLength: 120,
         keyboardType: TextInputType.emailAddress,
-        decoration: const InputDecoration(
-            labelText: 'La tua email (se vuoi una risposta)',
+        decoration: InputDecoration(
+            labelText: tr('La tua email (se vuoi una risposta)'),
             border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),
       DropdownButtonFormField<String>(
         initialValue: _tipo,
-        decoration: const InputDecoration(
-            labelText: "Che tipo di idea è?", border: OutlineInputBorder()),
-        items: const [
-          DropdownMenuItem(value: 'App', child: Text('App')),
-          DropdownMenuItem(value: 'Gioco', child: Text('Gioco')),
-          DropdownMenuItem(value: 'Sito web', child: Text('Sito web')),
-          DropdownMenuItem(value: 'Altro', child: Text('Altro')),
+        decoration: InputDecoration(
+            labelText: tr("Che tipo di idea è?"), border: OutlineInputBorder()),
+        items: [
+          DropdownMenuItem(value: 'App', child: Text(tr('App'))),
+          DropdownMenuItem(value: 'Gioco', child: Text(tr('Gioco'))),
+          DropdownMenuItem(value: 'Sito web', child: Text(tr('Sito web'))),
+          DropdownMenuItem(value: 'Altro', child: Text(tr('Altro'))),
         ],
-        onChanged: (v) => setState(() => _tipo = v ?? 'App'),
+        onChanged: (v) => setState(() => _tipo = v ?? tr('App')),
       ),
       const SizedBox(height: 12),
       TextField(
         controller: _titolo,
         maxLength: 120,
-        decoration: const InputDecoration(
-            labelText: "Titolo dell'idea", border: OutlineInputBorder()),
+        decoration: InputDecoration(
+            labelText: tr("Titolo dell'idea"), border: OutlineInputBorder()),
       ),
       const SizedBox(height: 12),
       TextField(
@@ -1040,23 +1073,23 @@ class _IdeaPageState extends State<_IdeaPage> {
         maxLength: 2000,
         minLines: 5,
         maxLines: 9,
-        decoration: const InputDecoration(
-            labelText: "Raccontami l'idea",
+        decoration: InputDecoration(
+            labelText: tr("Raccontami l'idea"),
             alignLabelWithHint: true,
             border: OutlineInputBorder()),
       ),
       const SizedBox(height: 14),
       FilledButton(
         onPressed: _busy ? null : _send,
-        child: Text(_busy ? 'Invio in corso…' : 'Invia la mia idea'),
+        child: Text(_busy ? tr('Invio in corso…') : tr('Invia la mia idea')),
       ),
       if (_message != null) ...[
         const SizedBox(height: 12),
-        Text(_message!, style: const TextStyle(height: 1.4)),
+        Text(tr(_message!), style: const TextStyle(height: 1.4)),
       ],
       const SizedBox(height: 12),
-      const Text(
-        "Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non viene pubblicata. Dettagli in Impostazioni, Informativa privacy.",
+      Text(
+        tr("Nome, titolo e descrizione sono obbligatori. L'email serve solo se vuoi che ti risponda. L'idea resta privata: la leggo solo io, non viene pubblicata. Dettagli in Impostazioni, Informativa privacy."),
         style: TextStyle(height: 1.45),
       ),
       const SizedBox(height: 12),
@@ -1064,19 +1097,19 @@ class _IdeaPageState extends State<_IdeaPage> {
         OutlinedButton(
           onPressed: () =>
               _open(context, 'https://www.instagram.com/fox_store_new/'),
-          child: const Text('Scrivimi su Instagram'),
+          child: Text(tr('Scrivimi su Instagram')),
         ),
       ]),
-      const _Section('Accesso amministratore — solo peppe'),
+      _Section(tr('Accesso amministratore — solo peppe')),
       if (auth.isAdmin)
         const _AdminIdeas()
       else ...[
-        const Text('Solo peppe può entrare qui e vedere le idee ricevute.'),
+        Text(tr('Solo peppe può entrare qui e vedere le idee ricevute.')),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => Navigator.pushNamed(context, '/accedi')
               .then((_) => setState(() {})),
-          child: const Text('Accedi'),
+          child: Text(tr('Accedi')),
         ),
       ],
     ]);
@@ -1088,25 +1121,26 @@ class _AdminIdeas extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return StreamBuilder<DatabaseEvent>(
       stream: FirebaseDatabase.instance.ref('idee-hub').onValue,
       builder: (context, snap) {
         if (snap.hasError) {
-          return const FoxWorkerAnimation(
+          return FoxWorkerAnimation(
             error: true,
-            message:
-                'Non riesco a leggere le idee. La volpe è già al lavoro: riprova tra poco.',
+            message: tr(
+                'Non riesco a leggere le idee. La volpe è già al lavoro: riprova tra poco.'),
           );
         }
         if (!snap.hasData) {
-          return const FoxWorkerAnimation(
-            message:
-                'Carico le idee: la volpe sta aprendo la cassetta degli attrezzi.',
+          return FoxWorkerAnimation(
+            message: tr(
+                'Carico le idee: la volpe sta aprendo la cassetta degli attrezzi.'),
           );
         }
         final value = snap.data!.snapshot.value;
         if (value is! Map || value.isEmpty) {
-          return const Text('Nessuna idea ricevuta per ora.');
+          return Text(tr('Nessuna idea ricevuta per ora.'));
         }
         final entries = value.entries.toList()
           ..sort((a, b) {
@@ -1117,7 +1151,7 @@ class _AdminIdeas extends StatelessWidget {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Idee ricevute',
+            Text(tr('Idee ricevute'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             for (final e in entries)
@@ -1131,7 +1165,7 @@ class _AdminIdeas extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                            '${it['tipo'] ?? 'Idea'} · ${it['nome'] ?? ''}${(it['email'] ?? '').toString().isEmpty ? '' : ' · ${it['email']}'}'),
+                            '${tr((it['tipo'] ?? 'Idea').toString())} · ${it['nome'] ?? ''}${(it['email'] ?? '').toString().isEmpty ? '' : ' · ${it['email']}'}'),
                         const SizedBox(height: 6),
                         Text('${it['titolo'] ?? ''}',
                             style:
@@ -1145,7 +1179,7 @@ class _AdminIdeas extends StatelessWidget {
                                 .ref('idee-hub')
                                 .child('${e.key}')
                                 .remove(),
-                            child: const Text('Elimina'),
+                            child: Text(tr('Elimina')),
                           ),
                         ),
                       ],
@@ -1186,10 +1220,11 @@ class _ProfilePageState extends State<_ProfilePage> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     final progress = ProgressService.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('Profilo')),
+      appBar: AppBar(title: Text(tr('Profilo'))),
       body: _Page(children: [
         Card(
           child: Padding(
@@ -1202,12 +1237,12 @@ class _ProfilePageState extends State<_ProfilePage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      auth.isSignedIn ? auth.displayName : 'Ospite',
+                      auth.isSignedIn ? auth.displayName : tr('Ospite'),
                       style: const TextStyle(
                           fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                   ),
-                  if (auth.isAdmin) const Chip(label: Text('Amministratore')),
+                  if (auth.isAdmin) Chip(label: Text(tr('Amministratore'))),
                 ]),
                 if (auth.isSignedIn && auth.email.isNotEmpty) ...[
                   const SizedBox(height: 4),
@@ -1221,15 +1256,15 @@ class _ProfilePageState extends State<_ProfilePage> {
                 if (_profile != null &&
                     _profile!.favoriteGame != FavoriteGame.none) ...[
                   const SizedBox(height: 6),
-                  Text('Gioco preferito: ${_profile!.favoriteGame.label}'),
+                  Text(tr('Gioco preferito: ${_profile!.favoriteGame.label}')),
                 ],
                 const SizedBox(height: 12),
-                Text('Partite giocate: ${progress.gamesPlayed}'),
-                Text('Partite vinte: ${progress.gamesWon}'),
-                Text('Minuti di gioco: ${progress.playMinutes}'),
-                Text('Scacchi classici: ${progress.classicGames}'),
-                Text('SCACCHIO: ${progress.scacchioGames}'),
-                Text('Multigiocatore: ${progress.multiGames}'),
+                Text(tr('Partite giocate: ${progress.gamesPlayed}')),
+                Text(tr('Partite vinte: ${progress.gamesWon}')),
+                Text(tr('Minuti di gioco: ${progress.playMinutes}')),
+                Text(tr('Scacchi classici: ${progress.classicGames}')),
+                Text(tr('SCACCHIO: ${progress.scacchioGames}')),
+                Text(tr('Multigiocatore: ${progress.multiGames}')),
               ],
             ),
           ),
@@ -1242,10 +1277,10 @@ class _ProfilePageState extends State<_ProfilePage> {
           }),
           const SizedBox(height: 12),
           if (_profile == null)
-            const Card(
+            Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('Sto caricando il profilo…'),
+                child: Text(tr('Sto caricando il profilo…')),
               ),
             )
           else
@@ -1262,16 +1297,16 @@ class _ProfilePageState extends State<_ProfilePage> {
           onPressed: () => Navigator.pushNamed(context, '/accedi')
               .then((_) => setState(() {})),
           child: Text(auth.isSignedIn
-              ? 'Gestisci account: password ed eliminazione'
-              : 'Accedi'),
+              ? tr('Gestisci account: password ed eliminazione')
+              : tr('Accedi')),
         ),
         const SizedBox(height: 12),
         Card(
           child: ListTile(
             leading: const Icon(Icons.palette_outlined),
-            title: const Text('Temi scacchiera'),
-            subtitle: const Text(
-                'Scegli i colori. Alcuni temi si sbloccano giocando.'),
+            title: Text(tr('Temi scacchiera')),
+            subtitle:
+                Text(tr('Scegli i colori. Alcuni temi si sbloccano giocando.')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/temi'),
           ),
@@ -1279,8 +1314,8 @@ class _ProfilePageState extends State<_ProfilePage> {
         Card(
           child: ListTile(
             leading: const Icon(Icons.settings_outlined),
-            title: const Text('Impostazioni'),
-            subtitle: const Text('Tema chiaro/scuro, statistiche, cloud.'),
+            title: Text(tr('Impostazioni')),
+            subtitle: Text(tr('Tema chiaro/scuro, statistiche, cloud.')),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/impostazioni'),
           ),
@@ -1331,28 +1366,29 @@ class _NicknameEditorState extends State<_NicknameEditor> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Il tuo nickname',
+            Text(tr('Il tuo nickname'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             TextField(
               controller: _controller,
-              decoration: const InputDecoration(
-                  labelText: 'Nickname', border: OutlineInputBorder()),
+              decoration: InputDecoration(
+                  labelText: tr('Nickname'), border: OutlineInputBorder()),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Attendi...' : 'Salva nickname'),
+              child: Text(_busy ? tr('Attendi...') : tr('Salva nickname')),
             ),
             if (_message != null) ...[
               const SizedBox(height: 8),
-              Text(_message!),
+              Text(tr(_message!)),
             ],
           ],
         ),
@@ -1445,18 +1481,19 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Personalizza il profilo',
+            Text(tr('Personalizza il profilo'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 4),
-            const Text(
-              'Foto, stato e gioco preferito li vedono gli altri '
-              'utenti loggati. La tua email non viene mai mostrata.',
+            Text(
+              tr('Foto, stato e gioco preferito li vedono gli altri '
+                  'utenti loggati. La tua email non viene mai mostrata.'),
               style: TextStyle(height: 1.4),
             ),
             const SizedBox(height: 14),
@@ -1468,7 +1505,7 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
                   FilledButton.icon(
                     onPressed: _busy ? null : _pickPhoto,
                     icon: const Icon(Icons.photo_library_outlined),
-                    label: const Text('Foto da galleria'),
+                    label: Text(tr('Foto da galleria')),
                   ),
                   if (_draft.hasPhoto)
                     OutlinedButton(
@@ -1478,13 +1515,13 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
                                 _draft = _draft.copyWith(clearPhoto: true);
                                 _message = 'Foto rimossa: tocca Salva profilo.';
                               }),
-                      child: const Text('Rimuovi foto'),
+                      child: Text(tr('Rimuovi foto')),
                     ),
                 ]),
               ),
             ]),
             const SizedBox(height: 16),
-            const Text('Oppure un avatar predefinito'),
+            Text(tr('Oppure un avatar predefinito')),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -1493,7 +1530,7 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
                 for (final preset in profileAvatarPresets)
                   ChoiceChip(
                     avatar: Icon(preset.icon, size: 18),
-                    label: Text(preset.label),
+                    label: Text(tr(preset.label)),
                     selected: !_draft.hasPhoto && _draft.avatarId == preset.id,
                     onSelected: (_) => setState(() {
                       _draft = _draft.copyWith(
@@ -1503,7 +1540,7 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
               ],
             ),
             const SizedBox(height: 16),
-            const Text('Colore profilo'),
+            Text(tr('Colore profilo')),
             const SizedBox(height: 8),
             Wrap(
               spacing: 10,
@@ -1511,7 +1548,7 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
               children: [
                 for (final option in profileColors)
                   Tooltip(
-                    message: option.label,
+                    message: tr(option.label),
                     child: InkWell(
                       onTap: () => setState(
                           () => _draft = _draft.copyWith(colorId: option.id)),
@@ -1531,22 +1568,22 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
             TextField(
               controller: _statusController,
               maxLength: ProfileLimits.maxStatusLength,
-              decoration: const InputDecoration(
-                labelText: 'Stato / bio breve',
-                hintText: 'Es. Cerco sfidanti a SCACCHIO',
+              decoration: InputDecoration(
+                labelText: tr('Stato / bio breve'),
+                hintText: tr('Es. Cerco sfidanti a SCACCHIO'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<FavoriteGame>(
               initialValue: _draft.favoriteGame,
-              decoration: const InputDecoration(
-                labelText: 'Gioco preferito',
+              decoration: InputDecoration(
+                labelText: tr('Gioco preferito'),
                 border: OutlineInputBorder(),
               ),
               items: [
                 for (final game in FavoriteGame.values)
-                  DropdownMenuItem(value: game, child: Text(game.label)),
+                  DropdownMenuItem(value: game, child: Text(tr(game.label))),
               ],
               onChanged: (game) {
                 if (game == null) return;
@@ -1556,11 +1593,11 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _busy ? null : _save,
-              child: Text(_busy ? 'Attendi...' : 'Salva profilo'),
+              child: Text(_busy ? tr('Attendi...') : tr('Salva profilo')),
             ),
             if (_message != null) ...[
               const SizedBox(height: 8),
-              Text(_message!, style: const TextStyle(height: 1.4)),
+              Text(tr(_message!), style: const TextStyle(height: 1.4)),
             ],
           ],
         ),

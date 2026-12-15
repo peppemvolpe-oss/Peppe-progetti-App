@@ -5,6 +5,7 @@ import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
 import 'auth_service.dart';
 import 'presence_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Invito a giocare ricevuto da un altro utente online.
 class GameInvite {
@@ -107,7 +108,8 @@ class SocialService {
 
   String get _nickname {
     final name = AuthService.instance.displayName.trim();
-    if (name.isEmpty || name == 'Ospite') return 'Giocatore';
+    if (name.isEmpty || name == 'Ospite' || name == 'Guest')
+      return tr('Giocatore');
     return name.length > 30 ? name.substring(0, 30) : name;
   }
 
@@ -158,8 +160,7 @@ class SocialService {
       final value = entry.value;
       if (value is! Map) continue;
       final createdAt = value['createdAt'];
-      if (createdAt is num &&
-          nowMs - createdAt.toInt() > GameInvite.maxAgeMs) {
+      if (createdAt is num && nowMs - createdAt.toInt() > GameInvite.maxAgeMs) {
         _db.child('invites/$uid/${entry.key}').remove().catchError((_) {});
       }
     }
@@ -191,7 +192,7 @@ class SocialService {
         id: entry.key.toString(),
         fromUid: value['fromUid'] as String? ?? '',
         fromNickname:
-            (value['fromNickname'] as String? ?? 'Giocatore').trim(),
+            (value['fromNickname'] as String? ?? tr('Giocatore')).trim(),
         game: game,
         roomCode: roomCode.toUpperCase(),
         createdAt: createdAt.toInt(),
@@ -259,7 +260,7 @@ class SocialService {
       messages.add(CommonChatMessage(
         id: entry.key.toString(),
         uid: value['uid'] as String? ?? '',
-        nickname: (value['nickname'] as String? ?? 'Giocatore').trim(),
+        nickname: (value['nickname'] as String? ?? tr('Giocatore')).trim(),
         text: text,
         createdAt: createdAt.toInt(),
       ));
@@ -327,7 +328,7 @@ class SocialService {
       videoId: videoId,
       title: (raw['title'] as String? ?? '').trim(),
       setByNickname:
-          (raw['setByNickname'] as String? ?? 'Giocatore').trim(),
+          (raw['setByNickname'] as String? ?? tr('Giocatore')).trim(),
       startedAt: startedAt.toInt(),
     );
   }

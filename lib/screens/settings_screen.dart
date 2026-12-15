@@ -6,6 +6,8 @@ import '../services/cloud_profile_service.dart';
 import '../services/progress_service.dart';
 import '../services/update_service.dart';
 import '../theme/app_colors.dart';
+import '../widgets/language_selector.dart';
+import '../l10n/app_locale.dart';
 
 /// Impostazioni dell'app: aspetto, salvataggio cloud, statistiche
 /// e informazioni sull'app.
@@ -35,8 +37,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _syncNow() async {
     if (!_auth.isSignedIn) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Accedi per sincronizzare il salvataggio cloud.'),
+        SnackBar(
+          content: Text(tr('Accedi per sincronizzare il salvataggio cloud.')),
         ),
       );
       return;
@@ -49,8 +51,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SnackBar(
         content: Text(
           ok
-              ? 'Sincronizzazione riuscita.'
-              : 'Sincronizzazione non riuscita. Controlla la connessione.',
+              ? tr('Sincronizzazione riuscita.')
+              : tr('Sincronizzazione non riuscita. Controlla la connessione.'),
         ),
       ),
     );
@@ -64,31 +66,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final progress = _progress;
     final signedIn = _auth.isSignedIn;
     final onlineState = _auth.onlineState;
     final cloudActive = onlineState == OnlineState.ready;
     final cloudSubtitle = switch (onlineState) {
       OnlineState.unavailable =>
-        'Momentaneamente non disponibile, riprova tra poco',
-      OnlineState.signedOut => 'Accedi con il tuo account per attivarlo',
-      OnlineState.ready => 'Attivo — i progressi sono salvati in cloud',
+        tr('Momentaneamente non disponibile, riprova tra poco'),
+      OnlineState.signedOut => tr('Accedi con il tuo account per attivarlo'),
+      OnlineState.ready => tr('Attivo — i progressi sono salvati in cloud'),
     };
     final onlineSubtitle = switch (onlineState) {
-      OnlineState.unavailable => 'Non disponibile in questo momento',
-      OnlineState.signedOut => 'Accedi per giocare online',
-      OnlineState.ready => 'Pronto: puoi creare o entrare in una stanza',
+      OnlineState.unavailable => tr('Non disponibile in questo momento'),
+      OnlineState.signedOut => tr('Accedi per giocare online'),
+      OnlineState.ready => tr('Pronto: puoi creare o entrare in una stanza'),
     };
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Impostazioni')),
+      appBar: AppBar(title: Text(tr('Impostazioni'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const _SectionTitle('Aspetto'),
+          _SectionTitle(tr('Aspetto')),
+          ListTile(
+            leading: const Icon(Icons.language),
+            title: Text(tr('Lingua')),
+            subtitle: const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: LanguageSelector(),
+            ),
+          ),
           SwitchListTile(
-            title: const Text('Tema scuro'),
-            subtitle: const Text('Scuro o chiaro per tutta l\'app'),
+            title: Text(tr('Tema scuro')),
+            subtitle: Text(tr('Scuro o chiaro per tutta l\'app')),
             value: progress.darkMode,
             onChanged: (value) async {
               await progress.setDarkMode(value);
@@ -99,8 +110,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             },
           ),
           const SizedBox(height: 16),
-          const Text(
-            'Colore dell\'app',
+          Text(
+            tr('Colore dell\'app'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -136,23 +147,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             : null,
                       ),
                       const SizedBox(height: 4),
-                      Text(choice.name, style: const TextStyle(fontSize: 12)),
+                      Text(tr(choice.name),
+                          style: const TextStyle(fontSize: 12)),
                     ],
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 16),
-          const _SectionTitle('Account e salvataggio'),
+          _SectionTitle(tr('Account e salvataggio')),
           ListTile(
             leading: const Icon(Icons.person),
-            title: const Text('Account'),
+            title: Text(tr('Account')),
             subtitle: Text(
               signedIn
                   ? '${_auth.displayName} — ${_auth.email}'
-                      '${_auth.isAdmin ? ' (Amministratore)' : ''}'
-                  : 'Non hai effettuato l\'accesso: sei ospite, '
-                      'solo partite in locale',
+                      '${_auth.isAdmin ? tr(' (Amministratore)') : ''}'
+                  : tr('Non hai effettuato l\'accesso: sei ospite, '
+                      'solo partite in locale'),
             ),
           ),
           ListTile(
@@ -161,20 +173,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
               color:
                   onlineState == OnlineState.ready ? Colors.green : Colors.grey,
             ),
-            title: const Text('Gioco online'),
+            title: Text(tr('Gioco online')),
             subtitle: Text(onlineSubtitle),
           ),
           ListTile(
             leading: const Icon(Icons.info_outline),
-            title: const Text('Diagnostica online'),
-            subtitle: Text('Codice errore: ${_auth.diagnosticCode}'),
+            title: Text(tr('Diagnostica online')),
+            subtitle: Text(tr('Codice errore: ${_auth.diagnosticCode}')),
           ),
           ListTile(
             leading: Icon(
               cloudActive ? Icons.cloud_done : Icons.cloud_off,
               color: cloudActive ? Colors.green : Colors.grey,
             ),
-            title: const Text('Salvataggio cloud'),
+            title: Text(tr('Salvataggio cloud')),
             subtitle: Text(cloudSubtitle),
           ),
           const SizedBox(height: 8),
@@ -184,31 +196,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
             label: Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Text(
-                _syncing ? 'Sincronizzazione…' : 'Sincronizza ora',
+                _syncing ? tr('Sincronizzazione…') : tr('Sincronizza ora'),
                 style: const TextStyle(fontSize: 16),
               ),
             ),
           ),
           const SizedBox(height: 16),
-          const _SectionTitle('Privacy'),
+          _SectionTitle(tr('Privacy')),
           ListTile(
             leading: const Icon(Icons.privacy_tip_outlined),
-            title: const Text('Informativa privacy'),
-            subtitle: const Text(
-              'Quali dati uso e come cancellare account e dati',
+            title: Text(tr('Informativa privacy')),
+            subtitle: Text(
+              tr('Quali dati uso e come cancellare account e dati'),
             ),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.pushNamed(context, '/privacy')
                 .then((_) => setState(() {})),
           ),
           const SizedBox(height: 16),
-          const _SectionTitle('Statistiche'),
-          _StatRow(label: 'Partite giocate', value: '${progress.gamesPlayed}'),
-          _StatRow(label: 'Partite vinte', value: '${progress.gamesWon}'),
-          _StatRow(label: 'Minuti di gioco', value: '${progress.playMinutes}'),
+          _SectionTitle(tr('Statistiche')),
+          _StatRow(
+              label: tr('Partite giocate'), value: '${progress.gamesPlayed}'),
+          _StatRow(label: tr('Partite vinte'), value: '${progress.gamesWon}'),
+          _StatRow(
+              label: tr('Minuti di gioco'), value: '${progress.playMinutes}'),
           const Divider(),
           _StatRow(
-            label: 'Scacchi classici',
+            label: tr('Scacchi classici'),
             value: '${progress.classicGames} partite',
           ),
           _StatRow(
@@ -216,25 +230,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: '${progress.scacchioGames} partite',
           ),
           _StatRow(
-            label: 'Multigiocatore',
+            label: tr('Multigiocatore'),
             value: '${progress.multiGames} partite',
           ),
           const SizedBox(height: 16),
-          const _SectionTitle('Info app'),
+          _SectionTitle(tr('Info app')),
           ListTile(
             leading: const Icon(Icons.apps),
             title: const Text('Fox\'n Games'),
             subtitle: Text(
               _info == null
-                  ? 'Versione in caricamento'
-                  : 'Versione ${_info!.version} (${_info!.buildNumber})',
+                  ? tr('Versione in caricamento')
+                  : tr('Versione ${_info!.version} (${_info!.buildNumber})'),
             ),
           ),
           ListTile(
             leading: const Icon(Icons.system_update_alt),
-            title: const Text('Controlla aggiornamenti'),
-            subtitle: const Text(
-              'Automatici all\'apertura e alla riapertura dell\'app',
+            title: Text(tr('Controlla aggiornamenti')),
+            subtitle: Text(
+              tr('Automatici all\'apertura e alla riapertura dell\'app'),
             ),
             trailing: _checkingUpdate
                 ? const SizedBox(
@@ -245,17 +259,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 : const Icon(Icons.chevron_right),
             onTap: _checkingUpdate ? null : _checkForUpdate,
           ),
-          const ListTile(
+          ListTile(
             leading: Icon(Icons.favorite),
-            title: Text('Gratis'),
-            subtitle: Text('Niente pagamenti, niente pubblicità'),
+            title: Text(tr('Gratis')),
+            subtitle: Text(tr('Niente pagamenti, niente pubblicità')),
           ),
           const SizedBox(height: 8),
-          const Card(
+          Card(
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'I giochi restano anche sul sito web: puoi giocare sia dall\'app sia dal sito, con lo stesso account.',
+                tr('I giochi restano anche sul sito web: puoi giocare sia dall\'app sia dal sito, con lo stesso account.'),
               ),
             ),
           ),
@@ -272,10 +286,11 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
-        text,
+        tr(text),
         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
       ),
     );
@@ -290,12 +305,13 @@ class _StatRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
       child: Row(
         children: [
-          Expanded(child: Text(label)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
+          Expanded(child: Text(tr(label))),
+          Text(tr(value), style: const TextStyle(fontWeight: FontWeight.bold)),
         ],
       ),
     );

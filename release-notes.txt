@@ -1,1 +1,1 @@
-Scacchi Multigiocatore collegato al sito: stessa stanza da app o da sito. Login con Ricordami.
+Ora puoi scegliere la lingua dell'app: italiano o inglese, da Impostazioni o dalla schermata di accesso.

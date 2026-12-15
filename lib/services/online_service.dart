@@ -7,6 +7,7 @@ import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
 import '../models/scacchio_online.dart';
 import 'auth_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Stanze online su Firebase Realtime Database, progetto scacchio-f27a6.
 /// Nodi (come il sito web):
@@ -50,9 +51,9 @@ class OnlineService {
       final user = FirebaseAuth.instance.currentUser;
       return user?.displayName ??
           user?.email?.split('@').first ??
-          'Giocatore';
+          tr('Giocatore');
     } catch (_) {
-      return 'Giocatore';
+      return tr('Giocatore');
     }
   }
 

@@ -13,6 +13,7 @@ import '../widgets/online_access_card.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/user_profile_sheet.dart';
 import '../widgets/watch_player/watch_player.dart';
+import '../l10n/app_locale.dart';
 
 export '../widgets/watch_player/watch_player_api.dart'
     show isAllowedPlayerNavigation;
@@ -88,7 +89,7 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   Future<void> _create() async {
@@ -98,7 +99,7 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
     if (!mounted) return;
     setState(() => _creating = false);
     if (code == null) {
-      _snack('Stanza non creata: servizio non disponibile, riprova.');
+      _snack(tr('Stanza non creata: servizio non disponibile, riprova.'));
       return;
     }
     await Navigator.push(
@@ -111,7 +112,7 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
   Future<void> _join() async {
     final code = WatchRoomService.normalizeCode(_codeController.text);
     if (code == null) {
-      _snack('Codice non valido: servono 6 lettere o numeri.');
+      _snack(tr('Codice non valido: servono 6 lettere o numeri.'));
       return;
     }
     await Navigator.push(
@@ -123,21 +124,22 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final loggedIn = WatchRoomService.instance.available;
     return Scaffold(
-      appBar: AppBar(title: const Text('Stanze video')),
+      appBar: AppBar(title: Text(tr('Stanze video'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text(
-            'Guardate un video insieme, sincronizzati',
+          Text(
+            tr('Guardate un video insieme, sincronizzati'),
             style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 6),
-          const Text(
-            'Crea una stanza, condividi il codice nella chat con '
-            'gli amici: entrate tutti e il video parte, si ferma '
-            'e avanza insieme per tutti.',
+          Text(
+            tr('Crea una stanza, condividi il codice nella chat con '
+                'gli amici: entrate tutti e il video parte, si ferma '
+                'e avanza insieme per tutti.'),
           ),
           const SizedBox(height: 16),
           if (!loggedIn)
@@ -149,23 +151,24 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Crea una stanza',
+                    Text(tr('Crea una stanza'),
                         style: TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
                     TextField(
                       controller: _nameController,
                       maxLength: 60,
-                      decoration: const InputDecoration(
-                        labelText: 'Nome della stanza (facoltativo)',
+                      decoration: InputDecoration(
+                        labelText: tr('Nome della stanza (facoltativo)'),
                         border: OutlineInputBorder(),
                       ),
                     ),
                     FilledButton.icon(
                       onPressed: _creating ? null : _create,
                       icon: const Icon(Icons.meeting_room),
-                      label:
-                          Text(_creating ? 'Creo la stanza…' : 'Crea stanza'),
+                      label: Text(_creating
+                          ? tr('Creo la stanza…')
+                          : tr('Crea stanza')),
                     ),
                   ],
                 ),
@@ -178,7 +181,7 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    const Text('Entra in una stanza',
+                    Text(tr('Entra in una stanza'),
                         style: TextStyle(
                             fontSize: 17, fontWeight: FontWeight.w700)),
                     const SizedBox(height: 10),
@@ -186,9 +189,9 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
                       controller: _codeController,
                       textCapitalization: TextCapitalization.characters,
                       maxLength: 6,
-                      decoration: const InputDecoration(
-                        labelText: 'Codice stanza',
-                        hintText: 'Es. K7QX2M',
+                      decoration: InputDecoration(
+                        labelText: tr('Codice stanza'),
+                        hintText: tr('Es. K7QX2M'),
                         border: OutlineInputBorder(),
                       ),
                       onSubmitted: (_) => _join(),
@@ -196,7 +199,7 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
                     FilledButton.icon(
                       onPressed: _join,
                       icon: const Icon(Icons.login),
-                      label: const Text('Entra'),
+                      label: Text(tr('Entra')),
                     ),
                   ],
                 ),
@@ -308,7 +311,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   // ---------------- Player ----------------
@@ -484,7 +487,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
 
   Future<void> _copy(String text, String label) async {
     await Clipboard.setData(ClipboardData(text: text));
-    _snack('$label copiato: incollalo nella chat con gli amici.');
+    _snack(tr('$label copiato: incollalo nella chat con gli amici.'));
   }
 
   /// Aggiungi video da link: se la stanza è ferma e controlli
@@ -504,9 +507,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
       if (!mounted) return;
       if (ok) {
         if (fromLink) _videoController.clear();
-        _snack('Video in riproduzione per tutti.');
+        _snack(tr('Video in riproduzione per tutti.'));
       } else {
-        _snack('Link non valido o servizio non disponibile.');
+        _snack(tr('Link non valido o servizio non disponibile.'));
       }
       return;
     }
@@ -514,10 +517,10 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     if (!mounted) return;
     if (ok) {
       if (fromLink) _videoController.clear();
-      _snack('Video aggiunto alla playlist.');
+      _snack(tr('Video aggiunto alla playlist.'));
       _tabs.animateTo(1);
     } else {
-      _snack('Link non valido o servizio non disponibile.');
+      _snack(tr('Link non valido o servizio non disponibile.'));
     }
   }
 
@@ -557,9 +560,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     if (!mounted) return;
     if (ok) {
       _videoController.clear();
-      _snack('Video in riproduzione per tutti.');
+      _snack(tr('Video in riproduzione per tutti.'));
     } else {
-      _snack('Link non valido o servizio non disponibile.');
+      _snack(tr('Link non valido o servizio non disponibile.'));
     }
   }
 
@@ -582,7 +585,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     if (ok) {
       _chatController.clear();
     } else {
-      _snack('Messaggio non inviato: riprova.');
+      _snack(tr('Messaggio non inviato: riprova.'));
     }
   }
 
@@ -590,16 +593,16 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     final confirm = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Chiudere la stanza?'),
-        content: const Text('La stanza si chiude per tutti i partecipanti.'),
+        title: Text(tr('Chiudere la stanza?')),
+        content: Text(tr('La stanza si chiude per tutti i partecipanti.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Chiudi stanza'),
+            child: Text(tr('Chiudi stanza')),
           ),
         ],
       ),
@@ -611,17 +614,18 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Scaffold(
-      appBar: AppBar(title: Text('Stanza ${widget.code}')),
+      appBar: AppBar(title: Text(tr('Stanza ${widget.code}'))),
       body: StreamBuilder<WatchRoom?>(
         stream: _service.watchRoom(widget.code),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Servizio non disponibile, riprova tra poco.',
+                  tr('Servizio non disponibile, riprova tra poco.'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -632,22 +636,22 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
           }
           final room = snapshot.data;
           if (room == null) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Stanza non trovata: controlla il codice e riprova.',
+                  tr('Stanza non trovata: controlla il codice e riprova.'),
                   textAlign: TextAlign.center,
                 ),
               ),
             );
           }
           if (room.closed) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(
-                  'Il proprietario ha chiuso questa stanza.',
+                  tr('Il proprietario ha chiuso questa stanza.'),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -676,9 +680,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
         TabBar(
           controller: _tabs,
           tabs: [
-            const Tab(text: 'Chat'),
-            Tab(text: 'Playlist (${room.queue.length})'),
-            Tab(text: 'Persone (${room.participants.length})'),
+            Tab(text: tr('Chat')),
+            Tab(text: tr('Playlist (${room.queue.length})')),
+            Tab(text: tr('Persone (${room.participants.length})')),
           ],
         ),
         Expanded(
@@ -712,19 +716,19 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               ),
               IconButton(
                 icon: const Icon(Icons.copy, size: 20),
-                tooltip: 'Copia codice ${room.code}',
-                onPressed: () => _copy(room.code, 'Codice'),
+                tooltip: tr('Copia codice ${room.code}'),
+                onPressed: () => _copy(room.code, tr('Codice')),
               ),
               IconButton(
                 icon: const Icon(Icons.link, size: 20),
-                tooltip: 'Copia link',
-                onPressed: () => _copy(room.shareLink, 'Link'),
+                tooltip: tr('Copia link'),
+                onPressed: () => _copy(room.shareLink, tr('Link')),
               ),
             ],
           ),
           Text(
-            'Codice ${room.code} · ${room.participants.length} in stanza · '
-            '${room.controllerMode == 'all' ? 'controllano tutti' : 'controlla il proprietario'}',
+            tr('Codice ${room.code} · ${room.participants.length} in stanza · '
+                '${room.controllerMode == 'all' ? 'controllano tutti' : 'controlla il proprietario'}'),
             style: const TextStyle(fontSize: 13),
           ),
           const SizedBox(height: 6),
@@ -742,15 +746,15 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                         avatar: ProfileAvatar(
                             profile: _profiles[person.uid], radius: 12),
                         label: Text(
-                            '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+                            '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? tr(' (Tu)') : ''}'),
                         onPressed: () => showUserProfileSheet(
                           context,
                           uid: person.uid,
                           nickname: person.nickname,
                           profile: _profiles[person.uid],
                           presenceLabel: person.uid == room.ownerUid
-                              ? 'Proprietario della stanza'
-                              : 'In stanza video',
+                              ? tr('Proprietario della stanza')
+                              : tr('In stanza video'),
                         ),
                       ),
                     ),
@@ -758,11 +762,11 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               ),
             ),
           if (!_joined)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 4),
               child: Text(
-                'Presenza non registrata: servizio non disponibile, '
-                'potresti non comparire tra i partecipanti.',
+                tr('Presenza non registrata: servizio non disponibile, '
+                    'potresti non comparire tra i partecipanti.'),
                 style: TextStyle(color: _fox, fontSize: 13),
               ),
             ),
@@ -778,13 +782,13 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
         color: Colors.black,
         child: room.player.hasVideo
             ? (_playerFailed
-                ? const Center(
+                ? Center(
                     child: Padding(
                       padding: EdgeInsets.all(16),
                       child: Text(
-                        'Video non caricabile qui: potrebbe essere '
-                        'bloccato per la riproduzione incorporata. '
-                        'Provate con un altro video.',
+                        tr('Video non caricabile qui: potrebbe essere '
+                            'bloccato per la riproduzione incorporata. '
+                            'Provate con un altro video.'),
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.white),
                       ),
@@ -804,18 +808,18 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                             ),
                             icon: const Icon(Icons.play_arrow),
                             tooltip: canControl
-                                ? 'Play per tutti'
-                                : 'Guarda sincronizzato',
+                                ? tr('Play per tutti')
+                                : tr('Guarda sincronizzato'),
                             onPressed: () => _togglePlay(room),
                           ),
                         ),
                     ],
                   ))
-            : const Center(
+            : Center(
                 child: Padding(
                   padding: EdgeInsets.all(16),
                   child: Text(
-                    'Nessun video ancora: aggiungine uno qui sotto.',
+                    tr('Nessun video ancora: aggiungine uno qui sotto.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(color: Colors.white),
                   ),
@@ -836,8 +840,8 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                 ? Icons.pause_circle_filled
                 : Icons.play_circle_filled),
             tooltip: canControl
-                ? (_localPlaying ? 'Pausa per tutti' : 'Play per tutti')
-                : 'Sincronizzati',
+                ? (_localPlaying ? tr('Pausa per tutti') : tr('Play per tutti'))
+                : tr('Sincronizzati'),
             onPressed: () => _togglePlay(room),
           ),
           Text('${_fmt(_seekingTo ?? _localPosition)}'
@@ -875,9 +879,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                 child: TextField(
                   controller: _searchController,
                   textInputAction: TextInputAction.search,
-                  decoration: const InputDecoration(
-                    labelText: 'Cerca un video',
-                    hintText: 'Titolo, artista, argomento…',
+                  decoration: InputDecoration(
+                    labelText: tr('Cerca un video'),
+                    hintText: tr('Titolo, artista, argomento…'),
                     border: OutlineInputBorder(),
                     isDense: true,
                     prefixIcon: Icon(Icons.search),
@@ -888,7 +892,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: _searching ? null : _searchVideos,
-                child: Text(_searching ? 'Cerco…' : 'Cerca'),
+                child: Text(_searching ? tr('Cerco…') : tr('Cerca')),
               ),
             ],
           ),
@@ -898,19 +902,19 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               child: LinearProgressIndicator(),
             )
           else if (_searchFailed)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'Ricerca non disponibile, incolla il link qui sotto.',
+                tr('Ricerca non disponibile, incolla il link qui sotto.'),
                 style: TextStyle(color: _fox, fontSize: 13),
               ),
             )
           else if (_searchDone && _searchResults.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'Nessun video trovato: prova con altre parole o '
-                'incolla il link qui sotto.',
+                tr('Nessun video trovato: prova con altre parole o '
+                    'incolla il link qui sotto.'),
                 style: TextStyle(fontSize: 13),
               ),
             )
@@ -964,8 +968,8 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                 child: TextField(
                   controller: _videoController,
                   keyboardType: TextInputType.url,
-                  decoration: const InputDecoration(
-                    labelText: 'Aggiungi video: incolla un link YouTube',
+                  decoration: InputDecoration(
+                    labelText: tr('Aggiungi video: incolla un link YouTube'),
                     border: OutlineInputBorder(),
                     isDense: true,
                   ),
@@ -975,12 +979,12 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: () => _addVideo(room),
-                child: const Text('Aggiungi'),
+                child: Text(tr('Aggiungi')),
               ),
               if (canControl)
                 IconButton(
                   icon: const Icon(Icons.play_circle_outline),
-                  tooltip: 'Guarda ora per tutti',
+                  tooltip: tr('Guarda ora per tutti'),
                   onPressed: () => _playNow(room),
                 ),
             ],
@@ -995,8 +999,8 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
       children: [
         Expanded(
           child: room.chat.isEmpty
-              ? const Center(
-                  child: Text('Ancora nessun messaggio: saluta gli altri.'))
+              ? Center(
+                  child: Text(tr('Ancora nessun messaggio: saluta gli altri.')))
               : ListView.builder(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   itemCount: room.chat.length,
@@ -1019,7 +1023,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                               AuthService.instance.isAdmin)
                           ? IconButton(
                               icon: const Icon(Icons.delete_outline, size: 20),
-                              tooltip: 'Cancella messaggio',
+                              tooltip: tr('Cancella messaggio'),
                               onPressed: () =>
                                   _service.deleteChat(widget.code, message.id),
                             )
@@ -1036,8 +1040,8 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                 child: TextField(
                   controller: _chatController,
                   maxLength: 500,
-                  decoration: const InputDecoration(
-                    labelText: 'Scrivi in chat',
+                  decoration: InputDecoration(
+                    labelText: tr('Scrivi in chat'),
                     border: OutlineInputBorder(),
                     isDense: true,
                     counterText: '',
@@ -1048,7 +1052,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
               const SizedBox(width: 8),
               FilledButton(
                 onPressed: _sendChat,
-                child: const Text('Invia'),
+                child: Text(tr('Invia')),
               ),
             ],
           ),
@@ -1059,12 +1063,12 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
 
   Widget _buildPlaylistTab(WatchRoom room, bool canControl) {
     if (room.queue.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
-            'Playlist vuota. Incolla un link YouTube qui sopra: '
-            'i video in coda partono uno dopo l\'altro.',
+            tr('Playlist vuota. Incolla un link YouTube qui sopra: '
+                'i video in coda partono uno dopo l\'altro.'),
             textAlign: TextAlign.center,
           ),
         ),
@@ -1093,26 +1097,26 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
             ),
             title: Text(item.displayTitle,
                 maxLines: 2, overflow: TextOverflow.ellipsis),
-            subtitle: Text(
-                '${i == 0 ? 'Prossimo · ' : ''}aggiunto da ${item.addedByNickname}'),
+            subtitle: Text(tr(
+                '${i == 0 ? 'Prossimo · ' : ''}aggiunto da ${item.addedByNickname}')),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (canControl)
                   IconButton(
                     icon: const Icon(Icons.play_arrow),
-                    tooltip: 'Fai partire per tutti',
+                    tooltip: tr('Fai partire per tutti'),
                     onPressed: () async {
                       final ok =
                           await _service.playFromQueue(widget.code, item);
                       if (!mounted) return;
-                      if (!ok) _snack('Video non avviato: riprova.');
+                      if (!ok) _snack(tr('Video non avviato: riprova.'));
                     },
                   ),
                 if (room.canRemoveFromQueue(_uid, item))
                   IconButton(
                     icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Togli dalla playlist',
+                    tooltip: tr('Togli dalla playlist'),
                     onPressed: () =>
                         _service.removeFromQueue(widget.code, item.id),
                   ),
@@ -1133,18 +1137,18 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
       padding: const EdgeInsets.all(16),
       children: [
         if (room.participants.isEmpty)
-          const Text('Nessuno risulta presente in questo momento.')
+          Text(tr('Nessuno risulta presente in questo momento.'))
         else
           for (final person in room.participants)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: ProfileAvatar(profile: _profiles[person.uid]),
               title: Text(
-                  '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+                  '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? tr(' (Tu)') : ''}'),
               subtitle: Text([
                 person.uid == room.ownerUid
-                    ? 'Proprietario della stanza'
-                    : 'In stanza',
+                    ? tr('Proprietario della stanza')
+                    : tr('In stanza'),
                 if ((_profiles[person.uid]?.status ?? '').isNotEmpty)
                   _profiles[person.uid]!.status,
               ].join(' · ')),
@@ -1154,43 +1158,43 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
                 nickname: person.nickname,
                 profile: _profiles[person.uid],
                 presenceLabel: person.uid == room.ownerUid
-                    ? 'Proprietario della stanza'
-                    : 'In stanza video',
+                    ? tr('Proprietario della stanza')
+                    : tr('In stanza video'),
               ),
             ),
         const Divider(height: 32),
-        const Text(
-          'Condividi il codice nella chat con gli amici: lo '
-          'inseriscono in "Stanze video" ed entrano. Il link porta '
-          'al sito, il codice si mette in app.',
+        Text(
+          tr('Condividi il codice nella chat con gli amici: lo '
+              'inseriscono in "Stanze video" ed entrano. Il link porta '
+              'al sito, il codice si mette in app.'),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => _copy(room.code, 'Codice'),
+                onPressed: () => _copy(room.code, tr('Codice')),
                 icon: const Icon(Icons.copy),
-                label: Text('Copia ${room.code}'),
+                label: Text(tr('Copia ${room.code}')),
               ),
             ),
             const SizedBox(width: 8),
             Expanded(
               child: OutlinedButton.icon(
-                onPressed: () => _copy(room.shareLink, 'Link'),
+                onPressed: () => _copy(room.shareLink, tr('Link')),
                 icon: const Icon(Icons.link),
-                label: const Text('Copia link'),
+                label: Text(tr('Copia link')),
               ),
             ),
           ],
         ),
         if (isOwner) ...[
           const SizedBox(height: 20),
-          const Text('Gestione stanza',
+          Text(tr('Gestione stanza'),
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Tutti possono controllare il player'),
+            title: Text(tr('Tutti possono controllare il player')),
             value: room.controllerMode == 'all',
             onChanged: (all) =>
                 _service.setControllerMode(widget.code, all ? 'all' : 'owner'),
@@ -1198,7 +1202,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
           OutlinedButton.icon(
             onPressed: _closeRoom,
             icon: const Icon(Icons.close),
-            label: const Text('Chiudi la stanza'),
+            label: Text(tr('Chiudi la stanza')),
           ),
         ],
       ],

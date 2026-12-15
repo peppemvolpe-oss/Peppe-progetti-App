@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/chess_engine.dart';
 import '../theme/board_themes.dart';
 import 'chess_piece.dart';
+import '../l10n/app_locale.dart';
 
 /// Scacchiera 8x8 riutilizzabile per Scacchi classici e SCACCHIO.
 /// I pezzi sono vettoriali (ChessPieceWidget), le case hanno gli
@@ -53,6 +54,7 @@ class ChessBoardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         // Colonne assolute: da min(0, offset) a max(7, offset+7).
@@ -162,9 +164,8 @@ class ChessBoardWidget extends StatelessWidget {
 
     // Fuori dalle due metà non c'è casella (come sul sito):
     // trasparente, così si vede solo la forma sfasata.
-    Color base = !valid
-        ? Colors.transparent
-        : (light ? theme.light : theme.dark);
+    Color base =
+        !valid ? Colors.transparent : (light ? theme.light : theme.dark);
     if (isCheck) {
       base = const Color(0xFFD32F2F);
     } else if (isSelected) {
@@ -192,8 +193,8 @@ class ChessBoardWidget extends StatelessWidget {
         label: valid
             ? (piece == null
                 ? squareName
-                : '$squareName, ${ChessPieceWidget.italianNames[piece.symbol]} '
-                    '${piece.white ? 'bianco' : 'nero'}')
+                : '$squareName, ${tr(ChessPieceWidget.italianNames[piece.symbol] ?? piece.symbol)} '
+                    '${tr(piece.white ? 'bianco' : 'nero')}')
             : null,
         child: GestureDetector(
           onTap: valid ? () => onSquareTap(r, c) : null,

@@ -15,6 +15,7 @@ import '../widgets/chess_board.dart';
 import '../widgets/chess_piece.dart';
 import '../widgets/fox_worker_animation.dart';
 import '../widgets/online_access_card.dart';
+import '../l10n/app_locale.dart';
 
 enum _Mode { local, bot, online }
 
@@ -130,7 +131,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
   Future<void> _startBot() async {
     await withFoxLoading(
       context,
-      'La volpe sta preparando la stanza contro il Bot.',
+      tr('La volpe sta preparando la stanza contro il Bot.'),
       () async {},
     );
     if (!mounted) return;
@@ -152,13 +153,13 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
     if (uid.isEmpty) {
       _snack(AuthService.instance.isSignedIn
-          ? 'Servizio online momentaneamente non disponibile.'
-          : 'Accedi con il tuo account per giocare online.');
+          ? tr('Servizio online momentaneamente non disponibile.')
+          : tr('Accedi con il tuo account per giocare online.'));
       return;
     }
     final code = await withFoxLoading(
       context,
-      'La volpe sta creando la stanza online e stringendo i bulloni.',
+      tr('La volpe sta creando la stanza online e stringendo i bulloni.'),
       () => OnlineService.instance.createRoom(
         node: 'classic-rooms',
         initialData: _engine.serialize(),
@@ -170,9 +171,9 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     );
     if (code == null) {
       if (mounted)
-        _snack('Non è stato possibile creare la stanza. '
+        _snack(tr('Non è stato possibile creare la stanza. '
             'Controlla la connessione e riprova.'
-            '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
+            '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}'));
       return;
     }
     setState(() {
@@ -201,7 +202,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
   Future<void> _joinOnlineRoom() async {
     final code = _codeController.text.trim().toUpperCase();
     if (code.isEmpty) {
-      _snack('Scrivi il codice della stanza.');
+      _snack(tr('Scrivi il codice della stanza.'));
       return;
     }
     final seat = await OnlineService.instance.joinRoom(
@@ -211,10 +212,10 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     if (seat < 0) {
       if (mounted)
         _snack(AuthService.instance.diagnosticCode == 'nessuno'
-            ? 'Stanza non trovata o piena.'
-            : 'Non è stato possibile entrare nella stanza. '
+            ? tr('Stanza non trovata o piena.')
+            : tr('Non è stato possibile entrare nella stanza. '
                 'Controlla la connessione e riprova.'
-                ' (codice: ${AuthService.instance.diagnosticCode})');
+                ' (codice: ${AuthService.instance.diagnosticCode})'));
       return;
     }
     setState(() {
@@ -274,7 +275,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
           // non cambia, quindi arriva solo lo stato "finished".
           _finishGame(
             whiteWon: _mySeat == 0,
-            result: 'L\u2019avversario ha abbandonato. Hai vinto!',
+            result: tr('L\u2019avversario ha abbandonato. Hai vinto!'),
           );
         }
       },
@@ -303,17 +304,17 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       final whiteWon = !_engine.whiteToMove;
       _finishGame(
         whiteWon: whiteWon,
-        result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
+        result: tr('${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!'),
       );
     } else if (_engine.isStalemate) {
-      _finishGame(whiteWon: null, result: 'Patta per stallo.');
+      _finishGame(whiteWon: null, result: tr('Patta per stallo.'));
     } else if (_engine.isDrawByFiftyMoves) {
       _finishGame(
-          whiteWon: null, result: 'Patta per la regola delle 50 mosse.');
+          whiteWon: null, result: tr('Patta per la regola delle 50 mosse.'));
     } else if (status == 'finished') {
       _finishGame(
         whiteWon: _mySeat == 0,
-        result: 'L\u2019avversario ha abbandonato. Hai vinto!',
+        result: tr('L\u2019avversario ha abbandonato. Hai vinto!'),
       );
     }
   }
@@ -394,20 +395,20 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Promozione'),
+        title: Text(tr('Promozione')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Scegli il pezzo per il pedone promosso.'),
+            Text(tr('Scegli il pezzo per il pedone promosso.')),
             const SizedBox(height: 12),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                for (final (type, symbol, name) in const [
-                  (PieceType.queen, 'Q', 'Regina'),
-                  (PieceType.rook, 'R', 'Torre'),
-                  (PieceType.bishop, 'B', 'Alfiere'),
-                  (PieceType.knight, 'N', 'Cavallo'),
+                for (final (type, symbol, name) in [
+                  (PieceType.queen, 'Q', tr('Regina')),
+                  (PieceType.rook, 'R', tr('Torre')),
+                  (PieceType.bishop, 'B', tr('Alfiere')),
+                  (PieceType.knight, 'N', tr('Cavallo')),
                 ])
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
@@ -441,13 +442,13 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       final whiteWon = !_engine.whiteToMove;
       _finishGame(
         whiteWon: whiteWon,
-        result: '${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!',
+        result: tr('${whiteWon ? 'Bianco' : 'Nero'} vince per scacco matto!'),
       );
     } else if (_engine.isStalemate) {
-      _finishGame(whiteWon: null, result: 'Patta per stallo.');
+      _finishGame(whiteWon: null, result: tr('Patta per stallo.'));
     } else if (_engine.isDrawByFiftyMoves) {
       _finishGame(
-          whiteWon: null, result: 'Patta per la regola delle 50 mosse.');
+          whiteWon: null, result: tr('Patta per la regola delle 50 mosse.'));
     } else if (_mode == _Mode.bot && !_engine.whiteToMove) {
       _scheduleBot();
     }
@@ -498,7 +499,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       );
       if (mounted) {
         for (final theme in unlocked) {
-          _snack('Nuovo tema sbloccato: ${theme.name}!');
+          _snack(tr('Nuovo tema sbloccato: ${theme.name}!'));
         }
       }
     }
@@ -507,22 +508,22 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('Partita finita'),
-        content: Text(result),
+        title: Text(tr('Partita finita')),
+        content: Text(tr(result)),
         actions: [
           TextButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               _backToSetup();
             },
-            child: const Text('Torna alla scelta'),
+            child: Text(tr('Torna alla scelta')),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(ctx).pop();
               _restartSameMode();
             },
-            child: const Text('Nuova partita'),
+            child: Text(tr('Nuova partita')),
           ),
         ],
       ),
@@ -534,16 +535,16 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Abbandonare la partita?'),
-        content: const Text('La partita finirà e sarà registrata.'),
+        title: Text(tr('Abbandonare la partita?')),
+        content: Text(tr('La partita finirà e sarà registrata.')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Continua a giocare'),
+            child: Text(tr('Continua a giocare')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Abbandona'),
+            child: Text(tr('Abbandona')),
           ),
         ],
       ),
@@ -562,9 +563,9 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     _finishGame(
       whiteWon: _mode == _Mode.bot ? false : !turnWhite,
       result: _mode == _Mode.bot
-          ? 'Hai abbandonato. Vince il Nero.'
-          : '${turnWhite ? 'Bianco' : 'Nero'} abbandona. '
-              'Vince ${turnWhite ? 'Nero' : 'Bianco'}.',
+          ? tr('Hai abbandonato. Vince il Nero.')
+          : tr('${turnWhite ? 'Bianco' : 'Nero'} abbandona. '
+              'Vince ${turnWhite ? 'Nero' : 'Bianco'}.'),
     );
   }
 
@@ -603,7 +604,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
 
   void _snack(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
+      SnackBar(content: Text(tr(message))),
     );
   }
 
@@ -611,13 +612,14 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Scacchi classici'),
+        title: Text(tr('Scacchi classici')),
         actions: [
           IconButton(
             icon: const Icon(Icons.palette),
-            tooltip: 'Temi scacchiera',
+            tooltip: tr('Temi scacchiera'),
             onPressed: () {
               Navigator.of(context).pushNamed('/temi').then((_) {
                 if (mounted) setState(() {});
@@ -634,8 +636,8 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const Text(
-          'Scegli come giocare',
+        Text(
+          tr('Scegli come giocare'),
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 16),
@@ -645,21 +647,21 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'In locale',
+                Text(
+                  tr('In locale'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
-                const Text('Sullo stesso telefono, senza connessione.'),
+                Text(tr('Sullo stesso telefono, senza connessione.')),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: _startLocal,
                   icon: const Icon(Icons.people),
-                  label: const Text('Due giocatori'),
+                  label: Text(tr('Due giocatori')),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Contro il Bot',
+                Text(
+                  tr('Contro il Bot'),
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 8),
@@ -670,18 +672,19 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     textStyle: const TextStyle(fontSize: 14),
                   ),
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: 0,
-                      label: Text('Facile', maxLines: 1, softWrap: false),
+                      label: Text(tr('Facile'), maxLines: 1, softWrap: false),
                     ),
                     ButtonSegment(
                       value: 1,
-                      label: Text('Normale', maxLines: 1, softWrap: false),
+                      label: Text(tr('Normale'), maxLines: 1, softWrap: false),
                     ),
                     ButtonSegment(
                       value: 2,
-                      label: Text('Difficile', maxLines: 1, softWrap: false),
+                      label:
+                          Text(tr('Difficile'), maxLines: 1, softWrap: false),
                     ),
                   ],
                   selected: {_botLevel},
@@ -693,7 +696,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                 FilledButton.icon(
                   onPressed: _startBot,
                   icon: const Icon(Icons.smart_toy),
-                  label: const Text('Gioca contro il Bot'),
+                  label: Text(tr('Gioca contro il Bot')),
                 ),
               ],
             ),
@@ -706,8 +709,8 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text(
-                  'Online',
+                Text(
+                  tr('Online'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 const SizedBox(height: 4),
@@ -719,22 +722,22 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                     onPlayLocal: _startLocal,
                   ),
                 ] else ...[
-                  const Text('Crea una stanza e condividi il codice.'),
+                  Text(tr('Crea una stanza e condividi il codice.')),
                   const SizedBox(height: 12),
                   FilledButton.icon(
                     onPressed: _createOnlineRoom,
                     icon: const Icon(Icons.add),
-                    label: const Text('Crea stanza'),
+                    label: Text(tr('Crea stanza')),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Oppure entra con un codice:'),
+                  Text(tr('Oppure entra con un codice:')),
                   const SizedBox(height: 8),
                   TextField(
                     controller: _codeController,
                     textCapitalization: TextCapitalization.characters,
-                    decoration: const InputDecoration(
-                      labelText: 'Codice stanza',
-                      hintText: 'Es. K7Q2XA',
+                    decoration: InputDecoration(
+                      labelText: tr('Codice stanza'),
+                      hintText: tr('Es. K7Q2XA'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -742,7 +745,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                   FilledButton.icon(
                     onPressed: _joinOnlineRoom,
                     icon: const Icon(Icons.login),
-                    label: const Text('Entra nella stanza'),
+                    label: Text(tr('Entra nella stanza')),
                   ),
                 ],
               ],
@@ -760,15 +763,16 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
     if (_over) {
       status = _result;
     } else if (_mode == _Mode.online && !_opponentJoined) {
-      status = 'In attesa dell\u2019avversario…';
+      status = tr('In attesa dell\u2019avversario…');
     } else if (_mode == _Mode.online) {
       status = _isMyTurn
-          ? 'Tocca a te (${_engine.whiteToMove ? 'Bianco' : 'Nero'})'
-          : 'Tocca all\u2019avversario (${_engine.whiteToMove ? 'Bianco' : 'Nero'})';
+          ? tr('Tocca a te (${_engine.whiteToMove ? 'Bianco' : 'Nero'})')
+          : tr(
+              'Tocca all\u2019avversario (${_engine.whiteToMove ? 'Bianco' : 'Nero'})');
     } else {
-      status = 'Tocca al ${_engine.whiteToMove ? 'Bianco' : 'Nero'}';
+      status = tr('Tocca al ${_engine.whiteToMove ? 'Bianco' : 'Nero'}');
     }
-    if (!_over && inCheck) status += ' — Scacco!';
+    if (!_over && inCheck) status += tr(' — Scacco!');
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -776,7 +780,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Text(
-              status,
+              tr(status),
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
             ),
           ),
@@ -790,7 +794,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Stanza: $_roomCode',
+                      tr('Stanza: $_roomCode'),
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.bold),
                     ),
@@ -798,10 +802,10 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
                   TextButton.icon(
                     onPressed: () {
                       Clipboard.setData(ClipboardData(text: _roomCode!));
-                      _snack('Codice copiato.');
+                      _snack(tr('Codice copiato.'));
                     },
                     icon: const Icon(Icons.copy),
-                    label: const Text('Copia'),
+                    label: Text(tr('Copia')),
                   ),
                 ],
               ),
@@ -827,7 +831,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
               child: OutlinedButton.icon(
                 onPressed: _over ? null : _resign,
                 icon: const Icon(Icons.flag),
-                label: const Text('Abbandona'),
+                label: Text(tr('Abbandona')),
               ),
             ),
             const SizedBox(width: 12),
@@ -835,7 +839,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
               child: FilledButton.icon(
                 onPressed: _restartSameMode,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Nuova partita'),
+                label: Text(tr('Nuova partita')),
               ),
             ),
           ],
@@ -843,7 +847,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
         const SizedBox(height: 8),
         TextButton(
           onPressed: _backToSetup,
-          child: const Text('Torna alla scelta'),
+          child: Text(tr('Torna alla scelta')),
         ),
       ],
     );

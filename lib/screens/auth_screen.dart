@@ -5,6 +5,8 @@ import '../services/account_deletion_service.dart';
 import '../services/auth_service.dart';
 import '../services/login_memory_service.dart';
 import '../services/progress_service.dart';
+import '../l10n/app_locale.dart';
+import '../widgets/language_selector.dart';
 
 /// Accedi o crea account con email/password, come sul sito web.
 /// Senza account si gioca da ospite, solo in locale.
@@ -72,8 +74,8 @@ class _AuthScreenState extends State<AuthScreen> {
       _message = null;
     });
     final error = _isSignup
-        ? await auth.signUp(_username.text.trim(), _email.text.trim(),
-            _password.text,
+        ? await auth.signUp(
+            _username.text.trim(), _email.text.trim(), _password.text,
             remember: _remember)
         : await auth.signIn(_email.text.trim(), _password.text,
             remember: _remember);
@@ -88,7 +90,7 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Ciao, ${auth.displayName}!')),
+          SnackBar(content: Text(tr('Ciao, ${auth.displayName}!'))),
         );
       }
     } else {
@@ -98,6 +100,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     // Stato reale dell'account Firebase: accesso, uscita e cambio
     // nickname aggiornano la schermata senza riaprirla.
@@ -107,11 +110,13 @@ class _AuthScreenState extends State<AuthScreen> {
         final signedIn = auth.isSignedIn;
         return Scaffold(
           appBar: AppBar(
-            title: Text(signedIn ? 'Il tuo account' : 'Accedi'),
+            title: Text(signedIn ? tr('Il tuo account') : tr('Accedi')),
           ),
           body: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              const Center(child: LanguageSelector()),
+              const SizedBox(height: 16),
               if (signedIn) ...[
                 AccountStatusCard(
                   displayName: auth.displayName,
@@ -125,8 +130,9 @@ class _AuthScreenState extends State<AuthScreen> {
                         .deleteAccountAndData(password);
                     if (error == null && mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Fatto: account e dati cancellati.'),
+                        SnackBar(
+                          content:
+                              Text(tr('Fatto: account e dati cancellati.')),
                         ),
                       );
                     }
@@ -140,12 +146,12 @@ class _AuthScreenState extends State<AuthScreen> {
                 ),
               ] else ...[
                 if (auth.onlineState == OnlineState.unavailable) ...[
-                  const Card(
+                  Card(
                     child: Padding(
                       padding: EdgeInsets.all(16),
                       child: Text(
-                        'Accesso online momentaneamente non disponibile. '
-                        'Puoi giocare in locale da ospite e riprovare tra poco.',
+                        tr('Accesso online momentaneamente non disponibile. '
+                            'Puoi giocare in locale da ospite e riprovare tra poco.'),
                       ),
                     ),
                   ),
@@ -154,8 +160,8 @@ class _AuthScreenState extends State<AuthScreen> {
                 if (_isSignup)
                   TextField(
                     controller: _username,
-                    decoration: const InputDecoration(
-                      labelText: 'Nome giocatore',
+                    decoration: InputDecoration(
+                      labelText: tr('Nome giocatore'),
                       border: OutlineInputBorder(),
                     ),
                   ),
@@ -164,8 +170,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
                   autofillHints: const [AutofillHints.email],
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: tr('Email'),
                     border: OutlineInputBorder(),
                   ),
                 ),
@@ -178,19 +184,17 @@ class _AuthScreenState extends State<AuthScreen> {
                         ? AutofillHints.newPassword
                         : AutofillHints.password
                   ],
-                  decoration: const InputDecoration(
-                    labelText: 'Password',
+                  decoration: InputDecoration(
+                    labelText: tr('Password'),
                     border: OutlineInputBorder(),
                   ),
                 ),
                 CheckboxListTile(
                   value: _remember,
-                  onChanged: (v) =>
-                      setState(() => _remember = v ?? true),
-                  title: const Text('Ricordami'),
-                  subtitle: const Text(
-                      'Resta connesso e ricorda la tua email. '
-                      'La password la ricorda il telefono.'),
+                  onChanged: (v) => setState(() => _remember = v ?? true),
+                  title: Text(tr('Ricordami')),
+                  subtitle: Text(tr('Resta connesso e ricorda la tua email. '
+                      'La password la ricorda il telefono.')),
                   controlAffinity: ListTileControlAffinity.leading,
                   contentPadding: EdgeInsets.zero,
                 ),
@@ -198,16 +202,16 @@ class _AuthScreenState extends State<AuthScreen> {
                 FilledButton(
                   onPressed: _busy ? null : _submit,
                   child: Text(_busy
-                      ? 'Attendi...'
+                      ? tr('Attendi...')
                       : _isSignup
-                          ? 'Crea account'
-                          : 'Accedi'),
+                          ? tr('Crea account')
+                          : tr('Accedi')),
                 ),
                 TextButton(
                   onPressed: () => setState(() => _isSignup = !_isSignup),
                   child: Text(_isSignup
-                      ? 'Hai già un account? Accedi'
-                      : 'Non hai un account? Crealo'),
+                      ? tr('Hai già un account? Accedi')
+                      : tr('Non hai un account? Crealo')),
                 ),
                 TextButton(
                   onPressed: () async {
@@ -221,15 +225,16 @@ class _AuthScreenState extends State<AuthScreen> {
                           'Email di recupero inviata. Controlla la posta.');
                     }
                   },
-                  child: const Text('Ho dimenticato la password'),
+                  child: Text(tr('Ho dimenticato la password')),
                 ),
                 if (_message != null)
-                  Text(_message!, style: const TextStyle(color: Colors.red)),
+                  Text(tr(_message!),
+                      style: const TextStyle(color: Colors.red)),
                 const SizedBox(height: 16),
                 const GuestAccessNote(),
                 TextButton(
                   onPressed: () => Navigator.pushNamed(context, '/privacy'),
-                  child: const Text('Informativa privacy'),
+                  child: Text(tr('Informativa privacy')),
                 ),
               ],
             ],
@@ -350,23 +355,23 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Elimina i miei dati e il mio account'),
+        title: Text(tr('Elimina i miei dati e il mio account')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Cancello profilo, idee inviate da loggato, stanze '
-              'collegate al tuo account e l\'account stesso. '
-              'Non si può annullare. Scrivi la tua password per confermare.',
+            Text(
+              tr('Cancello profilo, idee inviate da loggato, stanze '
+                  'collegate al tuo account e l\'account stesso. '
+                  'Non si può annullare. Scrivi la tua password per confermare.'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: passwordController,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(
-                labelText: 'Password',
+              decoration: InputDecoration(
+                labelText: tr('Password'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -375,12 +380,12 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Elimina tutto'),
+            child: Text(tr('Elimina tutto')),
           ),
         ],
       ),
@@ -392,12 +397,13 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
     }
     await _run(
       () => widget.onDeleteAccount(passwordController.text),
-      'Fatto: account e dati cancellati.',
+      tr('Fatto: account e dati cancellati.'),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final danger = Theme.of(context).colorScheme.error;
     return Card(
       child: Padding(
@@ -405,8 +411,8 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Sei connesso come',
+            Text(
+              tr('Sei connesso come'),
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 4),
@@ -419,7 +425,7 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
                   style: const TextStyle(
                       fontSize: 20, fontWeight: FontWeight.bold),
                 ),
-                if (widget.isAdmin) const Chip(label: Text('Amministratore')),
+                if (widget.isAdmin) Chip(label: Text(tr('Amministratore'))),
               ],
             ),
             if (widget.email.isNotEmpty) ...[
@@ -427,20 +433,20 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
               Text(widget.email),
             ],
             const SizedBox(height: 10),
-            const Text(
-              'Puoi giocare online e i progressi si sincronizzano '
-              'con questo account.',
+            Text(
+              tr('Puoi giocare online e i progressi si sincronizzano '
+                  'con questo account.'),
               style: TextStyle(height: 1.45),
             ),
             const Divider(height: 32),
-            const Text('Cambia nickname',
+            Text(tr('Cambia nickname'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             TextField(
               controller: _nickname,
               maxLength: 30,
-              decoration: const InputDecoration(
-                labelText: 'Nickname',
+              decoration: InputDecoration(
+                labelText: tr('Nickname'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -451,18 +457,18 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
                         () => widget.onSaveNickname(_nickname.text.trim()),
                         'Nickname aggiornato.',
                       ),
-              child: const Text('Salva nickname'),
+              child: Text(tr('Salva nickname')),
             ),
             const Divider(height: 32),
-            const Text('Cambia password',
+            Text(tr('Cambia password'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 10),
             TextField(
               controller: _currentPassword,
               obscureText: true,
               autofillHints: const [AutofillHints.password],
-              decoration: const InputDecoration(
-                labelText: 'Password attuale',
+              decoration: InputDecoration(
+                labelText: tr('Password attuale'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -471,8 +477,8 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
               controller: _newPassword,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: const InputDecoration(
-                labelText: 'Nuova password (almeno 6 caratteri)',
+              decoration: InputDecoration(
+                labelText: tr('Nuova password (almeno 6 caratteri)'),
                 border: OutlineInputBorder(),
               ),
             ),
@@ -481,15 +487,15 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
               controller: _confirmPassword,
               obscureText: true,
               autofillHints: const [AutofillHints.newPassword],
-              decoration: const InputDecoration(
-                labelText: 'Ripeti la nuova password',
+              decoration: InputDecoration(
+                labelText: tr('Ripeti la nuova password'),
                 border: OutlineInputBorder(),
               ),
             ),
             const SizedBox(height: 12),
             FilledButton(
               onPressed: _busy ? null : _changePassword,
-              child: Text(_busy ? 'Attendi...' : 'Cambia password'),
+              child: Text(_busy ? tr('Attendi...') : tr('Cambia password')),
             ),
             TextButton(
               onPressed: _busy
@@ -498,13 +504,13 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
                         widget.onResetPassword,
                         'Email di recupero inviata. Controlla la posta.',
                       ),
-              child: const Text(
-                  'Oppure inviami un\'email per reimpostare la password'),
+              child: Text(
+                  tr('Oppure inviami un\'email per reimpostare la password')),
             ),
             if (_message != null) ...[
               const SizedBox(height: 8),
               Text(
-                _message!,
+                tr(_message!),
                 style: TextStyle(
                   color: _messageIsError ? danger : null,
                   height: 1.4,
@@ -514,15 +520,15 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
             const Divider(height: 32),
             TextButton(
               onPressed: widget.onPrivacy,
-              child: const Text('Informativa privacy'),
+              child: Text(tr('Informativa privacy')),
             ),
             const SizedBox(height: 8),
-            const Text('Elimina account',
+            Text(tr('Elimina account'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             const SizedBox(height: 6),
-            const Text(
-              'Elimina definitivamente i tuoi dati e il tuo account. '
-              'Ti chiederò la password per confermare.',
+            Text(
+              tr('Elimina definitivamente i tuoi dati e il tuo account. '
+                  'Ti chiederò la password per confermare.'),
               style: TextStyle(height: 1.45),
             ),
             const SizedBox(height: 12),
@@ -530,12 +536,12 @@ class _AccountStatusCardState extends State<AccountStatusCard> {
               style: FilledButton.styleFrom(backgroundColor: danger),
               onPressed: _busy ? null : _deleteFlow,
               icon: const Icon(Icons.delete_outline),
-              label: const Text('Elimina i miei dati e il mio account'),
+              label: Text(tr('Elimina i miei dati e il mio account')),
             ),
             const SizedBox(height: 20),
             OutlinedButton(
               onPressed: _busy ? null : widget.onSignOut,
-              child: const Text('Esci'),
+              child: Text(tr('Esci')),
             ),
           ],
         ),
@@ -550,9 +556,10 @@ class GuestAccessNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Text(
-      'Da ospite puoi giocare in locale con gli amici sullo stesso '
-      'telefono. Per l\'online serve un account.',
+    AppLocale.watch(context);
+    return Text(
+      tr('Da ospite puoi giocare in locale con gli amici sullo stesso '
+          'telefono. Per l\'online serve un account.'),
       style: TextStyle(color: Colors.grey),
     );
   }

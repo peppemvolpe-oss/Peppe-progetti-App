@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'chess_engine.dart';
 import 'scacchio_engine.dart';
+import '../l10n/app_locale.dart';
 
 /// Formato di una stanza SCACCHIO sul nodo `rooms`.
 enum ScacchioRoomFormat {
@@ -57,14 +58,12 @@ class ScacchioOpaqueData {
         history: List<dynamic>.from(history),
         log: List<dynamic>.from(log),
         credits: Map<String, dynamic>.from(credits),
-        clocks: clocks is Map
-            ? Map<String, dynamic>.from(clocks as Map)
-            : clocks,
+        clocks:
+            clocks is Map ? Map<String, dynamic>.from(clocks as Map) : clocks,
         capturedBy: {
           for (final e in capturedBy.entries)
-            e.key: e.value is List
-                ? List<dynamic>.from(e.value as List)
-                : e.value,
+            e.key:
+                e.value is List ? List<dynamic>.from(e.value as List) : e.value,
         },
       );
 }
@@ -169,11 +168,11 @@ class ScacchioRoomInfo {
 
 /// Codec canonico v2 e lettori delle forme precedenti.
 class ScacchioOnlineCodec {
-  static const variantMessage =
-      'Questa stanza usa regole speciali: aprila dal sito, '
-      'nell\u2019app si gioca con le regole base.';
-  static const invalidMessage =
-      'Stanza non valida o non compatibile con questa versione dell\u2019app.';
+  static String get variantMessage =>
+      tr('Questa stanza usa regole speciali: aprila dal sito, '
+          'nell\u2019app si gioca con le regole base.');
+  static String get invalidMessage => tr(
+      'Stanza non valida o non compatibile con questa versione dell\u2019app.');
 
   static Map<String, dynamic> baseOptions() => {
         'mode': 'pvp',
@@ -379,8 +378,7 @@ class ScacchioOnlineCodec {
       throw ScacchioRoomException(invalidMessage);
     }
     final castlingRaw = s['castling'];
-    bool cast(String key) =>
-        castlingRaw is Map && castlingRaw[key] == true;
+    bool cast(String key) => castlingRaw is Map && castlingRaw[key] == true;
     int? epRow;
     int? epAbs;
     final ep = s['ep'];
@@ -402,11 +400,10 @@ class ScacchioOnlineCodec {
     }
     List<dynamic> listOrEmpty(Object? v, int max) =>
         v is List ? v.take(max).toList() : <dynamic>[];
-    Map<String, dynamic> mapOr(Object? v, Map<String, dynamic> fallback) =>
-        v is Map
-            ? Map<String, dynamic>.from(
-                v.map((k, value) => MapEntry('$k', value)))
-            : fallback;
+    Map<String, dynamic> mapOr(Object? v, Map<String, dynamic> fallback) => v
+            is Map
+        ? Map<String, dynamic>.from(v.map((k, value) => MapEntry('$k', value)))
+        : fallback;
     final capturedRaw = s['capturedBy'];
     return ScacchioDecodedState(
       board: board,

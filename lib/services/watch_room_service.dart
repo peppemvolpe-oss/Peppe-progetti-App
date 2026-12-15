@@ -7,6 +7,7 @@ import 'package:firebase_database/firebase_database.dart';
 import '../firebase_options.dart';
 import 'auth_service.dart';
 import 'social_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Stato del player condiviso di una stanza video.
 enum WatchPlayerState {
@@ -109,7 +110,7 @@ class WatchQueueItem {
       'https://img.youtube.com/vi/$videoId/hqdefault.jpg';
 
   String get displayTitle =>
-      title.trim().isEmpty ? 'Video di $addedByNickname' : title.trim();
+      title.trim().isEmpty ? tr('Video di $addedByNickname') : title.trim();
 }
 
 /// Una stanza video completa, come arriva dal database.
@@ -198,7 +199,8 @@ class WatchRoomService {
 
   String get _nickname {
     final name = AuthService.instance.displayName.trim();
-    if (name.isEmpty || name == 'Ospite') return 'Giocatore';
+    if (name.isEmpty || name == 'Ospite' || name == 'Guest')
+      return tr('Giocatore');
     return name.length > 30 ? name.substring(0, 30) : name;
   }
 
@@ -230,7 +232,7 @@ class WatchRoomService {
   Future<String?> createRoom(String name) async {
     if (!available) return null;
     final cleanName = name.trim().isEmpty
-        ? 'Stanza di $_nickname'
+        ? tr('Stanza di $_nickname')
         : (name.trim().length > 60
             ? name.trim().substring(0, 60)
             : name.trim());
@@ -508,7 +510,7 @@ class WatchRoomService {
         if (nowMs - lastSeen.toInt() > freshWindowMs) continue;
         participants.add(WatchParticipant(
           uid: entry.key.toString(),
-          nickname: (value['nickname'] as String? ?? 'Giocatore').trim(),
+          nickname: (value['nickname'] as String? ?? tr('Giocatore')).trim(),
           joinedAt: joined is num ? joined.toInt() : 0,
           lastSeenAt: lastSeen.toInt(),
         ));
@@ -528,7 +530,7 @@ class WatchRoomService {
         chat.add(WatchChatMessage(
           id: entry.key.toString(),
           uid: value['uid'] as String? ?? '',
-          nickname: (value['nickname'] as String? ?? 'Giocatore').trim(),
+          nickname: (value['nickname'] as String? ?? tr('Giocatore')).trim(),
           text: text,
           createdAt: createdAt.toInt(),
         ));
@@ -553,7 +555,7 @@ class WatchRoomService {
           title: (value['title'] as String? ?? '').trim(),
           addedByUid: value['addedByUid'] as String? ?? '',
           addedByNickname:
-              (value['addedByNickname'] as String? ?? 'Giocatore').trim(),
+              (value['addedByNickname'] as String? ?? tr('Giocatore')).trim(),
           createdAt: created.toInt(),
         ));
       }
@@ -563,9 +565,10 @@ class WatchRoomService {
     final createdAt = raw['createdAt'];
     return WatchRoom(
       code: code,
-      name: (raw['name'] as String? ?? 'Stanza video').trim(),
+      name: (raw['name'] as String? ?? tr('Stanza video')).trim(),
       ownerUid: ownerUid,
-      ownerNickname: (raw['ownerNickname'] as String? ?? 'Giocatore').trim(),
+      ownerNickname:
+          (raw['ownerNickname'] as String? ?? tr('Giocatore')).trim(),
       createdAt: createdAt is num ? createdAt.toInt() : 0,
       closed: raw['closed'] == true,
       controllerMode: raw['controllerMode'] == 'all' ? 'all' : 'owner',

@@ -1,4 +1,5 @@
 import 'multiplayer_engine.dart';
+import '../l10n/app_locale.dart';
 
 /// Codec stanze Scacchi Multigiocatore condiviso app/sito.
 ///
@@ -32,8 +33,13 @@ class MpOnlineCodec {
     final stats = <Map<String, dynamic>>[
       for (var i = 0; i < e.players.length; i++)
         {
-          'moves': 0, 'captures': 0, 'capturedValue': 0, 'lostValue': 0,
-          'checksGiven': 0, 'promotions': 0, 'eliminations': 0,
+          'moves': 0,
+          'captures': 0,
+          'capturedValue': 0,
+          'lostValue': 0,
+          'checksGiven': 0,
+          'promotions': 0,
+          'eliminations': 0,
         },
     ];
     final history = <Map<String, dynamic>>[];
@@ -45,8 +51,7 @@ class MpOnlineCodec {
         final v = mpPieceValues[m.capturedType] ?? 0;
         stats[m.player]['capturedValue'] =
             (stats[m.player]['capturedValue'] as int) + v;
-        if (m.capturedPlayer != null &&
-            m.capturedPlayer! < stats.length) {
+        if (m.capturedPlayer != null && m.capturedPlayer! < stats.length) {
           stats[m.capturedPlayer!]['lostValue'] =
               (stats[m.capturedPlayer!]['lostValue'] as int) + v;
         }
@@ -128,8 +133,10 @@ class MpOnlineCodec {
       'lastMove': last == null
           ? null
           : {
-              'fx': last.fromCol, 'fy': last.fromRow,
-              'tx': last.toCol, 'ty': last.toRow,
+              'fx': last.fromCol,
+              'fy': last.fromRow,
+              'tx': last.toCol,
+              'ty': last.toRow,
             },
       'lastMoveInfo': last == null
           ? null
@@ -139,8 +146,10 @@ class MpOnlineCodec {
                   '${e.players[last.player].name}: ${last.fromSquare} → ${last.toSquare}.',
             },
       'settings': {
-        'theme': 'noce', 'pieceStyle': 'classico',
-        'botSpeed': 'normale', 'botLevel': 'normale',
+        'theme': 'noce',
+        'pieceStyle': 'classico',
+        'botSpeed': 'normale',
+        'botLevel': 'normale',
       },
       'configs': [
         for (final p in e.players)
@@ -172,10 +181,10 @@ class MpOnlineCodec {
             final dir = raw['dir'] as List? ?? [0, -1];
             return MpPlayer(
               id: (raw['id'] as num?)?.toInt() ?? i,
-              name: raw['name'] as String? ?? 'Giocatore ${i + 1}',
+              name: raw['name'] as String? ?? tr('Giocatore ${i + 1}'),
               isBot: raw['isBot'] == true,
-              color: _argb(raw['color'],
-                  mpDefaultColors[i % mpDefaultColors.length]),
+              color: _argb(
+                  raw['color'], mpDefaultColors[i % mpDefaultColors.length]),
               dir: ((dir[0] as num).toInt(), (dir[1] as num).toInt()),
               alive: raw['alive'] != false,
               score: (raw['score'] as num?)?.toInt() ?? 0,
@@ -213,8 +222,10 @@ class MpOnlineCodec {
           final elim = (m['eliminatedPid'] as num?)?.toInt() ?? -1;
           e.history.add(MpMove(
             player: (m['pid'] as num?)?.toInt() ?? 0,
-            fromRow: from.$1, fromCol: from.$2,
-            toRow: to.$1, toCol: to.$2,
+            fromRow: from.$1,
+            fromCol: from.$2,
+            toRow: to.$1,
+            toCol: to.$2,
             capturedType: m['capturedType'] as String?,
             capturedPlayer: capPid >= 0 ? capPid : null,
             promoted: m['promoted'] == true,

@@ -137,8 +137,14 @@ class ScacchioEngine {
     }
     // Cavalli.
     const knights = [
-      (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-      (1, -2), (1, 2), (2, -1), (2, 1),
+      (-2, -1),
+      (-2, 1),
+      (-1, -2),
+      (-1, 2),
+      (1, -2),
+      (1, 2),
+      (2, -1),
+      (2, 1),
     ];
     for (final (dr, dc) in knights) {
       final p = _pieceAtAbs(row + dr, abs + dc);
@@ -159,8 +165,14 @@ class ScacchioEngine {
     // Pezzi scivolanti: il raggio si ferma ai bordi della scacchiera
     // assoluta, come nel sito.
     const dirs = [
-      (-1, -1), (-1, 1), (1, -1), (1, 1),
-      (-1, 0), (1, 0), (0, -1), (0, 1),
+      (-1, -1),
+      (-1, 1),
+      (1, -1),
+      (1, 1),
+      (-1, 0),
+      (1, 0),
+      (0, -1),
+      (0, 1),
     ];
     for (var i = 0; i < dirs.length; i++) {
       final (dr, dc) = dirs[i];
@@ -175,11 +187,9 @@ class ScacchioEngine {
         if (p.white == byWhite) {
           final straight = i >= 4;
           if ((straight &&
-                  (p.type == PieceType.rook ||
-                      p.type == PieceType.queen)) ||
+                  (p.type == PieceType.rook || p.type == PieceType.queen)) ||
               (!straight &&
-                  (p.type == PieceType.bishop ||
-                      p.type == PieceType.queen))) {
+                  (p.type == PieceType.bishop || p.type == PieceType.queen))) {
             return true;
           }
         }
@@ -234,8 +244,8 @@ class ScacchioEngine {
             final ahead = _pieceAtAbs(r + dir, ax);
             if (ahead == null && _absValid(r + dir, ax)) {
               if (r + dir == promoRow) {
-                for (final pr in PieceType.values.where((t) =>
-                    t != PieceType.pawn && t != PieceType.king)) {
+                for (final pr in PieceType.values
+                    .where((t) => t != PieceType.pawn && t != PieceType.king)) {
                   push(r + dir, ax, promotion: pr);
                 }
               } else {
@@ -254,8 +264,8 @@ class ScacchioEngine {
               final t = _pieceAtAbs(tr, tax);
               if (t != null && t.white != white) {
                 if (tr == promoRow) {
-                  for (final pr in PieceType.values.where((t) =>
-                      t != PieceType.pawn && t != PieceType.king)) {
+                  for (final pr in PieceType.values.where(
+                      (t) => t != PieceType.pawn && t != PieceType.king)) {
                     push(tr, tax, promotion: pr);
                   }
                 } else {
@@ -270,8 +280,14 @@ class ScacchioEngine {
             }
           case PieceType.knight:
             for (final (dr, dc) in [
-              (-2, -1), (-2, 1), (-1, -2), (-1, 2),
-              (1, -2), (1, 2), (2, -1), (2, 1),
+              (-2, -1),
+              (-2, 1),
+              (-1, -2),
+              (-1, 2),
+              (1, -2),
+              (1, 2),
+              (2, -1),
+              (2, 1),
             ]) {
               final tr = r + dr, tax = ax + dc;
               if (tr < 0 || tr > 7) continue;
@@ -406,9 +422,7 @@ class ScacchioEngine {
     }
     _epRow = null;
     _epAbs = null;
-    if (moving != null &&
-        moving.type == PieceType.pawn &&
-        m.dbl) {
+    if (moving != null && moving.type == PieceType.pawn && m.dbl) {
       _epRow = (m.fr + m.tr) ~/ 2;
       _epAbs = absCol(m.fr, m.fc);
     }
@@ -625,8 +639,7 @@ class ScacchioEngine {
     _epAbs = epAbs;
     engine.halfmoveClock = halfmove < 0 ? 0 : halfmove;
     _lastShiftByWhite = lastShiftByWhite;
-    _lastShiftPrevOffset =
-        lastShiftPrevOffset.clamp(-maxShift, maxShift);
+    _lastShiftPrevOffset = lastShiftPrevOffset.clamp(-maxShift, maxShift);
     over = isOver;
     result = resultText;
   }
@@ -673,8 +686,7 @@ class ScacchioEngine {
   }) _snapshot() {
     return (
       board: [
-        for (final row in board)
-          [for (final p in row) p?.copy()],
+        for (final row in board) [for (final p in row) p?.copy()],
       ],
       whiteToMove: engine.whiteToMove,
       offset: offset,

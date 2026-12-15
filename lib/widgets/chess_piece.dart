@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/board_themes.dart';
+import '../l10n/app_locale.dart';
 
 /// Pezzo di scacchi disegnato in vettoriale (CustomPainter), unico per
 /// Scacchi classici, SCACCHIO, Multigiocatore, anteprime temi e
@@ -54,10 +55,11 @@ class ChessPieceWidget extends StatelessWidget {
 
   String get _label =>
       semanticLabel ??
-      '${italianNames[type] ?? type} ${isWhite ? 'bianco' : 'nero'}';
+      '${tr(italianNames[type] ?? type)} ${tr(isWhite ? 'bianco' : 'nero')}';
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Semantics(
       label: _label,
       image: true,

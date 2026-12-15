@@ -1,5 +1,6 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/classic_game_screen.dart';
@@ -18,21 +19,23 @@ import 'services/login_memory_service.dart';
 import 'services/progress_service.dart';
 import 'services/update_service.dart';
 import 'widgets/fox_worker_animation.dart';
+import 'l10n/app_locale.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  ErrorWidget.builder = (details) => const Material(
+  ErrorWidget.builder = (details) => Material(
         child: Center(
           child: Padding(
             padding: EdgeInsets.all(24),
             child: FoxWorkerAnimation(
               error: true,
-              message:
-                  'Ops, questa pagina si è inceppata. La volpe è già al lavoro: torna indietro e riprova.',
+              message: tr(
+                  'Ops, questa pagina si è inceppata. La volpe è già al lavoro: torna indietro e riprova.'),
             ),
           ),
         ),
       );
+  await AppLocale.init();
   await ProgressService.instance.init();
   // Il servizio online è facoltativo: se non parte, l'app
   // funziona in locale e la diagnostica conserva il codice errore.
@@ -59,7 +62,7 @@ Future<void> main() async {
       await FirebaseAuth.instance.signOut();
     }
   } catch (_) {}
-  runApp(const PeppeProgettiApp());
+  runApp(const AppLocaleScope(child: PeppeProgettiApp()));
 }
 
 class PeppeProgettiApp extends StatefulWidget {
@@ -98,6 +101,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     // L'aspetto (tema chiaro/scuro, colore dell'app) si aggiorna subito
     // quando chi usa l'app lo cambia dalle Impostazioni.
     return ValueListenableBuilder<int>(
@@ -108,6 +112,13 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
           navigatorKey: _navigatorKey,
           title: 'Fox\'n Games',
           debugShowCheckedModeBanner: false,
+          locale: Locale(AppLocale.current),
+          supportedLocales: const [Locale('it'), Locale('en')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(
               seedColor: progress.appColor,

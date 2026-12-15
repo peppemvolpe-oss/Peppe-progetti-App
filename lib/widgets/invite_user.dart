@@ -5,6 +5,7 @@ import '../screens/multiplayer_game_screen.dart';
 import '../screens/scacchio_game_screen.dart';
 import '../services/presence_service.dart';
 import '../services/social_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Flusso invito a giocare condiviso: scelta gioco, creazione
 /// stanza col flusso esistente e invio dell'invito all'utente.
@@ -16,7 +17,7 @@ Future<void> inviteUserToGame(
   final game = await showDialog<PresenceGame>(
     context: context,
     builder: (dialogContext) => SimpleDialog(
-      title: Text('Invita $nickname a giocare'),
+      title: Text(tr('Invita $nickname a giocare')),
       children: [
         for (final g
             in PresenceGame.values.where((g) => g != PresenceGame.watch))
@@ -24,7 +25,7 @@ Future<void> inviteUserToGame(
             onPressed: () => Navigator.pop(dialogContext, g),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(g.label, style: const TextStyle(fontSize: 16)),
+              child: Text(tr(g.label), style: const TextStyle(fontSize: 16)),
             ),
           ),
       ],
@@ -35,7 +36,7 @@ Future<void> inviteUserToGame(
   void snack(String message) {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   Future<void> onCreated(String code) async {
@@ -45,9 +46,9 @@ Future<void> inviteUserToGame(
       roomCode: code,
     );
     snack(sent
-        ? 'Invito inviato a $nickname. Aspettalo in stanza: codice $code.'
-        : 'Stanza creata (codice $code), ma l\'invito non è '
-            'partito: servizio non disponibile, riprova.');
+        ? tr('Invito inviato a $nickname. Aspettalo in stanza: codice $code.')
+        : tr('Stanza creata (codice $code), ma l\'invito non è '
+            'partito: servizio non disponibile, riprova.'));
   }
 
   final Widget screen = switch (game) {

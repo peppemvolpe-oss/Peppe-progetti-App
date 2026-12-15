@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 import 'fox_worker_animation.dart';
+import '../l10n/app_locale.dart';
 
 /// Riquadro mostrato nella sezione Online quando non si può ancora
 /// giocare online: distingue "devi accedere" da "servizio non
@@ -22,17 +23,18 @@ class OnlineAccessCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final auth = AuthService.instance;
     final signedOut = auth.onlineState == OnlineState.signedOut;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!signedOut) ...[
-          const FoxWorkerAnimation(
+          FoxWorkerAnimation(
             error: true,
             size: 150,
-            message:
-                'Servizio online inceppato: la volpe sta controllando i fili.',
+            message: tr(
+                'Servizio online inceppato: la volpe sta controllando i fili.'),
           ),
           const SizedBox(height: 12),
         ],
@@ -47,10 +49,10 @@ class OnlineAccessCard extends StatelessWidget {
           ),
           child: Text(
             signedOut
-                ? 'Accedi con il tuo account per giocare online. '
-                    'È lo stesso account del sito.'
-                : 'Servizio online momentaneamente non disponibile. '
-                    'Puoi giocare in locale e riprovare tra poco.',
+                ? tr('Accedi con il tuo account per giocare online. '
+                    'È lo stesso account del sito.')
+                : tr('Servizio online momentaneamente non disponibile. '
+                    'Puoi giocare in locale e riprovare tra poco.'),
           ),
         ),
         const SizedBox(height: 12),
@@ -61,13 +63,13 @@ class OnlineAccessCard extends StatelessWidget {
               onChanged();
             },
             icon: const Icon(Icons.login),
-            label: const Text('Accedi'),
+            label: Text(tr('Accedi')),
           ),
         if (onPlayLocal != null) ...[
           if (signedOut) const SizedBox(height: 8),
           OutlinedButton(
             onPressed: onPlayLocal,
-            child: const Text('Gioca in locale'),
+            child: Text(tr('Gioca in locale')),
           ),
         ],
       ],

@@ -38,8 +38,7 @@ class CloudProfileService {
         email: email,
         isAdmin: isAdmin,
       );
-      final ref = FirebaseDatabase.instance
-          .ref('users/${user.uid}/profile');
+      final ref = FirebaseDatabase.instance.ref('users/${user.uid}/profile');
       await ref.update(data);
       return true;
     } catch (_) {

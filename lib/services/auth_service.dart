@@ -6,6 +6,7 @@ import 'cloud_profile_service.dart';
 import 'login_memory_service.dart';
 import 'progress_service.dart';
 import 'public_profile_service.dart';
+import '../l10n/app_locale.dart';
 
 /// Stato reale dell'online, per messaggi chiari all'utente.
 enum OnlineState { ready, signedOut, unavailable }
@@ -92,10 +93,10 @@ class AuthService {
         if (name.isNotEmpty) return name;
         final mail = user.email?.trim() ?? '';
         if (mail.isNotEmpty) return mail.split('@').first;
-        return 'Giocatore';
+        return tr('Giocatore');
       }
     } catch (_) {}
-    return 'Ospite';
+    return tr('Ospite');
   }
 
   bool get isAdmin {

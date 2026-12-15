@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/multiplayer_engine.dart';
 import '../theme/board_themes.dart';
 import 'chess_piece.dart';
+import '../l10n/app_locale.dart';
 
 /// Scacchiera 12x12 riutilizzabile per gli Scacchi Multigiocatore.
 /// I pezzi sono vettoriali, pieni nel colore del giocatore, le caselle
@@ -42,6 +43,7 @@ class MultiplayerBoardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return AspectRatio(
       aspectRatio: 1,
       child: Container(
@@ -140,6 +142,7 @@ class _Square extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     final lightSquare = (row + col) % 2 == 0;
     var background = lightSquare ? theme.light : theme.dark;
     if (isLastMove) {
@@ -176,7 +179,7 @@ class _Square extends StatelessWidget {
                   style: pieceStyle,
                   fillColor: Color(players[piece!.player].color),
                   semanticLabel:
-                      '${ChessPieceWidget.italianNames[piece!.type]} di '
+                      '${tr(ChessPieceWidget.italianNames[piece!.type] ?? piece!.type)} ${tr('di')} '
                       '${players[piece!.player].name}',
                 ),
               ),

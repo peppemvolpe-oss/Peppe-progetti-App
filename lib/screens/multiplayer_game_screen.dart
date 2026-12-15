@@ -14,6 +14,7 @@ import '../services/progress_service.dart';
 import '../widgets/fox_worker_animation.dart';
 import '../widgets/multiplayer_board.dart';
 import '../widgets/online_access_card.dart';
+import '../l10n/app_locale.dart';
 
 /// Scacchi Multigiocatore: scacchiera 12x12, 3-6 giocatori in locale
 /// (si passa il dispositivo) e massimo 4 giocatori online.
@@ -96,14 +97,14 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       'Manuel',
       'B',
       'Ale',
-      'Giocatore 5',
-      'Giocatore 6',
+      tr('Giocatore 5'),
+      tr('Giocatore 6'),
     ];
     for (var i = 0; i < 6; i++) {
       _nameCtrls[i].text = defaults[i];
     }
     final me = AuthService.instance.displayName;
-    if (me != 'Ospite' && me.isNotEmpty) {
+    if (AuthService.instance.isSignedIn && me.isNotEmpty) {
       _nameCtrls[0].text = me;
     }
     PresenceService.instance.setGame(PresenceGame.multi);
@@ -156,7 +157,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));
   }
 
   // ------------------------------------------------------------------
@@ -164,15 +165,15 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
   // ------------------------------------------------------------------
 
   Future<void> _startLocal() async {
-    final names = _names.map((n) => n.isEmpty ? 'Giocatore' : n).toList();
+    final names = _names.map((n) => n.isEmpty ? tr('Giocatore') : n).toList();
     if (_humanCount < 1) {
-      _snack('Serve almeno un giocatore umano.');
+      _snack(tr('Serve almeno un giocatore umano.'));
       return;
     }
     if (_bots.any((bot) => bot)) {
       await withFoxLoading(
         context,
-        'La volpe sta preparando la stanza con i Bot.',
+        tr('La volpe sta preparando la stanza con i Bot.'),
         () async {},
       );
       if (!mounted) return;
@@ -199,22 +200,22 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
 
   Future<void> _startOnlineCreate() async {
     if (!OnlineService.instance.available) {
-      _snack('Servizio online momentaneamente non disponibile.');
+      _snack(tr('Servizio online momentaneamente non disponibile.'));
       return;
     }
     if (!AuthService.instance.isSignedIn) {
-      _snack('Accedi con il tuo account per giocare online.');
+      _snack(tr('Accedi con il tuo account per giocare online.'));
       return;
     }
     if (_humanCount < 2) {
-      _snack('Online servono almeno 2 giocatori umani.');
+      _snack(tr('Online servono almeno 2 giocatori umani.'));
       return;
     }
     if (_isBot[0]) {
-      _snack('Online il Giocatore 1 è l\'host e deve essere umano.');
+      _snack(tr('Online il Giocatore 1 è l\'host e deve essere umano.'));
       return;
     }
-    final names = _names.map((n) => n.isEmpty ? 'Giocatore' : n).toList();
+    final names = _names.map((n) => n.isEmpty ? tr('Giocatore') : n).toList();
     _engine.setup(playerCount: _playerCount, names: names, isBot: _bots);
     final seats = <String, dynamic>{
       for (var i = 0; i < _playerCount; i++)
@@ -226,7 +227,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     };
     final code = await withFoxLoading(
       context,
-      'La volpe sta creando la stanza multigiocatore online.',
+      tr('La volpe sta creando la stanza multigiocatore online.'),
       () => OnlineService.instance.createRoom(
         node: 'mp-rooms',
         initialData: OnlineService.encodeState(MpOnlineCodec.encode(_engine)),
@@ -234,8 +235,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       ),
     );
     if (code == null) {
-      _snack('Non riesco a creare la stanza. Controlla la connessione.'
-          '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}');
+      _snack(tr('Non riesco a creare la stanza. Controlla la connessione.'
+          '${AuthService.instance.diagnosticCode == 'nessuno' ? '' : ' (codice: ${AuthService.instance.diagnosticCode})'}'));
       return;
     }
     setState(() {
@@ -254,21 +255,21 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     });
     _listenRoom();
     widget.onRoomCreated?.call(code);
-    _snack('Stanza creata! Codice: $code');
+    _snack(tr('Stanza creata! Codice: $code'));
   }
 
   Future<void> _joinOnline() async {
     final code = _codeCtrl.text.trim().toUpperCase();
     if (code.length != 6) {
-      _snack('Il codice della stanza ha 6 caratteri.');
+      _snack(tr('Il codice della stanza ha 6 caratteri.'));
       return;
     }
     if (!OnlineService.instance.available) {
-      _snack('Servizio online momentaneamente non disponibile.');
+      _snack(tr('Servizio online momentaneamente non disponibile.'));
       return;
     }
     if (!AuthService.instance.isSignedIn) {
-      _snack('Accedi con il tuo account per giocare online.');
+      _snack(tr('Accedi con il tuo account per giocare online.'));
       return;
     }
     setState(() => _joining = true);
@@ -279,9 +280,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     if (seat < 0) {
       if (mounted) setState(() => _joining = false);
       _snack(AuthService.instance.diagnosticCode == 'nessuno'
-          ? 'Stanza non trovata o al completo.'
-          : 'Non è stato possibile entrare nella stanza.'
-              ' (codice: ${AuthService.instance.diagnosticCode})');
+          ? tr('Stanza non trovata o al completo.')
+          : tr('Non è stato possibile entrare nella stanza.'
+              ' (codice: ${AuthService.instance.diagnosticCode})'));
       return;
     }
     setState(() {
@@ -309,7 +310,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       if (!mounted) return;
       if (snap.isEmpty) {
         if (_started) {
-          _snack('La stanza è stata chiusa.');
+          _snack(tr('La stanza è stata chiusa.'));
           _backToSetup(leave: false);
         }
         return;
@@ -413,9 +414,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     });
     if (done.eliminatedPlayer != null) {
       final name = _engine.players[done.eliminatedPlayer!].name;
-      _snack('$name è stato eliminato! Il suo Re è stato catturato.');
+      _snack(tr('$name è stato eliminato! Il suo Re è stato catturato.'));
     } else if (done.promoted) {
-      _snack('Pedone promosso a Regina!');
+      _snack(tr('Pedone promosso a Regina!'));
     }
     if (_online) _pushState();
     if (_engine.over) {
@@ -449,24 +450,24 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
   Future<void> _resign() async {
     if (!_started || _engine.over) return;
     if (_online && !_myTurn) {
-      _snack('Puoi abbandonare solo al tuo turno.');
+      _snack(tr('Puoi abbandonare solo al tuo turno.'));
       return;
     }
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Abbandonare la partita?'),
-        content: const Text(
-          'Il tuo Re viene rimosso e il tuo esercito esce dalla partita.',
+        title: Text(tr('Abbandonare la partita?')),
+        content: Text(
+          tr('Il tuo Re viene rimosso e il tuo esercito esce dalla partita.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Annulla'),
+            child: Text(tr('Annulla')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Abbandona'),
+            child: Text(tr('Abbandona')),
           ),
         ],
       ),
@@ -504,21 +505,21 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     );
     if (!mounted) return;
     if (unlocked.isNotEmpty) {
-      _snack('Tema sbloccato: ${unlocked.map((t) => t.name).join(', ')}!');
+      _snack(tr('Tema sbloccato: ${unlocked.map((t) => t.name).join(', ')}!'));
     }
     final winnerName =
-        winnerId == null ? 'Nessuno' : _engine.players[winnerId].name;
+        winnerId == null ? tr('Nessuno') : _engine.players[winnerId].name;
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        title: Text(won ? 'Hai vinto!' : '$winnerName ha vinto!'),
+        title: Text(won ? tr('Hai vinto!') : tr('$winnerName ha vinto!')),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Classifica finale:'),
+              Text(tr('Classifica finale:')),
               const SizedBox(height: 8),
               for (var i = 0; i < _engine.ranking.length; i++)
                 _RankingRow(
@@ -533,14 +534,14 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Vedi scacchiera'),
+            child: Text(tr('Vedi scacchiera')),
           ),
           FilledButton(
             onPressed: () {
               Navigator.of(context).pop();
               _backToSetup();
             },
-            child: const Text('Nuova partita'),
+            child: Text(tr('Nuova partita')),
           ),
         ],
       ),
@@ -576,8 +577,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Scacchi Multigiocatore')),
+      appBar: AppBar(title: Text(tr('Scacchi Multigiocatore'))),
       body: _started ? _buildGame(context) : _buildSetup(context),
     );
   }
@@ -592,15 +594,15 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SegmentedButton<_Mode>(
-            segments: const [
+            segments: [
               ButtonSegment(
                 value: _Mode.locale,
-                label: Text('Locale', maxLines: 1, softWrap: false),
+                label: Text(tr('Locale'), maxLines: 1, softWrap: false),
                 icon: Icon(Icons.people),
               ),
               ButtonSegment(
                 value: _Mode.online,
-                label: Text('Online', maxLines: 1, softWrap: false),
+                label: Text(tr('Online'), maxLines: 1, softWrap: false),
                 icon: Icon(Icons.wifi),
               ),
             ],
@@ -615,8 +617,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             },
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Numero di giocatori',
+          Text(
+            tr('Numero di giocatori'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -625,28 +627,28 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             children: [
               for (var n = 3; n <= maxPlayers; n++)
                 ChoiceChip(
-                  label: Text('$n giocatori'),
+                  label: Text(tr('$n giocatori')),
                   selected: _playerCount == n,
                   onSelected: (_) => setState(() => _playerCount = n),
                 ),
             ],
           ),
           if (_mode == _Mode.online)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'Online si gioca al massimo in 4.',
+                tr('Online si gioca al massimo in 4.'),
                 style: TextStyle(color: Colors.grey),
               ),
             ),
           const SizedBox(height: 20),
-          const Text(
-            'Giocatori',
+          Text(
+            tr('Giocatori'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 4),
-          const Text(
-            'In locale si passa lo stesso dispositivo. Almeno un giocatore deve essere umano.',
+          Text(
+            tr('In locale si passa lo stesso dispositivo. Almeno un giocatore deve essere umano.'),
             style: TextStyle(color: Colors.grey),
           ),
           const SizedBox(height: 8),
@@ -659,8 +661,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               onBotChanged: (value) => setState(() => _isBot[i] = value),
             ),
           const SizedBox(height: 20),
-          const Text(
-            'Livello dei Bot',
+          Text(
+            tr('Livello dei Bot'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -669,7 +671,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             children: [
               for (var level = 0; level < _botLevelNames.length; level++)
                 ChoiceChip(
-                  label: Text(_botLevelNames[level]),
+                  label: Text(tr(_botLevelNames[level])),
                   selected: _botLevel == level,
                   onSelected: (_) => setState(() => _botLevel = level),
                 ),
@@ -677,8 +679,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
           ),
           if (_mode == _Mode.online) ...[
             const SizedBox(height: 20),
-            const Text(
-              'Stanza online',
+            Text(
+              tr('Stanza online'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -686,13 +688,13 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               spacing: 8,
               children: [
                 ChoiceChip(
-                  label: const Text('Crea stanza'),
+                  label: Text(tr('Crea stanza')),
                   selected: _onlineAction == _OnlineAction.crea,
                   onSelected: (_) =>
                       setState(() => _onlineAction = _OnlineAction.crea),
                 ),
                 ChoiceChip(
-                  label: const Text('Entra con codice'),
+                  label: Text(tr('Entra con codice')),
                   selected: _onlineAction == _OnlineAction.entra,
                   onSelected: (_) =>
                       setState(() => _onlineAction = _OnlineAction.entra),
@@ -705,16 +707,16 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                 controller: _codeCtrl,
                 textCapitalization: TextCapitalization.characters,
                 maxLength: 6,
-                decoration: const InputDecoration(
-                  labelText: 'Codice stanza',
-                  hintText: 'Es. K7Q2XA',
+                decoration: InputDecoration(
+                  labelText: tr('Codice stanza'),
+                  hintText: tr('Es. K7Q2XA'),
                   border: OutlineInputBorder(),
                   counterText: '',
                 ),
               )
             else
-              const Text(
-                'Servono almeno 2 giocatori umani e un account. Il codice della stanza ha 6 caratteri: condividilo con gli altri giocatori.',
+              Text(
+                tr('Servono almeno 2 giocatori umani e un account. Il codice della stanza ha 6 caratteri: condividilo con gli altri giocatori.'),
                 style: TextStyle(color: Colors.grey),
               ),
           ],
@@ -746,22 +748,22 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12),
               child: Text(
                 _joining
-                    ? 'Accesso alla stanza…'
+                    ? tr('Accesso alla stanza…')
                     : _mode == _Mode.locale
-                        ? 'Inizia la partita'
+                        ? tr('Inizia la partita')
                         : _onlineAction == _OnlineAction.crea
-                            ? 'Crea stanza e gioca'
-                            : 'Entra nella stanza',
+                            ? tr('Crea stanza e gioca')
+                            : tr('Entra nella stanza'),
                 style: const TextStyle(fontSize: 17),
               ),
             ),
           ),
           const SizedBox(height: 24),
-          const Card(
+          Card(
             child: Padding(
               padding: EdgeInsets.all(12),
               child: Text(
-                'Come si gioca: scacchiera 12x12, un esercito a testa con Re, Regina, Torre, Alfiere, Cavallo e 4 Pedoni. Niente arrocco. Il pedone che arriva al bordo diventa Regina. Il Re si cattura davvero: chi lo perde esce con tutto l\'esercito. Vince l\'ultimo giocatore vivo. Lo scacco è solo un avviso.',
+                tr('Come si gioca: scacchiera 12x12, un esercito a testa con Re, Regina, Torre, Alfiere, Cavallo e 4 Pedoni. Niente arrocco. Il pedone che arriva al bordo diventa Regina. Il Re si cattura davvero: chi lo perde esce con tutto l\'esercito. Vince l\'ultimo giocatore vivo. Lo scacco è solo un avviso.'),
               ),
             ),
           ),
@@ -792,14 +794,14 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
             Card(
               child: ListTile(
                 leading: const Icon(Icons.wifi),
-                title: Text('Codice stanza: $_roomCode'),
-                subtitle: const Text('Condividilo con gli altri giocatori'),
+                title: Text(tr('Codice stanza: $_roomCode')),
+                subtitle: Text(tr('Condividilo con gli altri giocatori')),
                 trailing: IconButton(
                   icon: const Icon(Icons.copy),
-                  tooltip: 'Copia codice',
+                  tooltip: tr('Copia codice'),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: _roomCode!));
-                    _snack('Codice copiato.');
+                    _snack(tr('Codice copiato.'));
                   },
                 ),
               ),
@@ -821,24 +823,25 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                       Expanded(
                         child: Text(
                           _engine.over
-                              ? 'Partita finita'
+                              ? tr('Partita finita')
                               : _myTurn
-                                  ? 'Tocca a ${currentPlayer.name}'
-                                  : 'Tocca a ${currentPlayer.name} ${currentPlayer.isBot ? '(Bot)' : ''}',
+                                  ? tr('Tocca a ${currentPlayer.name}')
+                                  : tr(
+                                      'Tocca a ${currentPlayer.name} ${currentPlayer.isBot ? '(Bot)' : ''}'),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
-                      Text('Mossa ${_engine.moveNo + 1}'),
+                      Text(tr('Mossa ${_engine.moveNo + 1}')),
                     ],
                   ),
                   if (inCheck != null && !_engine.over)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        'Scacco a ${currentPlayer.name}! Attenzione al Re.',
+                        tr('Scacco a ${currentPlayer.name}! Attenzione al Re.'),
                         style: const TextStyle(
                           color: Colors.red,
                           fontWeight: FontWeight.bold,
@@ -849,7 +852,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 4),
                       child: Text(
-                        'Ultima mossa: ${_lastMove!.fromSquare} → ${_lastMove!.toSquare}',
+                        tr('Ultima mossa: ${_lastMove!.fromSquare} → ${_lastMove!.toSquare}'),
                         style: const TextStyle(color: Colors.grey),
                       ),
                     ),
@@ -882,8 +885,8 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Classifica',
+                  Text(
+                    tr('Classifica'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
@@ -906,7 +909,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                 child: OutlinedButton.icon(
                   onPressed: _engine.over ? null : _resign,
                   icon: const Icon(Icons.flag),
-                  label: const Text('Abbandona'),
+                  label: Text(tr('Abbandona')),
                 ),
               ),
               const SizedBox(width: 12),
@@ -914,16 +917,16 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
                 child: FilledButton.icon(
                   onPressed: () => _backToSetup(),
                   icon: const Icon(Icons.replay),
-                  label: const Text('Nuova partita'),
+                  label: Text(tr('Nuova partita')),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           if (_online && !_myTurn && !_engine.over)
-            const Center(
+            Center(
               child: Text(
-                'Aspetta il tuo turno per giocare.',
+                tr('Aspetta il tuo turno per giocare.'),
                 style: TextStyle(color: Colors.grey),
               ),
             ),
@@ -950,6 +953,7 @@ class _PlayerRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -965,7 +969,7 @@ class _PlayerRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               decoration: InputDecoration(
-                labelText: 'Giocatore ${index + 1}',
+                labelText: tr('Giocatore ${index + 1}'),
                 border: const OutlineInputBorder(),
                 isDense: true,
               ),
@@ -973,13 +977,13 @@ class _PlayerRow extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           ChoiceChip(
-            label: const Text('Umano'),
+            label: Text(tr('Umano')),
             selected: !isBot,
             onSelected: isHostSeat ? null : (_) => onBotChanged(false),
           ),
           const SizedBox(width: 4),
           ChoiceChip(
-            label: const Text('Bot'),
+            label: Text(tr('Bot')),
             selected: isBot,
             onSelected: isHostSeat ? null : (_) => onBotChanged(true),
           ),
@@ -1004,6 +1008,7 @@ class _RankingRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppLocale.watch(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 3),
       child: Row(
@@ -1019,7 +1024,7 @@ class _RankingRow extends StatelessWidget {
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              player.name + (player.isBot ? ' (Bot)' : ''),
+              player.name + (player.isBot ? tr(' (Bot)') : ''),
               style: TextStyle(
                 fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
               ),
@@ -1030,11 +1035,11 @@ class _RankingRow extends StatelessWidget {
               padding: EdgeInsets.only(right: 8),
               child: Icon(Icons.play_arrow, size: 18),
             ),
-          Text('${player.score} punti'),
+          Text(tr('${player.score} punti')),
           if (showStatus) ...[
             const SizedBox(width: 8),
             Text(
-              player.alive ? 'Vivo' : 'Eliminato',
+              player.alive ? tr('Vivo') : tr('Eliminato'),
               style: TextStyle(
                 color: player.alive ? Colors.green : Colors.grey,
                 fontWeight: FontWeight.bold,

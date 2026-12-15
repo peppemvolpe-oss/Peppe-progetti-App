@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../l10n/app_locale.dart';
 
 Future<T> withFoxLoading<T>(
   BuildContext context,
@@ -89,10 +90,13 @@ class _FoxWorkerAnimationState extends State<FoxWorkerAnimation>
 
   @override
   Widget build(BuildContext context) {
-    final message = widget.message ??
+    AppLocale.watch(context);
+    final message = (widget.message == null ? null : tr(widget.message!)) ??
         (widget.error
-            ? 'Ops, qualcosa si è inceppato. La volpe ${_kind.label} è già al lavoro.'
-            : 'Un attimo: la volpe ${_kind.label} sta sistemando tutto.');
+            ? tr(
+                'Ops, qualcosa si è inceppato. La volpe ${tr(_kind.label)} è già al lavoro.')
+            : tr(
+                'Un attimo: la volpe ${tr(_kind.label)} sta sistemando tutto.'));
     return Semantics(
       label: message,
       child: Column(
