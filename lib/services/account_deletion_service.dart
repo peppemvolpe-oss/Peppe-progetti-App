@@ -116,6 +116,9 @@ class AccountDeletionService {
       try {
         await db.ref('invites/$uid').remove();
       } catch (_) {}
+      try {
+        await db.ref('public-profiles/$uid').remove();
+      } catch (_) {}
       // Profilo cloud completo, indice stanze incluso.
       await db.ref('users/$uid').remove();
     } catch (_) {

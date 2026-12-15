@@ -6,6 +6,7 @@ import 'package:firebase_database/firebase_database.dart';
 
 import '../firebase_options.dart';
 import 'auth_service.dart';
+import 'public_profile_service.dart';
 
 /// Giochi in cui un utente può risultare presente.
 enum PresenceGame {
@@ -33,12 +34,16 @@ class PresenceUser {
     required this.nickname,
     required this.game,
     required this.updatedAt,
+    this.avatarId = 'fox',
+    this.colorId = 'arancio',
   });
 
   final String uid;
   final String nickname;
   final PresenceGame? game;
   final int updatedAt;
+  final String avatarId;
+  final String colorId;
 
   bool get inGame => game != null;
 
@@ -66,6 +71,13 @@ class PresenceService {
   Timer? _timer;
   PresenceGame? _game;
   String _activeUid = '';
+  PublicProfile? _myProfile;
+
+  /// Profilo pubblico corrente, per avatar/colore in presenza.
+  void setMyProfile(PublicProfile? profile) {
+    _myProfile = profile;
+    if (_activeUid.isNotEmpty) _publish();
+  }
 
   bool get available {
     if (!AppFirebaseOptions.configured) return false;
@@ -135,16 +147,27 @@ class PresenceService {
     final uid = _uid;
     if (uid.isEmpty || !available) return;
     _activeUid = uid;
+    final base = <String, Object?>{
+      'nickname': _safeNickname(),
+      'status': _game == null ? 'online' : 'inGame',
+      'game': _game?.id,
+      'updatedAt': ServerValue.timestamp,
+    };
     try {
       await FirebaseDatabase.instance.ref('presence/$uid').set({
-        'nickname': _safeNickname(),
-        'status': _game == null ? 'online' : 'inGame',
-        'game': _game?.id,
-        'updatedAt': ServerValue.timestamp,
+        ...base,
+        'avatarId': _myProfile?.avatarId ?? 'fox',
+        'colorId': _myProfile?.colorId ?? 'arancio',
       });
     } catch (_) {
-      // Regole non ancora pubblicate o rete assente: la UI
-      // mostrerà "servizio non disponibile", niente crash.
+      // Regole vecchie senza avatarId/colorId: riprova con i
+      // soli campi base, così la presenza non si rompe.
+      try {
+        await FirebaseDatabase.instance.ref('presence/$uid').set(base);
+      } catch (_) {
+        // Rete assente: la UI mostrerà "servizio non
+        // disponibile", niente crash.
+      }
     }
   }
 
@@ -188,10 +211,12 @@ class PresenceService {
         nickname: nickname,
         game: PresenceGame.fromId(value['game']),
         updatedAt: updated,
+        avatarId: avatarPresetById(value['avatarId'] as String? ?? 'fox').id,
+        colorId: profileColorById(value['colorId'] as String? ?? 'arancio').id,
       ));
     }
-    users.sort((a, b) =>
-        a.nickname.toLowerCase().compareTo(b.nickname.toLowerCase()));
+    users.sort(
+        (a, b) => a.nickname.toLowerCase().compareTo(b.nickname.toLowerCase()));
     return users;
   }
 

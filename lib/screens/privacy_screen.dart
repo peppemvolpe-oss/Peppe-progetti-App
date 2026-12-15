@@ -124,6 +124,15 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'o esci dall\'account.',
           ),
           const _P(
+            'Se personalizzi il profilo, gli altri utenti loggati '
+            'vedono foto profilo o avatar scelto, colore, stato/bio '
+            'breve e gioco preferito, oltre al nickname. Non mettere '
+            'nella foto o nello stato dati personali che non vuoi '
+            'mostrare. Puoi rimuovere la foto e cambiare stato in '
+            'qualsiasi momento dal Profilo; se cancelli l\'account, '
+            'anche il profilo pubblico viene cancellato.',
+          ),
+          const _P(
             'I messaggi della chat comune li vedono tutti gli utenti '
             'loggati, con il tuo nickname: non scrivere dati personali '
             'tuoi o di altre persone. Puoi cancellare i tuoi messaggi; '

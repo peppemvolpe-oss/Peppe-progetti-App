@@ -1,8 +1,10 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../data/blog_posts.dart';
@@ -11,8 +13,10 @@ import '../services/auth_service.dart';
 import '../services/idea_email_service.dart';
 import '../services/presence_service.dart';
 import '../services/progress_service.dart';
+import '../services/public_profile_service.dart';
 import '../services/social_service.dart';
 import '../widgets/fox_worker_animation.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/online_now_card.dart' show InGameNowLine;
 import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
@@ -30,8 +34,7 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen>
-    with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _tab = 0;
   StreamSubscription<User?>? _authSub;
   StreamSubscription<List<GameInvite>>? _inviteSub;
@@ -73,9 +76,9 @@ class _HomeScreenState extends State<HomeScreen>
       PresenceService.instance.start();
       _inviteSub?.cancel();
       _inviteSub = SocialService.instance.watchInvites().listen(
-        _onInvites,
-        onError: (_) {},
-      );
+            _onInvites,
+            onError: (_) {},
+          );
     } else {
       _inviteSub?.cancel();
       _inviteSub = null;
@@ -120,8 +123,7 @@ class _HomeScreenState extends State<HomeScreen>
     await SocialService.instance.deleteInvite(invite.id);
     if (accepted != true || !mounted) return;
     final Widget screen = switch (invite.game) {
-      PresenceGame.classic =>
-        ClassicGameScreen(joinRoomCode: invite.roomCode),
+      PresenceGame.classic => ClassicGameScreen(joinRoomCode: invite.roomCode),
       PresenceGame.scacchio =>
         ScacchioGameScreen(joinRoomCode: invite.roomCode),
       PresenceGame.multi =>
@@ -246,7 +248,10 @@ class _HomeScreenState extends State<HomeScreen>
         data: Theme.of(context).copyWith(
           navigationBarTheme: const NavigationBarThemeData(
             labelTextStyle: WidgetStatePropertyAll(
-              TextStyle(fontSize: 9, fontWeight: FontWeight.w500, letterSpacing: -0.2),
+              TextStyle(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: -0.2),
             ),
           ),
         ),
@@ -1163,6 +1168,22 @@ class _ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<_ProfilePage> {
+  PublicProfile? _profile;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadProfile();
+  }
+
+  Future<void> _loadProfile() async {
+    if (!AuthService.instance.isSignedIn) return;
+    final profile = await PublicProfileService.instance.loadMine();
+    if (!mounted) return;
+    setState(() => _profile = profile);
+    PresenceService.instance.setMyProfile(profile);
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
@@ -1177,7 +1198,7 @@ class _ProfilePageState extends State<_ProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(children: [
-                  const CircleAvatar(child: Icon(Icons.person)),
+                  ProfileAvatar(profile: _profile, radius: 26),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -1192,6 +1213,16 @@ class _ProfilePageState extends State<_ProfilePage> {
                   const SizedBox(height: 4),
                   Text(auth.email),
                 ],
+                if ((_profile?.status ?? '').isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(_profile!.status,
+                      style: const TextStyle(fontStyle: FontStyle.italic)),
+                ],
+                if (_profile != null &&
+                    _profile!.favoriteGame != FavoriteGame.none) ...[
+                  const SizedBox(height: 6),
+                  Text('Gioco preferito: ${_profile!.favoriteGame.label}'),
+                ],
                 const SizedBox(height: 12),
                 Text('Partite giocate: ${progress.gamesPlayed}'),
                 Text('Partite vinte: ${progress.gamesWon}'),
@@ -1205,7 +1236,26 @@ class _ProfilePageState extends State<_ProfilePage> {
         ),
         if (auth.isSignedIn) ...[
           const SizedBox(height: 12),
-          _NicknameEditor(onSaved: () => setState(() {})),
+          _NicknameEditor(onSaved: () {
+            setState(() {});
+            _loadProfile();
+          }),
+          const SizedBox(height: 12),
+          if (_profile == null)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Text('Sto caricando il profilo…'),
+              ),
+            )
+          else
+            _ProfileCustomizer(
+              profile: _profile!,
+              onSaved: (saved) {
+                setState(() => _profile = saved);
+                PresenceService.instance.setMyProfile(saved);
+              },
+            ),
         ],
         const SizedBox(height: 12),
         FilledButton(
@@ -1303,6 +1353,214 @@ class _NicknameEditorState extends State<_NicknameEditor> {
             if (_message != null) ...[
               const SizedBox(height: 8),
               Text(_message!),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Personalizzazione profilo: foto da galleria o avatar
+/// predefinito, colore, stato breve e gioco preferito.
+/// Foto, stato e gioco preferito li vedono gli utenti loggati;
+/// l'email mai.
+class _ProfileCustomizer extends StatefulWidget {
+  const _ProfileCustomizer({required this.profile, required this.onSaved});
+  final PublicProfile profile;
+  final ValueChanged<PublicProfile> onSaved;
+
+  @override
+  State<_ProfileCustomizer> createState() => _ProfileCustomizerState();
+}
+
+class _ProfileCustomizerState extends State<_ProfileCustomizer> {
+  late PublicProfile _draft;
+  late final TextEditingController _statusController;
+  String? _message;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _draft = widget.profile;
+    _statusController = TextEditingController(text: _draft.status);
+  }
+
+  @override
+  void dispose() {
+    _statusController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickPhoto() async {
+    try {
+      final picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 256,
+        maxHeight: 256,
+        imageQuality: 70,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      final encoded = base64Encode(bytes);
+      if (!mounted) return;
+      if (!ProfileLimits.avatarFits(encoded)) {
+        setState(
+            () => _message = 'Foto troppo grande anche dopo la compressione: '
+                'provane una più semplice o ritagliata.');
+        return;
+      }
+      setState(() {
+        _draft = _draft.copyWith(avatarBase64: encoded);
+        _message = 'Foto pronta: tocca Salva profilo per pubblicarla.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _message =
+          'Non riesco ad aprire la galleria: controlla i permessi foto.');
+    }
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    final toSave = _draft.copyWith(
+      nickname: AuthService.instance.displayName,
+      status: ProfileLimits.cleanStatus(_statusController.text),
+    );
+    final ok = await PublicProfileService.instance.saveMine(toSave);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      _message = ok
+          ? 'Profilo salvato: gli altri utenti loggati lo vedono così.'
+          : 'Profilo non salvato: servizio non disponibile, riprova tra poco.';
+      if (ok) _draft = toSave;
+    });
+    if (ok) widget.onSaved(toSave);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Personalizza il profilo',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            const Text(
+              'Foto, stato e gioco preferito li vedono gli altri '
+              'utenti loggati. La tua email non viene mai mostrata.',
+              style: TextStyle(height: 1.4),
+            ),
+            const SizedBox(height: 14),
+            Row(children: [
+              ProfileAvatar(profile: _draft, radius: 34),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Wrap(spacing: 8, runSpacing: 8, children: [
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _pickPhoto,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: const Text('Foto da galleria'),
+                  ),
+                  if (_draft.hasPhoto)
+                    OutlinedButton(
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() {
+                                _draft = _draft.copyWith(clearPhoto: true);
+                                _message = 'Foto rimossa: tocca Salva profilo.';
+                              }),
+                      child: const Text('Rimuovi foto'),
+                    ),
+                ]),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            const Text('Oppure un avatar predefinito'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final preset in profileAvatarPresets)
+                  ChoiceChip(
+                    avatar: Icon(preset.icon, size: 18),
+                    label: Text(preset.label),
+                    selected: !_draft.hasPhoto && _draft.avatarId == preset.id,
+                    onSelected: (_) => setState(() {
+                      _draft = _draft.copyWith(
+                          avatarId: preset.id, clearPhoto: true);
+                    }),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            const Text('Colore profilo'),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final option in profileColors)
+                  Tooltip(
+                    message: option.label,
+                    child: InkWell(
+                      onTap: () => setState(
+                          () => _draft = _draft.copyWith(colorId: option.id)),
+                      customBorder: const CircleBorder(),
+                      child: CircleAvatar(
+                        radius: 20,
+                        backgroundColor: option.color,
+                        child: _draft.colorId == option.id
+                            ? const Icon(Icons.check, color: Colors.white)
+                            : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _statusController,
+              maxLength: ProfileLimits.maxStatusLength,
+              decoration: const InputDecoration(
+                labelText: 'Stato / bio breve',
+                hintText: 'Es. Cerco sfidanti a SCACCHIO',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<FavoriteGame>(
+              initialValue: _draft.favoriteGame,
+              decoration: const InputDecoration(
+                labelText: 'Gioco preferito',
+                border: OutlineInputBorder(),
+              ),
+              items: [
+                for (final game in FavoriteGame.values)
+                  DropdownMenuItem(value: game, child: Text(game.label)),
+              ],
+              onChanged: (game) {
+                if (game == null) return;
+                setState(() => _draft = _draft.copyWith(favoriteGame: game));
+              },
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _busy ? null : _save,
+              child: Text(_busy ? 'Attendi...' : 'Salva profilo'),
+            ),
+            if (_message != null) ...[
+              const SizedBox(height: 8),
+              Text(_message!, style: const TextStyle(height: 1.4)),
             ],
           ],
         ),

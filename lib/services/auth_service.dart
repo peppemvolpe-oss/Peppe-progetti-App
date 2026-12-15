@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import '../firebase_options.dart';
 import 'cloud_profile_service.dart';
 import 'progress_service.dart';
+import 'public_profile_service.dart';
 
 /// Stato reale dell'online, per messaggi chiari all'utente.
 enum OnlineState { ready, signedOut, unavailable }
@@ -160,6 +161,7 @@ class AuthService {
       await user.updateDisplayName(name);
       await user.reload();
       await CloudProfileService.instance.syncToCloud();
+      await PublicProfileService.instance.syncNickname();
       return null;
     } on FirebaseAuthException catch (e) {
       lastErrorCode = e.code;

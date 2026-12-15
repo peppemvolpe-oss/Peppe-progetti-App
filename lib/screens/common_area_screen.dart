@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
+import '../services/public_profile_service.dart';
 import '../services/social_service.dart';
+import '../widgets/invite_user.dart';
 import '../widgets/online_access_card.dart';
-import 'classic_game_screen.dart';
-import 'multiplayer_game_screen.dart';
-import 'scacchio_game_screen.dart';
+import '../widgets/profile_avatar.dart';
+import '../widgets/user_profile_sheet.dart';
 
 const _fox = Color(0xFFC2571B);
 
@@ -46,60 +47,6 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _invite(PresenceUser user) async {
-    final game = await showDialog<PresenceGame>(
-      context: context,
-      builder: (dialogContext) => SimpleDialog(
-        title: Text('Invita ${user.nickname} a giocare'),
-        children: [
-          for (final g
-              in PresenceGame.values.where((g) => g != PresenceGame.watch))
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(dialogContext, g),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(g.label, style: const TextStyle(fontSize: 16)),
-              ),
-            ),
-        ],
-      ),
-    );
-    if (game == null || !mounted) return;
-
-    Future<void> onCreated(String code) async {
-      final sent = await SocialService.instance.sendInvite(
-        toUid: user.uid,
-        game: game,
-        roomCode: code,
-      );
-      _snack(sent
-          ? 'Invito inviato a ${user.nickname}. '
-              'Aspettalo in stanza: codice $code.'
-          : 'Stanza creata (codice $code), ma l\'invito non è '
-              'partito: servizio non disponibile, riprova.');
-    }
-
-    final Widget screen = switch (game) {
-      PresenceGame.classic => ClassicGameScreen(
-          autoCreateRoom: true,
-          onRoomCreated: onCreated,
-        ),
-      PresenceGame.scacchio => ScacchioGameScreen(
-          autoCreateRoom: true,
-          onRoomCreated: onCreated,
-        ),
-      PresenceGame.multi => MultiplayerGameScreen(
-          autoCreateRoom: true,
-          onRoomCreated: onCreated,
-        ),
-      PresenceGame.watch => const CommonAreaScreen(),
-    };
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => screen),
-    );
-  }
-
   Future<void> _sendChat() async {
     final text = _chatController.text.trim();
     if (text.isEmpty || _sendingChat) return;
@@ -118,9 +65,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
     return Scaffold(
-      appBar: widget.embedded
-          ? null
-          : AppBar(title: const Text('Area comune')),
+      appBar: widget.embedded ? null : AppBar(title: const Text('Area comune')),
       body: !auth.isSignedIn
           ? ListView(
               padding: const EdgeInsets.all(16),
@@ -135,28 +80,36 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                 OnlineAccessCard(onChanged: () => setState(() {})),
               ],
             )
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
-              children: [
-                _sectionTitle('Stanze video'),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.meeting_room, color: _fox),
-                    title: const Text('Stanze video'),
-                    subtitle: const Text(
-                      'Crea una stanza, condividi il codice e '
-                      'guardate un video insieme, sincronizzati, '
-                      'con il player dentro l\'app: non si esce mai.',
+          : StreamBuilder<Map<String, PublicProfile>>(
+              stream: PublicProfileService.instance.watchProfiles(),
+              builder: (context, profileSnapshot) {
+                final profiles =
+                    profileSnapshot.data ?? const <String, PublicProfile>{};
+                return ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                  children: [
+                    _sectionTitle('Stanze video'),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.meeting_room, color: _fox),
+                        title: const Text('Stanze video'),
+                        subtitle: const Text(
+                          'Crea una stanza, condividi il codice e '
+                          'guardate un video insieme, sincronizzati, '
+                          'con il player dentro l\'app: non si esce mai.',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () =>
+                            Navigator.pushNamed(context, '/stanze-video'),
+                      ),
                     ),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.pushNamed(context, '/stanze-video'),
-                  ),
-                ),
-                _sectionTitle('Online ora'),
-                _onlineSection(auth),
-                _sectionTitle('Chat comune'),
-                _chatSection(auth),
-              ],
+                    _sectionTitle('Online ora'),
+                    _onlineSection(auth, profiles),
+                    _sectionTitle('Chat comune'),
+                    _chatSection(auth, profiles),
+                  ],
+                );
+              },
             ),
     );
   }
@@ -177,7 +130,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
         ),
       );
 
-  Widget _onlineSection(AuthService auth) {
+  Widget _onlineSection(AuthService auth, Map<String, PublicProfile> profiles) {
     return StreamBuilder<List<PresenceUser>>(
       stream: PresenceService.instance.watchOnline(),
       builder: (context, snapshot) {
@@ -212,20 +165,29 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                 for (final user in users)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const CircleAvatar(
-                      backgroundColor: _fox,
-                      child: Icon(Icons.person, color: Colors.white),
-                    ),
+                    leading: ProfileAvatar(profile: profiles[user.uid]),
                     title: Text(user.uid == auth.uid
                         ? '${user.nickname} (Tu)'
                         : user.nickname),
-                    subtitle: Text(user.statusLabel),
+                    subtitle: Text([
+                      user.statusLabel,
+                      if ((profiles[user.uid]?.status ?? '').isNotEmpty)
+                        profiles[user.uid]!.status,
+                    ].join(' · ')),
                     trailing: user.uid == auth.uid
                         ? null
                         : FilledButton(
-                            onPressed: () => _invite(user),
+                            onPressed: () => inviteUserToGame(context,
+                                uid: user.uid, nickname: user.nickname),
                             child: const Text('Invita'),
                           ),
+                    onTap: () => showUserProfileSheet(
+                      context,
+                      uid: user.uid,
+                      nickname: user.nickname,
+                      profile: profiles[user.uid],
+                      presenceLabel: user.statusLabel,
+                    ),
                   ),
               ],
             ),
@@ -235,7 +197,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
     );
   }
 
-  Widget _chatSection(AuthService auth) {
+  Widget _chatSection(AuthService auth, Map<String, PublicProfile> profiles) {
     return StreamBuilder<List<CommonChatMessage>>(
       stream: SocialService.instance.watchChat(),
       builder: (context, snapshot) {
@@ -262,6 +224,17 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          GestureDetector(
+                            onTap: () => showUserProfileSheet(
+                              context,
+                              uid: message.uid,
+                              nickname: message.nickname,
+                              profile: profiles[message.uid],
+                            ),
+                            child: ProfileAvatar(
+                                profile: profiles[message.uid], radius: 16),
+                          ),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: RichText(
                               text: TextSpan(

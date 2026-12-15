@@ -8,9 +8,12 @@ import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
+import '../services/public_profile_service.dart';
 import '../services/watch_room_service.dart';
 import '../services/youtube_search_service.dart';
 import '../widgets/online_access_card.dart';
+import '../widgets/profile_avatar.dart';
+import '../widgets/user_profile_sheet.dart';
 
 const _fox = Color(0xFFC2571B);
 
@@ -276,6 +279,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   /// partire il prossimo della coda: niente doppioni.
   String _autoAdvancedFor = '';
 
+  Map<String, PublicProfile> _profiles = const {};
+  StreamSubscription<Map<String, PublicProfile>>? _profilesSub;
+
   WatchRoomService get _service => WatchRoomService.instance;
   String get _uid => _service.currentUid;
 
@@ -317,6 +323,12 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
     if (platform is AndroidWebViewController) {
       platform.setMediaPlaybackRequiresUserGesture(false);
     }
+    _profilesSub = PublicProfileService.instance.watchProfiles().listen(
+      (profiles) {
+        if (mounted) setState(() => _profiles = profiles);
+      },
+      onError: (_) {},
+    );
     _enter();
     _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
       _service.heartbeat(widget.code);
@@ -335,6 +347,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   void dispose() {
     _heartbeat?.cancel();
     _poll?.cancel();
+    _profilesSub?.cancel();
     _chatController.dispose();
     _videoController.dispose();
     _searchController.dispose();
@@ -598,8 +611,7 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
       }
       return;
     }
-    final ok =
-        await _service.addToQueue(widget.code, linkOrId, title: title);
+    final ok = await _service.addToQueue(widget.code, linkOrId, title: title);
     if (!mounted) return;
     if (ok) {
       if (fromLink) _videoController.clear();
@@ -826,16 +838,21 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
                   for (final person in room.participants)
                     Padding(
                       padding: const EdgeInsets.only(right: 8),
-                      child: Chip(
+                      child: ActionChip(
                         visualDensity: VisualDensity.compact,
-                        avatar: Icon(
-                          person.uid == room.ownerUid
-                              ? Icons.star
-                              : Icons.person,
-                          size: 16,
-                        ),
+                        avatar: ProfileAvatar(
+                            profile: _profiles[person.uid], radius: 12),
                         label: Text(
-                            '${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+                            '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+                        onPressed: () => showUserProfileSheet(
+                          context,
+                          uid: person.uid,
+                          nickname: person.nickname,
+                          profile: _profiles[person.uid],
+                          presenceLabel: person.uid == room.ownerUid
+                              ? 'Proprietario della stanza'
+                              : 'In stanza video',
+                        ),
                       ),
                     ),
                 ],
@@ -1089,7 +1106,15 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
                     return ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
+                      leading: ProfileAvatar(
+                          profile: _profiles[message.uid], radius: 16),
                       title: Text(message.text),
+                      onTap: () => showUserProfileSheet(
+                        context,
+                        uid: message.uid,
+                        nickname: message.nickname,
+                        profile: _profiles[message.uid],
+                      ),
                       subtitle: Text(message.nickname),
                       trailing: (message.uid == _uid ||
                               AuthService.instance.isAdmin)
@@ -1214,14 +1239,25 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
           for (final person in room.participants)
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(
-                person.uid == room.ownerUid ? Icons.star : Icons.person,
-              ),
+              leading: ProfileAvatar(profile: _profiles[person.uid]),
               title: Text(
-                  '${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
-              subtitle: Text(person.uid == room.ownerUid
-                  ? 'Proprietario della stanza'
-                  : 'In stanza'),
+                  '${person.uid == room.ownerUid ? '★ ' : ''}${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+              subtitle: Text([
+                person.uid == room.ownerUid
+                    ? 'Proprietario della stanza'
+                    : 'In stanza',
+                if ((_profiles[person.uid]?.status ?? '').isNotEmpty)
+                  _profiles[person.uid]!.status,
+              ].join(' · ')),
+              onTap: () => showUserProfileSheet(
+                context,
+                uid: person.uid,
+                nickname: person.nickname,
+                profile: _profiles[person.uid],
+                presenceLabel: person.uid == room.ownerUid
+                    ? 'Proprietario della stanza'
+                    : 'In stanza video',
+              ),
             ),
         const Divider(height: 32),
         const Text(
