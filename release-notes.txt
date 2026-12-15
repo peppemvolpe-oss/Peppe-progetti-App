@@ -1,1 +1,1 @@
-Stanze video: tempo e slider del player ora avanzano durante la riproduzione.
+Stanze video: il video ora parte davvero, con pulsante Play grande e tocco sul player.

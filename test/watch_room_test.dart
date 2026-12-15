@@ -189,4 +189,59 @@ void main() {
       expect(decodePlayerSnapshot('42'), isNull);
     });
   });
+
+  group('play/pausa da tocco sul player', () {
+    test('trasmette play e pausa se diversi dallo stato remoto', () {
+      expect(
+        stateToPropagate(1,
+            remoteState: WatchPlayerState.paused,
+            lastSentState: null,
+            msSinceLastSent: 99999),
+        WatchPlayerState.playing,
+      );
+      expect(
+        stateToPropagate(2,
+            remoteState: WatchPlayerState.playing,
+            lastSentState: null,
+            msSinceLastSent: 99999),
+        WatchPlayerState.paused,
+      );
+      expect(
+        stateToPropagate(0,
+            remoteState: WatchPlayerState.playing,
+            lastSentState: null,
+            msSinceLastSent: 99999),
+        WatchPlayerState.ended,
+      );
+    });
+
+    test('niente loop: stato uguale al remoto o appena trasmesso', () {
+      expect(
+        stateToPropagate(1,
+            remoteState: WatchPlayerState.playing,
+            lastSentState: null,
+            msSinceLastSent: 99999),
+        isNull,
+      );
+      expect(
+        stateToPropagate(1,
+            remoteState: WatchPlayerState.paused,
+            lastSentState: WatchPlayerState.playing,
+            msSinceLastSent: 300),
+        isNull,
+      );
+    });
+
+    test('stati non rilevanti ignorati', () {
+      for (final yt in [3, 5, -1, null]) {
+        expect(
+          stateToPropagate(yt,
+              remoteState: WatchPlayerState.paused,
+              lastSentState: null,
+              msSinceLastSent: 99999),
+          isNull,
+        );
+      }
+    });
+  });
 }

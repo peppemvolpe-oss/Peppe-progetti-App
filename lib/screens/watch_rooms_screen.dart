@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
@@ -55,6 +56,27 @@ Map<String, dynamic>? decodePlayerSnapshot(Object? result) {
     return value.map((k, v) => MapEntry(k.toString(), v));
   }
   return null;
+}
+
+/// Stato YouTube (1 play, 2 pausa, 0 fine) da trasmettere agli
+/// altri quando l'utente tocca il player, o null se non va
+/// trasmesso: stato non rilevante, già uguale a quello remoto,
+/// o appena trasmesso da qui (niente loop).
+WatchPlayerState? stateToPropagate(
+  int? ytState, {
+  required WatchPlayerState remoteState,
+  required WatchPlayerState? lastSentState,
+  required int msSinceLastSent,
+}) {
+  final WatchPlayerState? next = switch (ytState) {
+    1 => WatchPlayerState.playing,
+    2 => WatchPlayerState.paused,
+    0 => WatchPlayerState.ended,
+    _ => null,
+  };
+  if (next == null || next == remoteState) return null;
+  if (lastSentState == next && msSinceLastSent < 2000) return null;
+  return next;
 }
 
 /// Stanze video: crea una stanza, condividi il codice con gli
@@ -230,6 +252,15 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
   bool _localPlaying = false;
   double? _seekingTo;
 
+  /// Ultima stanza ricevuta: serve per trasmettere agli altri
+  /// play/pausa fatti toccando il player.
+  WatchRoom? _lastRoom;
+
+  /// Ultimo stato trasmesso da qui, per non rimandarlo in loop
+  /// quando arriva l'evento del player locale.
+  WatchPlayerState? _lastSentState;
+  int _lastSentAtMs = 0;
+
   WatchRoomService get _service => WatchRoomService.instance;
   String get _uid => _service.currentUid;
 
@@ -263,6 +294,13 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
       ))
       ..loadHtmlString(_playerHtml,
           baseUrl: 'https://peppemvolpe-oss.github.io');
+    // Il Play toccato nei controlli Flutter non è un gesto
+    // utente dentro la WebView: senza questo, Android/YouTube
+    // bloccano la riproduzione con audio e il video non parte.
+    final platform = _webController.platform;
+    if (platform is AndroidWebViewController) {
+      platform.setMediaPlaybackRequiresUserGesture(false);
+    }
     _enter();
     _heartbeat = Timer.periodic(const Duration(seconds: 30), (_) {
       _service.heartbeat(widget.code);
@@ -300,12 +338,13 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;padding:0;background:#000;height:100%}
-#player{width:100%;height:100%;pointer-events:none}</style></head><body>
+#player{width:100%;height:100%}</style></head><body>
 <div id="player"></div>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
-var player=null, ready=false;
+var player=null, ready=false, pending=[];
 function send(o){ if(window.PlayerBridge) PlayerBridge.postMessage(JSON.stringify(o)); }
+function whenReady(fn){ if(ready) fn(); else pending.push(fn); }
 function onYouTubeIframeAPIReady(){
   player=new YT.Player('player',{
     width:'100%',height:'100%',
@@ -313,6 +352,8 @@ function onYouTubeIframeAPIReady(){
       origin:'https://peppemvolpe-oss.github.io'},
     events:{
       onReady:function(){ ready=true; send({type:'ready'});
+        var queued=pending; pending=[];
+        queued.forEach(function(fn){ fn(); });
         setInterval(tick,500); },
       onStateChange:function(e){
         send({type:'state',state:e.data,
@@ -323,15 +364,16 @@ function onYouTubeIframeAPIReady(){
     }});
 }
 function loadVideo(id,start,autoplay){
-  if(!ready) return;
-  if(autoplay){ player.loadVideoById({videoId:id,startSeconds:start}); }
-  else { player.cueVideoById({videoId:id,startSeconds:start}); }
+  whenReady(function(){
+    if(autoplay){ player.loadVideoById({videoId:id,startSeconds:start}); }
+    else { player.cueVideoById({videoId:id,startSeconds:start}); }
+  });
 }
-function playAt(start){ if(!ready) return; player.seekTo(start,true); player.playVideo(); }
-function pauseAt(start){ if(!ready) return; player.seekTo(start,true); player.pauseVideo(); }
-function justPlay(){ if(ready) player.playVideo(); }
-function justPause(){ if(ready) player.pauseVideo(); }
-function seekTo(s){ if(ready) player.seekTo(s,true); }
+function playAt(start){ whenReady(function(){ player.seekTo(start,true); player.playVideo(); }); }
+function pauseAt(start){ whenReady(function(){ player.seekTo(start,true); player.pauseVideo(); }); }
+function justPlay(){ whenReady(function(){ player.playVideo(); }); }
+function justPause(){ whenReady(function(){ player.pauseVideo(); }); }
+function seekTo(s){ whenReady(function(){ player.seekTo(s,true); }); }
 function snapshotData(){
   if(!ready||!player.getCurrentTime) return {position:0,duration:0,state:-1};
   return {position:player.getCurrentTime()||0,
@@ -366,9 +408,40 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
               if (duration != null && duration > 0) _duration = duration;
             });
           }
+          if (data['type'] == 'state') {
+            _propagateLocalState(data['state'] as int?);
+          }
           break;
       }
     } catch (_) {}
+  }
+
+  /// Play/pausa fatti toccando il player vanno trasmessi agli
+  /// altri come quelli dai controlli custom, se l'utente può
+  /// controllare. Niente loop: se lo stato remoto è già quello
+  /// locale (per esempio appena applicato da un altro) o lo
+  /// abbiamo appena trasmesso noi, non si riscrive nulla.
+  void _propagateLocalState(int? ytState) {
+    final room = _lastRoom;
+    if (room == null || !room.player.hasVideo || !room.canControl(_uid)) {
+      return;
+    }
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final next = stateToPropagate(
+      ytState,
+      remoteState: room.player.state,
+      lastSentState: _lastSentState,
+      msSinceLastSent: now - _lastSentAtMs,
+    );
+    if (next == null) return;
+    _lastSentState = next;
+    _lastSentAtMs = now;
+    _service.updatePlayer(
+      widget.code,
+      videoId: room.player.videoId,
+      state: next,
+      positionSec: _localPosition,
+    );
   }
 
   Future<void> _pollPlayer() async {
@@ -449,6 +522,8 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
     } else {
       _webController.runJavaScript('justPause()');
     }
+    _lastSentState = next;
+    _lastSentAtMs = now;
     await _service.updatePlayer(
       widget.code,
       videoId: room.player.videoId,
@@ -579,6 +654,7 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
   }
 
   Widget _buildRoom(WatchRoom room) {
+    _lastRoom = room;
     final canControl = room.canControl(_uid);
     final isOwner = room.isOwner(_uid);
     return ListView(
@@ -621,7 +697,27 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
                           ),
                         ),
                       )
-                    : WebViewWidget(controller: _webController))
+                    : Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          WebViewWidget(controller: _webController),
+                          if (!_localPlaying)
+                            Center(
+                              child: IconButton(
+                                iconSize: 84,
+                                color: Colors.white,
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Colors.black54,
+                                ),
+                                icon: const Icon(Icons.play_arrow),
+                                tooltip: canControl
+                                    ? 'Play per tutti'
+                                    : 'Guarda sincronizzato',
+                                onPressed: () => _togglePlay(room),
+                              ),
+                            ),
+                        ],
+                      ))
                 : const Center(
                     child: Padding(
                       padding: EdgeInsets.all(16),
