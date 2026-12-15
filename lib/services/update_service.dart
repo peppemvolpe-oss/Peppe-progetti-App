@@ -26,6 +26,23 @@ class UpdateService {
   static const _versionUrl =
       'https://raw.githubusercontent.com/peppemvolpe-oss/Peppe-progetti-App/main/version.json';
 
+  /// Indirizzo di version.json con cache-buster: la CDN di GitHub
+  /// può servire una copia vecchia del file per alcuni minuti, e
+  /// l'app finiva per dire "hai già l'ultima versione" a vuoto.
+  /// La query col timestamp rende ogni controllo una richiesta nuova.
+  static Uri versionUri([DateTime? now]) {
+    final stamp = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    return Uri.parse(_versionUrl).replace(
+      queryParameters: {'t': '$stamp'},
+    );
+  }
+
+  /// Header per chiedere sempre la copia più recente, niente cache.
+  static const noCacheHeaders = <String, String>{
+    'Cache-Control': 'no-cache',
+    'Pragma': 'no-cache',
+  };
+
   static Future<UpdateCheckResult> checkForUpdate(
     BuildContext context, {
     bool manual = false,
@@ -47,8 +64,9 @@ class UpdateService {
         ..connectionTimeout = const Duration(seconds: 5);
       try {
         final request = await client
-            .getUrl(Uri.parse(_versionUrl))
+            .getUrl(versionUri())
             .timeout(const Duration(seconds: 5));
+        noCacheHeaders.forEach(request.headers.set);
         final response =
             await request.close().timeout(const Duration(seconds: 5));
         if (response.statusCode != 200) {
@@ -225,8 +243,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
 
       final client = HttpClient();
       _client = client;
-      final request =
-          await client.getUrl(Uri.parse(widget.data['apkUrl'] as String));
+      // Cache-buster anche sul download: l'indirizzo "latest" può
+      // puntare alla copia precedente finché la cache non scade, e
+      // la verifica di dimensione e impronta lo rifiuterebbe.
+      final apkUri = Uri.parse(widget.data['apkUrl'] as String).replace(
+        queryParameters: {
+          't': '${DateTime.now().millisecondsSinceEpoch}',
+        },
+      );
+      final request = await client.getUrl(apkUri);
+      UpdateService.noCacheHeaders.forEach(request.headers.set);
       final response = await request.close();
       if (response.statusCode != 200) {
         throw HttpException('HTTP ${response.statusCode}');
