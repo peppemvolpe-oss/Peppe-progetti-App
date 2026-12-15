@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../models/chess_engine.dart';
 import '../services/auth_service.dart';
 import '../services/online_service.dart';
+import '../services/presence_service.dart';
 import '../services/progress_service.dart';
 import '../theme/board_themes.dart';
 import '../widgets/chess_board.dart';
@@ -20,7 +21,21 @@ enum _Mode { local, bot, online }
 /// Scacchi classici: in locale (due giocatori o contro il Bot) oppure
 /// online in una stanza con codice.
 class ClassicGameScreen extends StatefulWidget {
-  const ClassicGameScreen({super.key});
+  const ClassicGameScreen({
+    super.key,
+    this.joinRoomCode,
+    this.autoCreateRoom = false,
+    this.onRoomCreated,
+  });
+
+  /// Codice stanza da un invito accettato: entra subito.
+  final String? joinRoomCode;
+
+  /// Crea subito una stanza online (invito da inviare).
+  final bool autoCreateRoom;
+
+  /// Chiamata col codice appena la stanza è creata.
+  final ValueChanged<String>? onRoomCreated;
 
   @override
   State<ClassicGameScreen> createState() => _ClassicGameScreenState();
@@ -70,7 +85,23 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
   bool get _orientationWhite => _mode != _Mode.online || _mySeat == 0;
 
   @override
+  void initState() {
+    super.initState();
+    PresenceService.instance.setGame(PresenceGame.classic);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.joinRoomCode != null) {
+        _codeController.text = widget.joinRoomCode!;
+        _joinOnlineRoom();
+      } else if (widget.autoCreateRoom) {
+        _createOnlineRoom();
+      }
+    });
+  }
+
+  @override
   void dispose() {
+    PresenceService.instance.setGame(null);
     _roomSub?.cancel();
     _codeController.dispose();
     if (_mode == _Mode.online && _roomCode != null && !_leftRoom) {
@@ -164,6 +195,7 @@ class _ClassicGameScreenState extends State<ClassicGameScreen> {
       _startTime = DateTime.now();
     });
     _listenRoom();
+    widget.onRoomCreated?.call(code);
   }
 
   Future<void> _joinOnlineRoom() async {

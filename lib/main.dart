@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/classic_game_screen.dart';
+import 'screens/common_area_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/privacy_screen.dart';
 import 'screens/multiplayer_game_screen.dart';
@@ -118,6 +119,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
             '/impostazioni': (_) => const SettingsScreen(),
             '/accedi': (_) => const AuthScreen(),
             '/privacy': (_) => const PrivacyScreen(),
+            '/area-comune': (_) => const CommonAreaScreen(),
           },
         );
       },

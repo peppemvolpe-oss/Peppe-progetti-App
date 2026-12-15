@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:flutter/material.dart';
@@ -6,8 +8,15 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/blog_posts.dart';
 import '../firebase_options.dart';
 import '../services/auth_service.dart';
+import '../services/presence_service.dart';
 import '../services/progress_service.dart';
+import '../services/social_service.dart';
 import '../widgets/fox_worker_animation.dart';
+import '../widgets/online_now_card.dart';
+import 'classic_game_screen.dart';
+import 'common_area_screen.dart';
+import 'multiplayer_game_screen.dart';
+import 'scacchio_game_screen.dart';
 
 const _fox = Color(0xFFC2571B);
 const _navy = Color(0xFF232C42);
@@ -20,11 +29,107 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver {
   int _tab = 0;
+  StreamSubscription<User?>? _authSub;
+  StreamSubscription<List<GameInvite>>? _inviteSub;
+  final Set<String> _shownInvites = {};
+  bool _inviteDialogOpen = false;
   final _scrollControllers = List.generate(5, (_) => ScrollController());
 
   bool _projectsLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _syncSocial();
+    _authSub = AuthService.instance.userChanges?.listen((_) {
+      if (mounted) {
+        _syncSocial();
+        setState(() {});
+      }
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncSocial();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      PresenceService.instance.stop();
+    }
+  }
+
+  /// Presenza online e ascolto inviti, solo da loggati.
+  /// Se il servizio non è ancora attivo, gli errori si assorbono:
+  /// le schermate mostrano un messaggio semplice.
+  void _syncSocial() {
+    if (AuthService.instance.isSignedIn) {
+      PresenceService.instance.start();
+      _inviteSub?.cancel();
+      _inviteSub = SocialService.instance.watchInvites().listen(
+        _onInvites,
+        onError: (_) {},
+      );
+    } else {
+      _inviteSub?.cancel();
+      _inviteSub = null;
+      PresenceService.instance.stop();
+    }
+  }
+
+  void _onInvites(List<GameInvite> invites) {
+    if (!mounted || _inviteDialogOpen) return;
+    for (final invite in invites) {
+      if (_shownInvites.contains(invite.id)) continue;
+      _shownInvites.add(invite.id);
+      _showInviteDialog(invite);
+      break;
+    }
+  }
+
+  Future<void> _showInviteDialog(GameInvite invite) async {
+    _inviteDialogOpen = true;
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Invito a giocare'),
+        content: Text(
+          '${invite.fromNickname} ti invita a giocare a '
+          '${invite.game.label}. Vuoi entrare nella sua stanza?',
+          style: const TextStyle(height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Rifiuta'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Accetta'),
+          ),
+        ],
+      ),
+    );
+    _inviteDialogOpen = false;
+    await SocialService.instance.deleteInvite(invite.id);
+    if (accepted != true || !mounted) return;
+    final Widget screen = switch (invite.game) {
+      PresenceGame.classic =>
+        ClassicGameScreen(joinRoomCode: invite.roomCode),
+      PresenceGame.scacchio =>
+        ScacchioGameScreen(joinRoomCode: invite.roomCode),
+      PresenceGame.multi =>
+        MultiplayerGameScreen(joinRoomCode: invite.roomCode),
+    };
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => screen),
+    );
+  }
 
   void _go(int tab) {
     final openingProjects = tab == 2 && _tab != 2;
@@ -61,6 +166,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _authSub?.cancel();
+    _inviteSub?.cancel();
     for (final controller in _scrollControllers) {
       controller.dispose();
     }
@@ -262,6 +370,7 @@ class _InfoCard extends StatelessWidget {
     this.button,
     this.onButton,
     this.icon,
+    this.footer,
   });
 
   final String title;
@@ -272,6 +381,7 @@ class _InfoCard extends StatelessWidget {
   final String? button;
   final VoidCallback? onButton;
   final IconData? icon;
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -331,6 +441,10 @@ class _InfoCard extends StatelessWidget {
             for (final d in details) ...[
               const SizedBox(height: 6),
               Text(d, style: const TextStyle(height: 1.4)),
+            ],
+            if (footer != null) ...[
+              const SizedBox(height: 8),
+              footer!,
             ],
             if (button != null) ...[
               const SizedBox(height: 14),
@@ -422,6 +536,17 @@ class _HomePage extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+      const SizedBox(height: 12),
+      OnlineNowCard(
+        onOpenCommonArea: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const CommonAreaScreen()),
+        ),
+        onOpenProfile: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const _ProfilePage()),
         ),
       ),
       const _Section('Da dove vuoi partire?'),
@@ -525,6 +650,7 @@ class _GamesPage extends StatelessWidget {
           'Giocatori: 1–2',
           'Account: non serve',
         ],
+        footer: const InGameNowLine(game: PresenceGame.classic),
         button: 'Vai alla scacchiera',
         onButton: () => Navigator.pushNamed(context, '/classici'),
       ),
@@ -541,6 +667,7 @@ class _GamesPage extends StatelessWidget {
           'Giocatori: 3–6, anche contro il Bot',
           'Account: sì, lo stesso di SCACCHIO',
         ],
+        footer: const InGameNowLine(game: PresenceGame.multi),
         button: 'Gioca ora',
         onButton: () => Navigator.pushNamed(context, '/multi'),
       ),
@@ -558,6 +685,7 @@ class _GamesPage extends StatelessWidget {
           'Giocatori: 2, o allenamento contro il Bot a 4 livelli',
           'Account: sì, lo stesso del Multigiocatore',
         ],
+        footer: const InGameNowLine(game: PresenceGame.scacchio),
         button: 'Gioca ora',
         onButton: () => Navigator.pushNamed(context, '/scacchio'),
       ),

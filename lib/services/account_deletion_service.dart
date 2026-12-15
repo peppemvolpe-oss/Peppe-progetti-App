@@ -107,6 +107,15 @@ class AccountDeletionService {
           }
         }
       }
+      // Presenza online e inviti ricevuti. Se le regole nuove
+      // non sono ancora pubblicate, questi nodi non esistono
+      // ancora per l'utente: un errore qui non blocca il resto.
+      try {
+        await db.ref('presence/$uid').remove();
+      } catch (_) {}
+      try {
+        await db.ref('invites/$uid').remove();
+      } catch (_) {}
       // Profilo cloud completo, indice stanze incluso.
       await db.ref('users/$uid').remove();
     } catch (_) {

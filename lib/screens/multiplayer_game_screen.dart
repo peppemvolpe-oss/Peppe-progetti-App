@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../models/multiplayer_engine.dart';
 import '../services/auth_service.dart';
 import '../services/online_service.dart';
+import '../services/presence_service.dart';
 import '../services/progress_service.dart';
 import '../widgets/fox_worker_animation.dart';
 import '../widgets/multiplayer_board.dart';
@@ -20,7 +21,22 @@ import '../widgets/online_access_card.dart';
 /// Il Re si cattura davvero: chi perde il Re esce con tutto l'esercito.
 /// Vince l'ultimo giocatore vivo. Lo scacco è solo un avviso.
 class MultiplayerGameScreen extends StatefulWidget {
-  const MultiplayerGameScreen({super.key});
+  const MultiplayerGameScreen({
+    super.key,
+    this.joinRoomCode,
+    this.autoCreateRoom = false,
+    this.onRoomCreated,
+  });
+
+  /// Codice stanza da un invito accettato: entra subito.
+  final String? joinRoomCode;
+
+  /// Crea subito una stanza online (invito da inviare),
+  /// con 2 giocatori umani e 2 Bot.
+  final bool autoCreateRoom;
+
+  /// Chiamata col codice appena la stanza è creata.
+  final ValueChanged<String>? onRoomCreated;
 
   @override
   State<MultiplayerGameScreen> createState() => _MultiplayerGameScreenState();
@@ -89,10 +105,27 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     if (me != 'Ospite' && me.isNotEmpty) {
       _nameCtrls[0].text = me;
     }
+    PresenceService.instance.setGame(PresenceGame.multi);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (widget.joinRoomCode != null) {
+        _codeCtrl.text = widget.joinRoomCode!;
+        _joinOnline();
+      } else if (widget.autoCreateRoom) {
+        // Invito: io, l'invitato e due Bot a riempire la scacchiera.
+        _playerCount = 4;
+        _isBot[0] = false;
+        _isBot[1] = false;
+        _isBot[2] = true;
+        _isBot[3] = true;
+        _startOnlineCreate();
+      }
+    });
   }
 
   @override
   void dispose() {
+    PresenceService.instance.setGame(null);
     _roomSub?.cancel();
     for (final c in _nameCtrls) {
       c.dispose();
@@ -219,6 +252,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       _lastMove = null;
     });
     _listenRoom();
+    widget.onRoomCreated?.call(code);
     _snack('Stanza creata! Codice: $code');
   }
 

@@ -27,7 +27,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Cancello profilo, idee inviate da loggato, stanze '
+              'Cancello profilo, presenza online, idee inviate da loggato, stanze '
               'collegate al tuo account e l\'account stesso. '
               'Non si può annullare. Scrivi la tua password per confermare.',
             ),
@@ -83,7 +83,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text('Ultimo aggiornamento: 12 dicembre 2026'),
+          const Text('Ultimo aggiornamento: 15 dicembre 2026'),
           const _P(
             'Sono Peppe Volpe e questa è la mia app. Qui ti spiego in '
             'modo semplice quali dati uso, perché, e come puoi '
@@ -113,6 +113,29 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'le mosse. Servono solo a far giocare insieme le persone '
             'nella stanza. Chi ha il codice stanza può vedere nickname '
             'e partita: condividi il codice solo con chi vuoi far entrare.',
+          ),
+          const _H('Area comune: presenza, chat e video insieme'),
+          const _P(
+            'Se hai fatto l\'accesso, nell\'area comune gli altri '
+            'utenti loggati vedono che sei online e il tuo nickname, '
+            'e in quale gioco ti trovi in quel momento. La tua email '
+            'non viene mai mostrata agli altri: vedono solo il '
+            'nickname. La presenza si cancella quando chiudi l\'app '
+            'o esci dall\'account.',
+          ),
+          const _P(
+            'I messaggi della chat comune li vedono tutti gli utenti '
+            'loggati, con il tuo nickname: non scrivere dati personali '
+            'tuoi o di altre persone. Puoi cancellare i tuoi messaggi; '
+            'io, come amministratore, posso cancellare messaggi per '
+            'moderare la chat. Gli inviti a giocare mostrano agli '
+            'invitati solo il tuo nickname e il gioco scelto.',
+          ),
+          const _P(
+            'Se metti un video YouTube da guardare insieme, gli altri '
+            'utenti loggati vedono il video, il tuo nickname e da '
+            'quando è partito, per guardarlo sincronizzati. Il video '
+            'si apre su YouTube, che ha le sue regole privacy.',
           ),
           const _H('Idee che mi proponi'),
           const _P(
