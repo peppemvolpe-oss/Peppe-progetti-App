@@ -34,6 +34,29 @@ bool isAllowedPlayerNavigation(Uri url, {required bool isMainFrame}) {
   return false;
 }
 
+/// Decodifica lo snapshot del player (posizione, durata, stato).
+///
+/// Su Android `runJavaScriptReturningResult` restituisce le
+/// stringhe come JSON tra virgolette: se la funzione JS ritorna
+/// a sua volta una stringa JSON, il risultato arriva doppiamente
+/// codificato (`"{\"position\":12,...}"`) e una sola
+/// `jsonDecode` dà una String, non una Map. Qui si decodifica
+/// finché serve, così tempo e slider si aggiornano davvero.
+Map<String, dynamic>? decodePlayerSnapshot(Object? result) {
+  Object? value = result;
+  for (var i = 0; i < 3 && value is String; i++) {
+    try {
+      value = jsonDecode(value);
+    } catch (_) {
+      return null;
+    }
+  }
+  if (value is Map) {
+    return value.map((k, v) => MapEntry(k.toString(), v));
+  }
+  return null;
+}
+
 /// Stanze video: crea una stanza, condividi il codice con gli
 /// amici ed entrate tutti a guardare lo stesso video YouTube
 /// con player sincronizzato. Solo per chi ha fatto l'accesso.
@@ -289,10 +312,12 @@ function onYouTubeIframeAPIReady(){
     playerVars:{controls:0,rel:0,playsinline:1,fs:1,
       origin:'https://peppemvolpe-oss.github.io'},
     events:{
-      onReady:function(){ ready=true; send({type:'ready'}); },
+      onReady:function(){ ready=true; send({type:'ready'});
+        setInterval(tick,500); },
       onStateChange:function(e){
         send({type:'state',state:e.data,
-          position:player.getCurrentTime?player.getCurrentTime():0});
+          position:player.getCurrentTime?player.getCurrentTime():0,
+          duration:player.getDuration?player.getDuration()||0:0});
       },
       onError:function(e){ send({type:'error',code:e.data}); }
     }});
@@ -307,12 +332,14 @@ function pauseAt(start){ if(!ready) return; player.seekTo(start,true); player.pa
 function justPlay(){ if(ready) player.playVideo(); }
 function justPause(){ if(ready) player.pauseVideo(); }
 function seekTo(s){ if(ready) player.seekTo(s,true); }
-function snapshot(){
-  if(!ready||!player.getCurrentTime) return JSON.stringify({position:0,duration:0,state:-1});
-  return JSON.stringify({position:player.getCurrentTime()||0,
+function snapshotData(){
+  if(!ready||!player.getCurrentTime) return {position:0,duration:0,state:-1};
+  return {position:player.getCurrentTime()||0,
     duration:player.getDuration?player.getDuration()||0:0,
-    state:player.getPlayerState?player.getPlayerState():-1});
+    state:player.getPlayerState?player.getPlayerState():-1};
 }
+function snapshot(){ return JSON.stringify(snapshotData()); }
+function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
 </script></body></html>''';
 
   void _onPlayerMessage(JavaScriptMessage message) {
@@ -327,9 +354,17 @@ function snapshot(){
           if (mounted) setState(() => _playerFailed = true);
           break;
         case 'state':
-          final state = data['state'] as num?;
+        case 'tick':
+          // Il player manda posizione e durata due volte al
+          // secondo: tempo e slider avanzano durante la visione.
           if (mounted) {
-            setState(() => _localPlaying = state == 1);
+            setState(() {
+              _localPlaying = data['state'] == 1;
+              final position = (data['position'] as num?)?.toDouble();
+              if (position != null) _localPosition = position;
+              final duration = (data['duration'] as num?)?.toDouble();
+              if (duration != null && duration > 0) _duration = duration;
+            });
           }
           break;
       }
@@ -341,11 +376,12 @@ function snapshot(){
     try {
       final result =
           await _webController.runJavaScriptReturningResult('snapshot()');
-      final data = jsonDecode(result.toString()) as Map<String, dynamic>;
-      if (!mounted) return;
+      final data = decodePlayerSnapshot(result);
+      if (!mounted || data == null) return;
       setState(() {
         _localPosition = (data['position'] as num?)?.toDouble() ?? 0;
-        _duration = (data['duration'] as num?)?.toDouble() ?? 0;
+        final duration = (data['duration'] as num?)?.toDouble() ?? 0;
+        if (duration > 0) _duration = duration;
         _localPlaying = data['state'] == 1;
       });
     } catch (_) {}

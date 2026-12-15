@@ -163,4 +163,30 @@ void main() {
           isTrue);
     });
   });
+
+  group('snapshot player', () {
+    test('decodifica la stringa JSON semplice', () {
+      final data =
+          decodePlayerSnapshot('{"position":12.5,"duration":90,"state":1}');
+      expect(data?['position'], 12.5);
+      expect(data?['duration'], 90);
+      expect(data?['state'], 1);
+    });
+
+    test('decodifica il risultato Android doppiamente codificato', () {
+      // Come arriva davvero da runJavaScriptReturningResult su
+      // Android: la stringa JSON è a sua volta tra virgolette.
+      final data = decodePlayerSnapshot(
+          '"{\\"position\\":42,\\"duration\\":120,\\"state\\":1}"');
+      expect(data?['position'], 42);
+      expect(data?['duration'], 120);
+    });
+
+    test('accetta una Map e rifiuta valori inutilizzabili', () {
+      expect(decodePlayerSnapshot({'position': 3})?['position'], 3);
+      expect(decodePlayerSnapshot(null), isNull);
+      expect(decodePlayerSnapshot('non json'), isNull);
+      expect(decodePlayerSnapshot('42'), isNull);
+    });
+  });
 }

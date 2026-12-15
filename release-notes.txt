@@ -1,1 +1,1 @@
-Il player resta sempre dentro l'app: via il video che apriva YouTube fuori, i video si guardano nelle Stanze video col player interno sincronizzato.
+Stanze video: tempo e slider del player ora avanzano durante la riproduzione.
