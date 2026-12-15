@@ -12,6 +12,28 @@ import '../widgets/online_access_card.dart';
 
 const _fox = Color(0xFFC2571B);
 
+/// Il player deve restare dentro l'app: nel frame principale sono
+/// consentite solo la pagina locale del player e le pagine embed
+/// di YouTube. Link a watch, youtu.be o altri siti (per esempio
+/// toccando titolo o logo YouTube) vengono bloccati. I frame
+/// secondari (iframe del player e sue risorse) passano.
+bool isAllowedPlayerNavigation(Uri url, {required bool isMainFrame}) {
+  if (!isMainFrame) return true;
+  if (url.scheme == 'about' || url.scheme == 'data' || url.scheme == 'blob') {
+    return true;
+  }
+  final host = url.host.toLowerCase();
+  final isYouTube = host == 'youtube.com' ||
+      host == 'www.youtube.com' ||
+      host == 'm.youtube.com' ||
+      host == 'youtube-nocookie.com' ||
+      host == 'www.youtube-nocookie.com';
+  if (isYouTube) {
+    return url.path.startsWith('/embed/') || url.path == '/iframe_api';
+  }
+  return false;
+}
+
 /// Stanze video: crea una stanza, condividi il codice con gli
 /// amici ed entrate tutti a guardare lo stesso video YouTube
 /// con player sincronizzato. Solo per chi ha fatto l'accesso.
@@ -113,8 +135,8 @@ class _WatchRoomsScreenState extends State<WatchRoomsScreen> {
                     FilledButton.icon(
                       onPressed: _creating ? null : _create,
                       icon: const Icon(Icons.meeting_room),
-                      label: Text(
-                          _creating ? 'Creo la stanza…' : 'Crea stanza'),
+                      label:
+                          Text(_creating ? 'Creo la stanza…' : 'Crea stanza'),
                     ),
                   ],
                 ),
@@ -199,6 +221,17 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
         onMessageReceived: _onPlayerMessage,
       )
       ..setNavigationDelegate(NavigationDelegate(
+        onNavigationRequest: (request) {
+          final url = Uri.tryParse(request.url);
+          if (url != null &&
+              isAllowedPlayerNavigation(url,
+                  isMainFrame: request.isMainFrame)) {
+            return NavigationDecision.navigate;
+          }
+          // Niente uscite dal player: titolo, logo o link YouTube
+          // non devono portare fuori dall'app.
+          return NavigationDecision.prevent;
+        },
         onWebResourceError: (error) {
           if (error.isForMainFrame ?? false) {
             if (mounted) setState(() => _playerFailed = true);
@@ -244,7 +277,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>html,body{margin:0;padding:0;background:#000;height:100%}
-#player{width:100%;height:100%}</style></head><body>
+#player{width:100%;height:100%;pointer-events:none}</style></head><body>
 <div id="player"></div>
 <script src="https://www.youtube.com/iframe_api"></script>
 <script>
@@ -306,10 +339,9 @@ function snapshot(){
   Future<void> _pollPlayer() async {
     if (!_playerReady) return;
     try {
-      final result = await _webController
-          .runJavaScriptReturningResult('snapshot()');
-      final data =
-          jsonDecode(result.toString()) as Map<String, dynamic>;
+      final result =
+          await _webController.runJavaScriptReturningResult('snapshot()');
+      final data = jsonDecode(result.toString()) as Map<String, dynamic>;
       if (!mounted) return;
       setState(() {
         _localPosition = (data['position'] as num?)?.toDouble() ?? 0;
@@ -342,8 +374,7 @@ function snapshot(){
       // Stesso aggiornamento: correggi solo la deriva grossa.
       if (player.state == WatchPlayerState.playing &&
           (_localPosition - target).abs() > 2.5) {
-        _webController
-            .runJavaScript('seekTo(${target.toStringAsFixed(1)})');
+        _webController.runJavaScript('seekTo(${target.toStringAsFixed(1)})');
       }
       return;
     }
@@ -351,13 +382,11 @@ function snapshot(){
     if (player.updatedByUid == _uid) return;
     switch (player.state) {
       case WatchPlayerState.playing:
-        _webController
-            .runJavaScript('playAt(${target.toStringAsFixed(1)})');
+        _webController.runJavaScript('playAt(${target.toStringAsFixed(1)})');
         break;
       case WatchPlayerState.paused:
       case WatchPlayerState.ended:
-        _webController
-            .runJavaScript('pauseAt(${target.toStringAsFixed(1)})');
+        _webController.runJavaScript('pauseAt(${target.toStringAsFixed(1)})');
         break;
     }
   }
@@ -371,14 +400,12 @@ function snapshot(){
         _webController.runJavaScript('justPause()');
       } else {
         final target = room.player.positionAt(now);
-        _webController
-            .runJavaScript('playAt(${target.toStringAsFixed(1)})');
+        _webController.runJavaScript('playAt(${target.toStringAsFixed(1)})');
       }
       return;
     }
-    final next = _localPlaying
-        ? WatchPlayerState.paused
-        : WatchPlayerState.playing;
+    final next =
+        _localPlaying ? WatchPlayerState.paused : WatchPlayerState.playing;
     final position =
         _localPlaying ? _localPosition : room.player.positionAt(now);
     if (next == WatchPlayerState.playing) {
@@ -400,9 +427,7 @@ function snapshot(){
     await _service.updatePlayer(
       widget.code,
       videoId: room.player.videoId,
-      state: _localPlaying
-          ? WatchPlayerState.playing
-          : WatchPlayerState.paused,
+      state: _localPlaying ? WatchPlayerState.playing : WatchPlayerState.paused,
       positionSec: seconds,
     );
   }
@@ -447,8 +472,7 @@ function snapshot(){
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Chiudere la stanza?'),
-        content: const Text(
-            'La stanza si chiude per tutti i partecipanti.'),
+        content: const Text('La stanza si chiude per tutti i partecipanti.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -525,8 +549,7 @@ function snapshot(){
       padding: const EdgeInsets.all(16),
       children: [
         Text(room.name,
-            style:
-                const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
         const SizedBox(height: 4),
         Text(
           'Proprietario: ${room.ownerNickname} · '
@@ -597,9 +620,8 @@ function snapshot(){
                       .clamp(0, _duration > 0 ? _duration : 1)
                       .toDouble(),
                   max: _duration > 0 ? _duration : 1,
-                  onChanged: canControl
-                      ? (v) => setState(() => _seekingTo = v)
-                      : null,
+                  onChanged:
+                      canControl ? (v) => setState(() => _seekingTo = v) : null,
                   onChangeEnd: canControl
                       ? (v) {
                           setState(() => _seekingTo = null);
@@ -696,21 +718,17 @@ function snapshot(){
               for (final p in room.participants)
                 Chip(
                   avatar: Icon(
-                    p.uid == room.ownerUid
-                        ? Icons.star
-                        : Icons.person,
+                    p.uid == room.ownerUid ? Icons.star : Icons.person,
                     size: 18,
                   ),
-                  label: Text(
-                      '${p.nickname}${p.uid == _uid ? ' (Tu)' : ''}'),
+                  label: Text('${p.nickname}${p.uid == _uid ? ' (Tu)' : ''}'),
                 ),
             ],
           ),
         if (isOwner) ...[
           const SizedBox(height: 16),
           const Text('Gestione stanza',
-              style:
-                  TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Tutti possono controllare il player'),
@@ -737,8 +755,7 @@ function snapshot(){
               contentPadding: EdgeInsets.zero,
               title: Text(message.text),
               subtitle: Text(message.nickname),
-              trailing: (message.uid == _uid ||
-                      AuthService.instance.isAdmin)
+              trailing: (message.uid == _uid || AuthService.instance.isAdmin)
                   ? IconButton(
                       icon: const Icon(Icons.delete_outline, size: 20),
                       tooltip: 'Cancella messaggio',

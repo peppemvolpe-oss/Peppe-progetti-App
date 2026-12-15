@@ -114,7 +114,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'nella stanza. Chi ha il codice stanza può vedere nickname '
             'e partita: condividi il codice solo con chi vuoi far entrare.',
           ),
-          const _H('Area comune: presenza, chat e video insieme'),
+          const _H('Area comune: presenza, chat e stanze video'),
           const _P(
             'Se hai fatto l\'accesso, nell\'area comune gli altri '
             'utenti loggati vedono che sei online e il tuo nickname, '
@@ -130,12 +130,6 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'io, come amministratore, posso cancellare messaggi per '
             'moderare la chat. Gli inviti a giocare mostrano agli '
             'invitati solo il tuo nickname e il gioco scelto.',
-          ),
-          const _P(
-            'Se metti un video YouTube da guardare insieme, gli altri '
-            'utenti loggati vedono il video, il tuo nickname e da '
-            'quando è partito, per guardarlo sincronizzati. Il video '
-            'si apre su YouTube, che ha le sue regole privacy.',
           ),
           const _P(
             'Nelle stanze video, chi entra con il codice stanza vede '

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:peppe_progetti/screens/watch_rooms_screen.dart';
 import 'package:peppe_progetti/services/watch_room_service.dart';
 
 void main() {
@@ -79,47 +80,50 @@ void main() {
 
   group('parsing stanza', () {
     test('partecipanti scaduti fuori, chat ordinata', () {
-      final room = WatchRoomService.parseRoom('K7QX2M', {
-        'name': 'Serata film',
-        'ownerUid': 'owner',
-        'ownerNickname': 'Peppe',
-        'createdAt': 1000,
-        'closed': false,
-        'controllerMode': 'all',
-        'player': {
-          'videoId': 'dQw4w9WgXcQ',
-          'state': 'playing',
-          'positionSec': 12,
-          'updatedAt': 90000,
-          'updatedByUid': 'owner',
-        },
-        'participants': {
-          'owner': {
-            'nickname': 'Peppe',
-            'joinedAt': 1000,
-            'lastSeenAt': 95000,
+      final room = WatchRoomService.parseRoom(
+          'K7QX2M',
+          {
+            'name': 'Serata film',
+            'ownerUid': 'owner',
+            'ownerNickname': 'Peppe',
+            'createdAt': 1000,
+            'closed': false,
+            'controllerMode': 'all',
+            'player': {
+              'videoId': 'dQw4w9WgXcQ',
+              'state': 'playing',
+              'positionSec': 12,
+              'updatedAt': 90000,
+              'updatedByUid': 'owner',
+            },
+            'participants': {
+              'owner': {
+                'nickname': 'Peppe',
+                'joinedAt': 1000,
+                'lastSeenAt': 95000,
+              },
+              'vecchio': {
+                'nickname': 'Uscito',
+                'joinedAt': 1000,
+                'lastSeenAt': 1000,
+              },
+            },
+            'chat': {
+              'b': {
+                'uid': 'owner',
+                'nickname': 'Peppe',
+                'text': 'secondo',
+                'createdAt': 2000,
+              },
+              'a': {
+                'uid': 'owner',
+                'nickname': 'Peppe',
+                'text': 'primo',
+                'createdAt': 1500,
+              },
+            },
           },
-          'vecchio': {
-            'nickname': 'Uscito',
-            'joinedAt': 1000,
-            'lastSeenAt': 1000,
-          },
-        },
-        'chat': {
-          'b': {
-            'uid': 'owner',
-            'nickname': 'Peppe',
-            'text': 'secondo',
-            'createdAt': 2000,
-          },
-          'a': {
-            'uid': 'owner',
-            'nickname': 'Peppe',
-            'text': 'primo',
-            'createdAt': 1500,
-          },
-        },
-      }, nowMs: 100000);
+          nowMs: 100000);
       expect(room, isNotNull);
       expect(room!.participants.map((p) => p.uid), ['owner']);
       expect(room.chat.map((m) => m.text), ['primo', 'secondo']);
@@ -133,6 +137,30 @@ void main() {
         WatchRoomService.parseRoom('K7QX2M', {'name': 'x'}, nowMs: 0),
         isNull,
       );
+    });
+  });
+
+  group('player sempre dentro l app', () {
+    bool allowed(String url, {bool main = true}) =>
+        isAllowedPlayerNavigation(Uri.parse(url), isMainFrame: main);
+
+    test('consente pagina locale ed embed YouTube', () {
+      expect(allowed('about:blank'), isTrue);
+      expect(allowed('https://www.youtube.com/embed/dQw4w9WgXcQ'), isTrue);
+      expect(allowed('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ'),
+          isTrue);
+    });
+
+    test('blocca watch, youtu.be e link esterni nel frame principale', () {
+      expect(allowed('https://www.youtube.com/watch?v=dQw4w9WgXcQ'), isFalse);
+      expect(allowed('https://youtu.be/dQw4w9WgXcQ'), isFalse);
+      expect(allowed('https://www.google.com/'), isFalse);
+      expect(allowed('https://accounts.google.com/signin'), isFalse);
+    });
+
+    test('i frame secondari del player passano', () {
+      expect(allowed('https://www.youtube.com/embed/dQw4w9WgXcQ', main: false),
+          isTrue);
     });
   });
 }

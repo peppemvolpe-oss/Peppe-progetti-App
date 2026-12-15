@@ -1,1 +1,1 @@
-Stanze video: crea una stanza, condividi il codice e guardate un video insieme sincronizzati, con chat e partecipanti. In più online ora, area comune, chat comune e inviti a giocare.
+Il player resta sempre dentro l'app: via il video che apriva YouTube fuori, i video si guardano nelle Stanze video col player interno sincronizzato.
