@@ -14,7 +14,11 @@ const _fox = Color(0xFFC2571B);
 /// con il player dentro l'app. Solo per chi ha fatto l'accesso;
 /// agli altri si vede solo il nickname.
 class CommonAreaScreen extends StatefulWidget {
-  const CommonAreaScreen({super.key});
+  const CommonAreaScreen({super.key, this.embedded = false});
+
+  /// Vero quando è una sezione della barra in basso: niente
+  /// barra del titolo doppia, quella principale resta visibile.
+  final bool embedded;
 
   @override
   State<CommonAreaScreen> createState() => _CommonAreaScreenState();
@@ -114,7 +118,9 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
   Widget build(BuildContext context) {
     final auth = AuthService.instance;
     return Scaffold(
-      appBar: AppBar(title: const Text('Area comune')),
+      appBar: widget.embedded
+          ? null
+          : AppBar(title: const Text('Area comune')),
       body: !auth.isSignedIn
           ? ListView(
               padding: const EdgeInsets.all(16),

@@ -201,7 +201,14 @@ void main() {
       await tester.pump();
 
       // Etichette su una riga e allineate tra loro.
-      final labels = ['Home', 'Giochi', 'Progetti', 'Blog', 'Proponi idea'];
+      final labels = [
+        'Home',
+        'Giochi',
+        'Progetti',
+        'Blog',
+        'Area comune',
+        'Proponi idea'
+      ];
       final tops = <double>[];
       for (final label in labels) {
         final finder = find.descendant(
@@ -217,6 +224,21 @@ void main() {
         expect((top - tops.first).abs(), lessThan(2));
       }
       expect(find.text("Proponi un'idea"), findsNothing);
+      // Niente card Area comune in Home: è una sezione a parte.
+      expect(find.textContaining('Online ora'), findsNothing);
+
+      await tester.tap(find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Area comune'),
+      ));
+      await tester.pump();
+      expect(find.textContaining('chi è online'), findsWidgets);
+
+      await tester.tap(find.descendant(
+        of: find.byType(NavigationBar),
+        matching: find.text('Home'),
+      ));
+      await tester.pump();
 
       await tester.tap(find.descendant(
         of: find.byType(NavigationBar),

@@ -8,11 +8,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/blog_posts.dart';
 import '../firebase_options.dart';
 import '../services/auth_service.dart';
+import '../services/idea_email_service.dart';
 import '../services/presence_service.dart';
 import '../services/progress_service.dart';
 import '../services/social_service.dart';
 import '../widgets/fox_worker_animation.dart';
-import '../widgets/online_now_card.dart';
+import '../widgets/online_now_card.dart' show InGameNowLine;
 import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
 import 'multiplayer_game_screen.dart';
@@ -36,9 +37,10 @@ class _HomeScreenState extends State<HomeScreen>
   StreamSubscription<List<GameInvite>>? _inviteSub;
   final Set<String> _shownInvites = {};
   bool _inviteDialogOpen = false;
-  final _scrollControllers = List.generate(5, (_) => ScrollController());
+  final _scrollControllers = List.generate(6, (_) => ScrollController());
 
   bool _projectsLoading = false;
+  bool _commonVisited = false;
 
   @override
   void initState() {
@@ -133,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _go(int tab) {
+    if (tab == 4) _commonVisited = true;
     final openingProjects = tab == 2 && _tab != 2;
     setState(() => _tab = tab);
     if (openingProjects && !_projectsLoading) {
@@ -146,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _handleNavPointer(PointerDownEvent event, double width) {
-    final tab = (event.localPosition.dx / (width / 5)).floor().clamp(0, 4);
+    final tab = (event.localPosition.dx / (width / 6)).floor().clamp(0, 5);
     if (tab == _tab) _selectTab(tab);
   }
 
@@ -183,7 +186,10 @@ class _HomeScreenState extends State<HomeScreen>
       _GamesPage(controller: _scrollControllers[1]),
       _ProjectsPage(go: _go, controller: _scrollControllers[2]),
       _BlogPage(controller: _scrollControllers[3]),
-      _IdeaPage(controller: _scrollControllers[4]),
+      _commonVisited
+          ? const CommonAreaScreen(embedded: true)
+          : const SizedBox.shrink(),
+      _IdeaPage(controller: _scrollControllers[5]),
     ];
     return Scaffold(
       appBar: AppBar(
@@ -240,7 +246,7 @@ class _HomeScreenState extends State<HomeScreen>
         data: Theme.of(context).copyWith(
           navigationBarTheme: const NavigationBarThemeData(
             labelTextStyle: WidgetStatePropertyAll(
-              TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+              TextStyle(fontSize: 9, fontWeight: FontWeight.w500, letterSpacing: -0.2),
             ),
           ),
         ),
@@ -262,6 +268,10 @@ class _HomeScreenState extends State<HomeScreen>
                     icon: Icon(Icons.folder_outlined), label: 'Progetti'),
                 NavigationDestination(
                     icon: Icon(Icons.article_outlined), label: 'Blog'),
+                NavigationDestination(
+                    icon: Icon(Icons.groups_outlined),
+                    selectedIcon: Icon(Icons.groups),
+                    label: 'Area comune'),
                 NavigationDestination(
                   icon: Icon(Icons.lightbulb_outline),
                   selectedIcon: Icon(Icons.lightbulb),
@@ -539,17 +549,6 @@ class _HomePage extends StatelessWidget {
           ),
         ),
       ),
-      const SizedBox(height: 12),
-      OnlineNowCard(
-        onOpenCommonArea: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const CommonAreaScreen()),
-        ),
-        onOpenProfile: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => const _ProfilePage()),
-        ),
-      ),
       const _Section('Da dove vuoi partire?'),
       _InfoCard(
         icon: Icons.sports_esports_outlined,
@@ -592,7 +591,7 @@ class _HomePage extends StatelessWidget {
       const SizedBox(height: 16),
       Wrap(spacing: 8, runSpacing: 8, children: [
         FilledButton(
-            onPressed: () => go(4), child: const Text("Hai un'idea per me?")),
+            onPressed: () => go(5), child: const Text("Hai un'idea per me?")),
         OutlinedButton(
           onPressed: () =>
               _open(context, 'https://www.instagram.com/fox_store_new/'),
@@ -613,7 +612,7 @@ class _HomePage extends StatelessWidget {
           child: const Text('@peppefoxx_drawings'),
         ),
         TextButton(
-          onPressed: () => go(4),
+          onPressed: () => go(5),
           child: const Text("Proponi un'idea"),
         ),
       ]),
@@ -739,7 +738,7 @@ class _ProjectsPage extends StatelessWidget {
             context, 'https://peppemvolpe-oss.github.io/I-miei-progetti/'),
       ),
       OutlinedButton(
-          onPressed: () => go(4), child: const Text("Proponi un'idea")),
+          onPressed: () => go(5), child: const Text("Proponi un'idea")),
       const _Section('Disegni'),
       const Text(
         'Matita, grafite e tanta pazienza. Disegno da sempre, soprattutto personaggi anime e fantasy.\n'
@@ -956,6 +955,14 @@ class _IdeaPageState extends State<_IdeaPage> {
         'ts': ServerValue.timestamp,
         'uid': FirebaseAuth.instance.currentUser?.uid ?? '',
       });
+      // Copia via mail a Peppe, best-effort: l'idea è già salvata.
+      unawaited(IdeaEmailService.sendCopy(
+        nome: nome,
+        email: _email.text.trim(),
+        tipo: _tipo,
+        titolo: titolo,
+        descrizione: descrizione,
+      ));
       _nome.clear();
       _email.clear();
       _titolo.clear();
