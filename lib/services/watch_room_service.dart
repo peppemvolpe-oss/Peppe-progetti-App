@@ -85,6 +85,33 @@ class WatchChatMessage {
   final int createdAt;
 }
 
+/// Un video in coda nella playlist condivisa della stanza.
+class WatchQueueItem {
+  const WatchQueueItem({
+    required this.id,
+    required this.videoId,
+    required this.url,
+    required this.title,
+    required this.addedByUid,
+    required this.addedByNickname,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String videoId;
+  final String url;
+  final String title;
+  final String addedByUid;
+  final String addedByNickname;
+  final int createdAt;
+
+  String get thumbnailUrl =>
+      'https://img.youtube.com/vi/$videoId/hqdefault.jpg';
+
+  String get displayTitle =>
+      title.trim().isEmpty ? 'Video di $addedByNickname' : title.trim();
+}
+
 /// Una stanza video completa, come arriva dal database.
 class WatchRoom {
   const WatchRoom({
@@ -98,6 +125,7 @@ class WatchRoom {
     required this.player,
     required this.participants,
     required this.chat,
+    this.queue = const [],
   });
 
   final String code;
@@ -113,11 +141,22 @@ class WatchRoom {
   final List<WatchParticipant> participants;
   final List<WatchChatMessage> chat;
 
+  /// Playlist condivisa, in ordine di aggiunta.
+  final List<WatchQueueItem> queue;
+
   bool isOwner(String uid) => uid.isNotEmpty && uid == ownerUid;
 
   /// Chi può comandare il player. Funzione pura, testabile.
   bool canControl(String uid) =>
       uid.isNotEmpty && (controllerMode == 'all' || isOwner(uid));
+
+  /// Prossimo video della coda, o null se la coda è vuota.
+  WatchQueueItem? get nextInQueue => queue.isEmpty ? null : queue.first;
+
+  /// Chi può togliere un video dalla coda: chi lo ha aggiunto
+  /// o il proprietario. Funzione pura, testabile.
+  bool canRemoveFromQueue(String uid, WatchQueueItem item) =>
+      uid.isNotEmpty && (uid == item.addedByUid || isOwner(uid));
 
   String get shareLink =>
       'https://peppemvolpe-oss.github.io/I-miei-progetti/?stanza=$code';
@@ -337,6 +376,71 @@ class WatchRoomService {
     }
   }
 
+  /// Aggiunge un video alla playlist condivisa. Aperta a tutti
+  /// i partecipanti loggati, anche se non controllano il player.
+  Future<bool> addToQueue(String code, String linkOrId,
+      {String title = ''}) async {
+    final videoId = SocialService.parseYouTubeId(linkOrId);
+    if (!available || videoId == null) return false;
+    final cleanTitle = title.trim().length > 120
+        ? title.trim().substring(0, 120)
+        : title.trim();
+    try {
+      await _room(code).child('queue').push().set({
+        'videoId': videoId,
+        'url': 'https://www.youtube.com/watch?v=$videoId',
+        'title': cleanTitle,
+        'addedByUid': currentUid,
+        'addedByNickname': _nickname,
+        'createdAt': ServerValue.timestamp,
+      });
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Toglie un video dalla coda (chi lo ha aggiunto o il
+  /// proprietario; le regole lo impongono anche lato server).
+  Future<bool> removeFromQueue(String code, String itemId) async {
+    if (!available) return false;
+    try {
+      await _room(code).child('queue/$itemId').remove();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// Fa partire subito un video della coda per tutti e lo
+  /// toglie dalla coda. Solo chi controlla il player.
+  Future<bool> playFromQueue(String code, WatchQueueItem item) async {
+    if (!available) return false;
+    final ok = await _writePlayer(code, {
+      'videoId': item.videoId,
+      'state': 'playing',
+      'positionSec': 0,
+      'updatedAt': ServerValue.timestamp,
+      'updatedByUid': currentUid,
+    });
+    if (!ok) return false;
+    await removeFromQueue(code, item.id);
+    return true;
+  }
+
+  /// Mette un video in riproduzione immediata per tutti.
+  Future<bool> playVideoNow(String code, String linkOrId) async {
+    final videoId = SocialService.parseYouTubeId(linkOrId);
+    if (!available || videoId == null) return false;
+    return _writePlayer(code, {
+      'videoId': videoId,
+      'state': 'playing',
+      'positionSec': 0,
+      'updatedAt': ServerValue.timestamp,
+      'updatedByUid': currentUid,
+    });
+  }
+
   Future<bool> sendChat(String code, String text) async {
     final clean = text.trim();
     if (!available || clean.isEmpty || clean.length > 500) return false;
@@ -365,8 +469,7 @@ class WatchRoomService {
 
   /// Converte il nodo stanza grezzo. Funzione pura, testabile.
   /// I partecipanti senza battito recente non compaiono.
-  static WatchRoom? parseRoom(String code, Object? raw,
-      {required int nowMs}) {
+  static WatchRoom? parseRoom(String code, Object? raw, {required int nowMs}) {
     if (raw is! Map) return null;
     final ownerUid = raw['ownerUid'] as String? ?? '';
     if (ownerUid.isEmpty) return null;
@@ -405,8 +508,7 @@ class WatchRoomService {
         if (nowMs - lastSeen.toInt() > freshWindowMs) continue;
         participants.add(WatchParticipant(
           uid: entry.key.toString(),
-          nickname:
-              (value['nickname'] as String? ?? 'Giocatore').trim(),
+          nickname: (value['nickname'] as String? ?? 'Giocatore').trim(),
           joinedAt: joined is num ? joined.toInt() : 0,
           lastSeenAt: lastSeen.toInt(),
         ));
@@ -426,8 +528,7 @@ class WatchRoomService {
         chat.add(WatchChatMessage(
           id: entry.key.toString(),
           uid: value['uid'] as String? ?? '',
-          nickname:
-              (value['nickname'] as String? ?? 'Giocatore').trim(),
+          nickname: (value['nickname'] as String? ?? 'Giocatore').trim(),
           text: text,
           createdAt: createdAt.toInt(),
         ));
@@ -435,19 +536,43 @@ class WatchRoomService {
       chat.sort((a, b) => a.createdAt.compareTo(b.createdAt));
     }
 
+    final queue = <WatchQueueItem>[];
+    final queueRaw = raw['queue'];
+    if (queueRaw is Map) {
+      for (final entry in queueRaw.entries) {
+        final value = entry.value;
+        if (value is! Map) continue;
+        final videoId = value['videoId'] as String? ?? '';
+        final created = value['createdAt'];
+        if (!RegExp(r'^[A-Za-z0-9_-]{11}$').hasMatch(videoId)) continue;
+        if (created is! num) continue;
+        queue.add(WatchQueueItem(
+          id: entry.key.toString(),
+          videoId: videoId,
+          url: value['url'] as String? ?? '',
+          title: (value['title'] as String? ?? '').trim(),
+          addedByUid: value['addedByUid'] as String? ?? '',
+          addedByNickname:
+              (value['addedByNickname'] as String? ?? 'Giocatore').trim(),
+          createdAt: created.toInt(),
+        ));
+      }
+      queue.sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    }
+
     final createdAt = raw['createdAt'];
     return WatchRoom(
       code: code,
       name: (raw['name'] as String? ?? 'Stanza video').trim(),
       ownerUid: ownerUid,
-      ownerNickname:
-          (raw['ownerNickname'] as String? ?? 'Giocatore').trim(),
+      ownerNickname: (raw['ownerNickname'] as String? ?? 'Giocatore').trim(),
       createdAt: createdAt is num ? createdAt.toInt() : 0,
       closed: raw['closed'] == true,
       controllerMode: raw['controllerMode'] == 'all' ? 'all' : 'owner',
       player: player,
       participants: participants,
       chat: chat.length > 100 ? chat.sublist(chat.length - 100) : chat,
+      queue: queue,
     );
   }
 }

@@ -244,4 +244,52 @@ void main() {
       }
     });
   });
+
+  group('playlist condivisa', () {
+    Map<String, Object?> rawRoom() => {
+          'name': 'Prova',
+          'ownerUid': 'owner',
+          'ownerNickname': 'Peppe',
+          'createdAt': 1,
+          'closed': false,
+          'controllerMode': 'owner',
+          'queue': {
+            'b': {
+              'videoId': 'dQw4w9WgXcQ',
+              'url': 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+              'title': '',
+              'addedByUid': 'manuel',
+              'addedByNickname': 'Manuel',
+              'createdAt': 2000,
+            },
+            'a': {
+              'videoId': 'aqz-KE-bpKQ',
+              'url': 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+              'title': 'Primo',
+              'addedByUid': 'owner',
+              'addedByNickname': 'Peppe',
+              'createdAt': 1000,
+            },
+            'rotto': {'videoId': 'no', 'createdAt': 500},
+          },
+        };
+
+    test('coda ordinata per aggiunta, voci rotte scartate', () {
+      final room =
+          WatchRoomService.parseRoom('K7QX2M', rawRoom(), nowMs: 3000)!;
+      expect(room.queue.map((q) => q.id), ['a', 'b']);
+      expect(room.nextInQueue?.id, 'a');
+      expect(room.queue.last.displayTitle, 'Video di Manuel');
+    });
+
+    test('rimozione solo autore o proprietario', () {
+      final room =
+          WatchRoomService.parseRoom('K7QX2M', rawRoom(), nowMs: 3000)!;
+      final item = room.queue.last;
+      expect(room.canRemoveFromQueue('manuel', item), isTrue);
+      expect(room.canRemoveFromQueue('owner', item), isTrue);
+      expect(room.canRemoveFromQueue('altro', item), isFalse);
+      expect(room.canRemoveFromQueue('', item), isFalse);
+    });
+  });
 }

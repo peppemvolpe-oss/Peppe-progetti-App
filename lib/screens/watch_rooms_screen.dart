@@ -236,7 +236,9 @@ class WatchRoomScreen extends StatefulWidget {
   State<WatchRoomScreen> createState() => _WatchRoomScreenState();
 }
 
-class _WatchRoomScreenState extends State<WatchRoomScreen> {
+class _WatchRoomScreenState extends State<WatchRoomScreen>
+    with SingleTickerProviderStateMixin {
+  late final TabController _tabs;
   final _chatController = TextEditingController();
   final _videoController = TextEditingController();
   late final WebViewController _webController;
@@ -261,12 +263,17 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
   WatchPlayerState? _lastSentState;
   int _lastSentAtMs = 0;
 
+  /// Firma dell'ultimo fine-video per cui abbiamo già fatto
+  /// partire il prossimo della coda: niente doppioni.
+  String _autoAdvancedFor = '';
+
   WatchRoomService get _service => WatchRoomService.instance;
   String get _uid => _service.currentUid;
 
   @override
   void initState() {
     super.initState();
+    _tabs = TabController(length: 3, vsync: this);
     _webController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(Colors.black)
@@ -321,6 +328,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen> {
     _poll?.cancel();
     _chatController.dispose();
     _videoController.dispose();
+    _tabs.dispose();
     _service.leaveRoom(widget.code);
     PresenceService.instance.setGame(null);
     super.dispose();
@@ -557,15 +565,61 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
     _snack('$label copiato: incollalo nella chat con gli amici.');
   }
 
-  Future<void> _setVideo() async {
-    final ok = await _service.setVideo(widget.code, _videoController.text);
+  /// Aggiungi video: se la stanza è ferma e controlli il
+  /// player parte subito, altrimenti va in coda.
+  Future<void> _addVideo(WatchRoom room) async {
+    final link = _videoController.text;
+    final roomIdle =
+        !room.player.hasVideo || room.player.state == WatchPlayerState.ended;
+    if (room.canControl(_uid) && roomIdle) {
+      final ok = await _service.playVideoNow(widget.code, link);
+      if (!mounted) return;
+      if (ok) {
+        _videoController.clear();
+        _snack('Video in riproduzione per tutti.');
+      } else {
+        _snack('Link non valido o servizio non disponibile.');
+      }
+      return;
+    }
+    await _queueVideo();
+  }
+
+  Future<void> _queueVideo() async {
+    final ok = await _service.addToQueue(widget.code, _videoController.text);
     if (!mounted) return;
     if (ok) {
       _videoController.clear();
-      _snack('Video messo in stanza: tocca Play per partire insieme.');
+      _snack('Video aggiunto alla playlist.');
+      _tabs.animateTo(1);
     } else {
       _snack('Link non valido o servizio non disponibile.');
     }
+  }
+
+  Future<void> _playNow(WatchRoom room) async {
+    if (!room.canControl(_uid)) return;
+    final ok = await _service.playVideoNow(widget.code, _videoController.text);
+    if (!mounted) return;
+    if (ok) {
+      _videoController.clear();
+      _snack('Video in riproduzione per tutti.');
+    } else {
+      _snack('Link non valido o servizio non disponibile.');
+    }
+  }
+
+  /// A fine video, chi controlla fa partire il prossimo della
+  /// coda una volta sola (guard sulla firma del fine-video).
+  void _maybeAutoAdvance(WatchRoom room) {
+    if (room.player.state != WatchPlayerState.ended) return;
+    final next = room.nextInQueue;
+    if (next == null || !room.canControl(_uid)) return;
+    final signature =
+        '${room.player.videoId}|${room.player.updatedAt}|${next.id}';
+    if (_autoAdvancedFor == signature) return;
+    _autoAdvancedFor = signature;
+    _service.playFromQueue(widget.code, next);
   }
 
   Future<void> _sendChat() async {
@@ -645,8 +699,10 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
               ),
             );
           }
-          WidgetsBinding.instance
-              .addPostFrameCallback((_) => _applyRemote(room));
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _applyRemote(room);
+            _maybeAutoAdvance(room);
+          });
           return _buildRoom(room);
         },
       ),
@@ -656,209 +712,408 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
   Widget _buildRoom(WatchRoom room) {
     _lastRoom = room;
     final canControl = room.canControl(_uid);
-    final isOwner = room.isOwner(_uid);
-    return ListView(
-      padding: const EdgeInsets.all(16),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(room.name,
-            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 4),
-        Text(
-          'Proprietario: ${room.ownerNickname} · '
-          '${room.participants.length} in stanza · '
-          '${room.controllerMode == 'all' ? 'controllano tutti' : 'controlla il proprietario'}',
+        _buildHeader(room),
+        _buildPlayer(room, canControl),
+        if (room.player.hasVideo) _buildControls(room, canControl),
+        _buildAddVideo(room, canControl),
+        TabBar(
+          controller: _tabs,
+          tabs: [
+            const Tab(text: 'Chat'),
+            Tab(text: 'Playlist (${room.queue.length})'),
+            Tab(text: 'Persone (${room.participants.length})'),
+          ],
         ),
-        if (!_joined)
-          const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: Text(
-              'Presenza non registrata: servizio non disponibile, '
-              'potresti non comparire tra i partecipanti.',
-              style: TextStyle(color: _fox),
-            ),
-          ),
-        const SizedBox(height: 12),
-        // Player centrale.
-        AspectRatio(
-          aspectRatio: 16 / 9,
-          child: Container(
-            color: Colors.black,
-            child: room.player.hasVideo
-                ? (_playerFailed
-                    ? const Center(
-                        child: Padding(
-                          padding: EdgeInsets.all(16),
-                          child: Text(
-                            'Video non caricabile qui: potrebbe '
-                            'essere bloccato per la riproduzione '
-                            'incorporata. Provate con un altro video.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.white),
-                          ),
-                        ),
-                      )
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          WebViewWidget(controller: _webController),
-                          if (!_localPlaying)
-                            Center(
-                              child: IconButton(
-                                iconSize: 84,
-                                color: Colors.white,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: Colors.black54,
-                                ),
-                                icon: const Icon(Icons.play_arrow),
-                                tooltip: canControl
-                                    ? 'Play per tutti'
-                                    : 'Guarda sincronizzato',
-                                onPressed: () => _togglePlay(room),
-                              ),
-                            ),
-                        ],
-                      ))
-                : const Center(
-                    child: Padding(
-                      padding: EdgeInsets.all(16),
-                      child: Text(
-                        'Nessun video ancora: incolla un link '
-                        'YouTube qui sotto.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white),
-                      ),
-                    ),
-                  ),
+        Expanded(
+          child: TabBarView(
+            controller: _tabs,
+            children: [
+              _buildChatTab(room),
+              _buildPlaylistTab(room, canControl),
+              _buildPeopleTab(room),
+            ],
           ),
         ),
-        if (room.player.hasVideo) ...[
+      ],
+    );
+  }
+
+  Widget _buildHeader(WatchRoom room) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Row(
             children: [
-              IconButton(
-                iconSize: 36,
-                icon: Icon(_localPlaying
-                    ? Icons.pause_circle_filled
-                    : Icons.play_circle_filled),
-                tooltip: canControl
-                    ? (_localPlaying ? 'Pausa per tutti' : 'Play per tutti')
-                    : 'Sincronizzati',
-                onPressed: () => _togglePlay(room),
-              ),
-              Text('${_fmt(_seekingTo ?? _localPosition)}'
-                  '${_duration > 0 ? ' / ${_fmt(_duration)}' : ''}'),
               Expanded(
-                child: Slider(
-                  value: (_seekingTo ?? _localPosition)
-                      .clamp(0, _duration > 0 ? _duration : 1)
-                      .toDouble(),
-                  max: _duration > 0 ? _duration : 1,
-                  onChanged:
-                      canControl ? (v) => setState(() => _seekingTo = v) : null,
-                  onChangeEnd: canControl
-                      ? (v) {
-                          setState(() => _seekingTo = null);
-                          _seek(room, v);
-                        }
-                      : null,
-                ),
+                child: Text(room.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                        fontSize: 19, fontWeight: FontWeight.w700)),
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy, size: 20),
+                tooltip: 'Copia codice ${room.code}',
+                onPressed: () => _copy(room.code, 'Codice'),
+              ),
+              IconButton(
+                icon: const Icon(Icons.link, size: 20),
+                tooltip: 'Copia link',
+                onPressed: () => _copy(room.shareLink, 'Link'),
               ),
             ],
           ),
           Text(
-            canControl
-                ? 'Comandi tu il player: play, pausa e avanzamento '
-                    'valgono per tutti.'
-                : 'Il player lo comanda '
-                    '${room.controllerMode == 'all' ? 'chiunque' : 'il proprietario'}: '
-                    'tu resti sincronizzato.',
+            'Codice ${room.code} · ${room.participants.length} in stanza · '
+            '${room.controllerMode == 'all' ? 'controllano tutti' : 'controlla il proprietario'}',
             style: const TextStyle(fontSize: 13),
           ),
+          const SizedBox(height: 6),
+          if (room.participants.isNotEmpty)
+            SizedBox(
+              height: 34,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                children: [
+                  for (final person in room.participants)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: Icon(
+                          person.uid == room.ownerUid
+                              ? Icons.star
+                              : Icons.person,
+                          size: 16,
+                        ),
+                        label: Text(
+                            '${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          if (!_joined)
+            const Padding(
+              padding: EdgeInsets.only(top: 4),
+              child: Text(
+                'Presenza non registrata: servizio non disponibile, '
+                'potresti non comparire tra i partecipanti.',
+                style: TextStyle(color: _fox, fontSize: 13),
+              ),
+            ),
         ],
-        const SizedBox(height: 12),
-        if (canControl) ...[
-          Row(
+      ),
+    );
+  }
+
+  Widget _buildPlayer(WatchRoom room, bool canControl) {
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Container(
+        color: Colors.black,
+        child: room.player.hasVideo
+            ? (_playerFailed
+                ? const Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'Video non caricabile qui: potrebbe essere '
+                        'bloccato per la riproduzione incorporata. '
+                        'Provate con un altro video.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  )
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      WebViewWidget(controller: _webController),
+                      if (!_localPlaying)
+                        Center(
+                          child: IconButton(
+                            iconSize: 84,
+                            color: Colors.white,
+                            style: IconButton.styleFrom(
+                              backgroundColor: Colors.black54,
+                            ),
+                            icon: const Icon(Icons.play_arrow),
+                            tooltip: canControl
+                                ? 'Play per tutti'
+                                : 'Guarda sincronizzato',
+                            onPressed: () => _togglePlay(room),
+                          ),
+                        ),
+                    ],
+                  ))
+            : const Center(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Text(
+                    'Nessun video ancora: aggiungine uno qui sotto.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.white),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildControls(WatchRoom room, bool canControl) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8),
+      child: Row(
+        children: [
+          IconButton(
+            iconSize: 36,
+            icon: Icon(_localPlaying
+                ? Icons.pause_circle_filled
+                : Icons.play_circle_filled),
+            tooltip: canControl
+                ? (_localPlaying ? 'Pausa per tutti' : 'Play per tutti')
+                : 'Sincronizzati',
+            onPressed: () => _togglePlay(room),
+          ),
+          Text('${_fmt(_seekingTo ?? _localPosition)}'
+              '${_duration > 0 ? ' / ${_fmt(_duration)}' : ''}'),
+          Expanded(
+            child: Slider(
+              value: (_seekingTo ?? _localPosition)
+                  .clamp(0, _duration > 0 ? _duration : 1)
+                  .toDouble(),
+              max: _duration > 0 ? _duration : 1,
+              onChanged:
+                  canControl ? (v) => setState(() => _seekingTo = v) : null,
+              onChangeEnd: canControl
+                  ? (v) {
+                      setState(() => _seekingTo = null);
+                      _seek(room, v);
+                    }
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAddVideo(WatchRoom room, bool canControl) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _videoController,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Aggiungi video: incolla un link YouTube',
+                border: OutlineInputBorder(),
+                isDense: true,
+              ),
+              onSubmitted: (_) => _addVideo(room),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: () => _addVideo(room),
+            child: const Text('Aggiungi'),
+          ),
+          if (canControl)
+            IconButton(
+              icon: const Icon(Icons.play_circle_outline),
+              tooltip: 'Guarda ora per tutti',
+              onPressed: () => _playNow(room),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildChatTab(WatchRoom room) {
+    return Column(
+      children: [
+        Expanded(
+          child: room.chat.isEmpty
+              ? const Center(
+                  child: Text('Ancora nessun messaggio: saluta gli altri.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: room.chat.length,
+                  itemBuilder: (context, i) {
+                    final message = room.chat[i];
+                    return ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(message.text),
+                      subtitle: Text(message.nickname),
+                      trailing: (message.uid == _uid ||
+                              AuthService.instance.isAdmin)
+                          ? IconButton(
+                              icon: const Icon(Icons.delete_outline, size: 20),
+                              tooltip: 'Cancella messaggio',
+                              onPressed: () =>
+                                  _service.deleteChat(widget.code, message.id),
+                            )
+                          : null,
+                    );
+                  },
+                ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
+          child: Row(
             children: [
               Expanded(
                 child: TextField(
-                  controller: _videoController,
+                  controller: _chatController,
+                  maxLength: 500,
                   decoration: const InputDecoration(
-                    labelText: 'Link YouTube da guardare insieme',
+                    labelText: 'Scrivi in chat',
                     border: OutlineInputBorder(),
+                    isDense: true,
+                    counterText: '',
                   ),
+                  onSubmitted: (_) => _sendChat(),
                 ),
               ),
               const SizedBox(width: 8),
               FilledButton(
-                onPressed: _setVideo,
-                child: const Text('Metti video'),
+                onPressed: _sendChat,
+                child: const Text('Invia'),
               ),
             ],
           ),
-          const SizedBox(height: 12),
-        ],
-        // Condivisione codice e link.
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Codice stanza: ${room.code}',
-                    style: const TextStyle(
-                        fontSize: 17, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                const Text(
-                  'Condividi il codice nella chat con gli amici: '
-                  'lo inseriscono in "Stanze video" ed entrano. '
-                  'Il link porta al sito, il codice si mette in app.',
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _copy(room.code, 'Codice'),
-                        icon: const Icon(Icons.copy),
-                        label: const Text('Copia codice'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () => _copy(room.shareLink, 'Link'),
-                        icon: const Icon(Icons.link),
-                        label: const Text('Copia link'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlaylistTab(WatchRoom room, bool canControl) {
+    if (room.queue.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Playlist vuota. Incolla un link YouTube qui sopra: '
+            'i video in coda partono uno dopo l\'altro.',
+            textAlign: TextAlign.center,
           ),
         ),
-        const SizedBox(height: 12),
-        const Text('Partecipanti',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
+      );
+    }
+    return ListView.builder(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      itemCount: room.queue.length,
+      itemBuilder: (context, i) {
+        final item = room.queue[i];
+        return Card(
+          child: ListTile(
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: Image.network(
+                item.thumbnailUrl,
+                width: 72,
+                height: 44,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => const SizedBox(
+                  width: 72,
+                  height: 44,
+                  child: Icon(Icons.play_circle_outline),
+                ),
+              ),
+            ),
+            title: Text(item.displayTitle,
+                maxLines: 2, overflow: TextOverflow.ellipsis),
+            subtitle: Text(
+                '${i == 0 ? 'Prossimo · ' : ''}aggiunto da ${item.addedByNickname}'),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (canControl)
+                  IconButton(
+                    icon: const Icon(Icons.play_arrow),
+                    tooltip: 'Fai partire per tutti',
+                    onPressed: () async {
+                      final ok =
+                          await _service.playFromQueue(widget.code, item);
+                      if (!mounted) return;
+                      if (!ok) _snack('Video non avviato: riprova.');
+                    },
+                  ),
+                if (room.canRemoveFromQueue(_uid, item))
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    tooltip: 'Togli dalla playlist',
+                    onPressed: () =>
+                        _service.removeFromQueue(widget.code, item.id),
+                  ),
+              ],
+            ),
+            onTap: canControl
+                ? () => _service.playFromQueue(widget.code, item)
+                : null,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPeopleTab(WatchRoom room) {
+    final isOwner = room.isOwner(_uid);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
         if (room.participants.isEmpty)
           const Text('Nessuno risulta presente in questo momento.')
         else
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final p in room.participants)
-                Chip(
-                  avatar: Icon(
-                    p.uid == room.ownerUid ? Icons.star : Icons.person,
-                    size: 18,
-                  ),
-                  label: Text('${p.nickname}${p.uid == _uid ? ' (Tu)' : ''}'),
-                ),
-            ],
-          ),
+          for (final person in room.participants)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                person.uid == room.ownerUid ? Icons.star : Icons.person,
+              ),
+              title: Text(
+                  '${person.nickname}${person.uid == _uid ? ' (Tu)' : ''}'),
+              subtitle: Text(person.uid == room.ownerUid
+                  ? 'Proprietario della stanza'
+                  : 'In stanza'),
+            ),
+        const Divider(height: 32),
+        const Text(
+          'Condividi il codice nella chat con gli amici: lo '
+          'inseriscono in "Stanze video" ed entrano. Il link porta '
+          'al sito, il codice si mette in app.',
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _copy(room.code, 'Codice'),
+                icon: const Icon(Icons.copy),
+                label: Text('Copia ${room.code}'),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _copy(room.shareLink, 'Link'),
+                icon: const Icon(Icons.link),
+                label: const Text('Copia link'),
+              ),
+            ),
+          ],
+        ),
         if (isOwner) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           const Text('Gestione stanza',
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
           SwitchListTile(
@@ -874,49 +1129,6 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
             label: const Text('Chiudi la stanza'),
           ),
         ],
-        const SizedBox(height: 16),
-        const Text('Chat della stanza',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700)),
-        const SizedBox(height: 6),
-        if (room.chat.isEmpty)
-          const Text('Ancora nessun messaggio: saluta gli altri.')
-        else
-          for (final message in room.chat)
-            ListTile(
-              dense: true,
-              contentPadding: EdgeInsets.zero,
-              title: Text(message.text),
-              subtitle: Text(message.nickname),
-              trailing: (message.uid == _uid || AuthService.instance.isAdmin)
-                  ? IconButton(
-                      icon: const Icon(Icons.delete_outline, size: 20),
-                      tooltip: 'Cancella messaggio',
-                      onPressed: () =>
-                          _service.deleteChat(widget.code, message.id),
-                    )
-                  : null,
-            ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _chatController,
-                maxLength: 500,
-                decoration: const InputDecoration(
-                  labelText: 'Scrivi in chat',
-                  border: OutlineInputBorder(),
-                ),
-                onSubmitted: (_) => _sendChat(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton(
-              onPressed: _sendChat,
-              child: const Text('Invia'),
-            ),
-          ],
-        ),
       ],
     );
   }
