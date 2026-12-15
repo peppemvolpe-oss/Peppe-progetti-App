@@ -12,7 +12,9 @@ import 'screens/settings_screen.dart';
 import 'screens/watch_rooms_screen.dart';
 import 'screens/theme_picker_screen.dart';
 import 'screens/welcome_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'services/auth_service.dart';
+import 'services/login_memory_service.dart';
 import 'services/progress_service.dart';
 import 'services/update_service.dart';
 import 'widgets/fox_worker_animation.dart';
@@ -49,6 +51,14 @@ Future<void> main() async {
   } else {
     AuthService.initErrorCode = 'not-configured';
   }
+  // "Ricordami" deselezionato: chiudi la sessione rimasta dalla
+  // volta precedente, come se l'app si fosse disconnessa chiudendosi.
+  try {
+    if (await LoginMemoryService.instance.shouldSignOutOnStart() &&
+        FirebaseAuth.instance.currentUser != null) {
+      await FirebaseAuth.instance.signOut();
+    }
+  } catch (_) {}
   runApp(const PeppeProgettiApp());
 }
 

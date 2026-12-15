@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import '../firebase_options.dart';
 import 'cloud_profile_service.dart';
+import 'login_memory_service.dart';
 import 'progress_service.dart';
 import 'public_profile_service.dart';
 
@@ -104,10 +106,14 @@ class AuthService {
     }
   }
 
-  Future<String?> signIn(String email, String password) async {
+  Future<String?> signIn(String email, String password,
+      {bool remember = true}) async {
     try {
+      await _applyPersistence(remember);
       await FirebaseAuth.instance
           .signInWithEmailAndPassword(email: email, password: password);
+      await LoginMemoryService.instance
+          .recordLogin(remember: remember, email: email);
       await CloudProfileService.instance.syncFromCloud();
       lastErrorCode = null;
       return null;
@@ -120,11 +126,15 @@ class AuthService {
     }
   }
 
-  Future<String?> signUp(String username, String email, String password) async {
+  Future<String?> signUp(String username, String email, String password,
+      {bool remember = true}) async {
     try {
+      await _applyPersistence(remember);
       final cred = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(email: email, password: password);
       await cred.user?.updateDisplayName(username);
+      await LoginMemoryService.instance
+          .recordLogin(remember: remember, email: email);
       await CloudProfileService.instance.syncToCloud();
       return null;
     } on FirebaseAuthException catch (e) {
@@ -133,6 +143,19 @@ class AuthService {
     } catch (_) {
       return 'Registrazione non riuscita. Controlla la connessione.';
     }
+  }
+
+  /// Su web la persistenza Firebase è configurabile: locale se
+  /// "Ricordami" è attivo, solo sessione altrimenti. Su Android la
+  /// sessione è già persistente e la chiusura senza Ricordami è
+  /// gestita all'avvio successivo (sign-out in main).
+  Future<void> _applyPersistence(bool remember) async {
+    if (!kIsWeb) return;
+    try {
+      await FirebaseAuth.instance.setPersistence(
+        remember ? Persistence.LOCAL : Persistence.SESSION,
+      );
+    } catch (_) {}
   }
 
   Future<String?> resetPassword(String email) async {

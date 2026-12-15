@@ -1,7 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../services/account_deletion_service.dart';
 import '../services/auth_service.dart';
+import '../services/login_memory_service.dart';
 import '../services/progress_service.dart';
 
 /// Accedi o crea account con email/password, come sul sito web.
@@ -30,6 +32,7 @@ class _AuthScreenState extends State<AuthScreen> {
   final _password = TextEditingController();
   final _username = TextEditingController();
   bool _isSignup = false;
+  bool _remember = true;
   bool _busy = false;
   String? _message;
 
@@ -37,6 +40,14 @@ class _AuthScreenState extends State<AuthScreen> {
   void initState() {
     super.initState();
     _isSignup = widget.startSignup;
+    LoginMemoryService.instance.rememberMe().then((v) {
+      if (mounted) setState(() => _remember = v);
+    });
+    LoginMemoryService.instance.rememberedEmail().then((email) {
+      if (mounted && email.isNotEmpty && _email.text.isEmpty) {
+        _email.text = email;
+      }
+    });
   }
 
   @override
@@ -61,12 +72,15 @@ class _AuthScreenState extends State<AuthScreen> {
       _message = null;
     });
     final error = _isSignup
-        ? await auth.signUp(
-            _username.text.trim(), _email.text.trim(), _password.text)
-        : await auth.signIn(_email.text.trim(), _password.text);
+        ? await auth.signUp(_username.text.trim(), _email.text.trim(),
+            _password.text,
+            remember: _remember)
+        : await auth.signIn(_email.text.trim(), _password.text,
+            remember: _remember);
     if (!mounted) return;
     setState(() => _busy = false);
     if (error == null) {
+      TextInput.finishAutofillContext();
       if (widget.fromWelcome) {
         await ProgressService.instance.setWelcomeSeen();
         if (!mounted) return;
@@ -149,6 +163,7 @@ class _AuthScreenState extends State<AuthScreen> {
                 TextField(
                   controller: _email,
                   keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
                   decoration: const InputDecoration(
                     labelText: 'Email',
                     border: OutlineInputBorder(),
@@ -158,12 +173,28 @@ class _AuthScreenState extends State<AuthScreen> {
                 TextField(
                   controller: _password,
                   obscureText: true,
+                  autofillHints: [
+                    _isSignup
+                        ? AutofillHints.newPassword
+                        : AutofillHints.password
+                  ],
                   decoration: const InputDecoration(
                     labelText: 'Password',
                     border: OutlineInputBorder(),
                   ),
                 ),
-                const SizedBox(height: 16),
+                CheckboxListTile(
+                  value: _remember,
+                  onChanged: (v) =>
+                      setState(() => _remember = v ?? true),
+                  title: const Text('Ricordami'),
+                  subtitle: const Text(
+                      'Resta connesso e ricorda la tua email. '
+                      'La password la ricorda il telefono.'),
+                  controlAffinity: ListTileControlAffinity.leading,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 8),
                 FilledButton(
                   onPressed: _busy ? null : _submit,
                   child: Text(_busy

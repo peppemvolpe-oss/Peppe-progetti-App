@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../models/multiplayer_engine.dart';
+import '../models/multiplayer_online.dart';
 import '../services/auth_service.dart';
 import '../services/online_service.dart';
 import '../services/presence_service.dart';
@@ -220,7 +221,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
         '$i': {
           'name': names[i],
           'bot': _bots[i],
-          'uid': _bots[i] ? '' : (i == 0 ? _uid : ''),
+          'uid': _bots[i] ? 'bot' : (i == 0 ? _uid : ''),
         },
     };
     final code = await withFoxLoading(
@@ -228,7 +229,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       'La volpe sta creando la stanza multigiocatore online.',
       () => OnlineService.instance.createRoom(
         node: 'mp-rooms',
-        initialData: OnlineService.encodeState(_engine.toJson()),
+        initialData: OnlineService.encodeState(MpOnlineCodec.encode(_engine)),
         seats: seats,
       ),
     );
@@ -323,7 +324,7 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
       if (dataStr == null) return;
       final decoded = OnlineService.decodeState(dataStr);
       if (decoded == null) return;
-      _engine.loadJson(decoded);
+      if (!MpOnlineCodec.decodeInto(_engine, decoded)) return;
       _rev = rev;
       final wasLoaded = _stateLoaded;
       _stateLoaded = true;
@@ -352,9 +353,9 @@ class _MultiplayerGameScreenState extends State<MultiplayerGameScreen> {
     await OnlineService.instance.pushState(
       node: 'mp-rooms',
       code: code,
-      data: OnlineService.encodeState(_engine.toJson()),
+      data: OnlineService.encodeState(MpOnlineCodec.encode(_engine)),
       ply: _engine.moveNo,
-      status: _engine.over ? 'finished' : 'playing',
+      status: _engine.over ? 'over' : 'playing',
       rev: _rev,
     );
   }

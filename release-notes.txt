@@ -1,1 +1,1 @@
-Nuovo post nel blog: piccoli lavori, nuove stanze.
+Scacchi Multigiocatore collegato al sito: stessa stanza da app o da sito. Login con Ricordami.
