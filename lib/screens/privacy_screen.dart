@@ -137,6 +137,17 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
             'quando è partito, per guardarlo sincronizzati. Il video '
             'si apre su YouTube, che ha le sue regole privacy.',
           ),
+          const _P(
+            'Nelle stanze video, chi entra con il codice stanza vede '
+            'il tuo nickname tra i partecipanti, i messaggi che '
+            'scrivi nella chat della stanza e il video scelto con '
+            'la sua posizione di riproduzione, per guardarlo '
+            'sincronizzati. Il video si riproduce dentro l\'app '
+            'tramite YouTube, che ha le sue regole privacy. La tua '
+            'presenza nella stanza si cancella quando esci o chiudi '
+            'l\'app; i messaggi della chat di stanza restano finché '
+            'non li cancelli tu o l\'amministratore per moderare.',
+          ),
           const _H('Idee che mi proponi'),
           const _P(
             'Se mi mandi un\'idea salvo nome, titolo, descrizione, tipo '

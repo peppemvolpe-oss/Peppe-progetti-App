@@ -52,7 +52,8 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
       builder: (dialogContext) => SimpleDialog(
         title: Text('Invita ${user.nickname} a giocare'),
         children: [
-          for (final g in PresenceGame.values)
+          for (final g in PresenceGame.values.where(
+              (g) => g != PresenceGame.watch))
             SimpleDialogOption(
               onPressed: () => Navigator.pop(dialogContext, g),
               child: Padding(
@@ -91,6 +92,7 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
           autoCreateRoom: true,
           onRoomCreated: onCreated,
         ),
+      PresenceGame.watch => const CommonAreaScreen(),
     };
     await Navigator.push(
       context,
@@ -159,6 +161,20 @@ class _CommonAreaScreenState extends State<CommonAreaScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
               children: [
+                _sectionTitle('Stanze video'),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.meeting_room, color: _fox),
+                    title: const Text('Stanze video'),
+                    subtitle: const Text(
+                      'Crea una stanza, condividi il codice e '
+                      'guardate un video insieme, sincronizzati.',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () =>
+                        Navigator.pushNamed(context, '/stanze-video'),
+                  ),
+                ),
                 _sectionTitle('Online ora'),
                 _onlineSection(auth),
                 _sectionTitle('Video insieme'),

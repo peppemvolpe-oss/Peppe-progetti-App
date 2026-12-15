@@ -11,7 +11,8 @@ import 'auth_service.dart';
 enum PresenceGame {
   classic('classic', 'Scacchi classici'),
   scacchio('scacchio', 'SCACCHIO'),
-  multi('multi', 'Scacchi Multigiocatore');
+  multi('multi', 'Scacchi Multigiocatore'),
+  watch('video', 'Stanze video');
 
   const PresenceGame(this.id, this.label);
   final String id;
@@ -41,8 +42,11 @@ class PresenceUser {
 
   bool get inGame => game != null;
 
-  String get statusLabel =>
-      game == null ? 'Online' : 'Sta giocando a ${game!.label}';
+  String get statusLabel => game == null
+      ? 'Online'
+      : (game == PresenceGame.watch
+          ? 'In una stanza video'
+          : 'Sta giocando a ${game!.label}');
 }
 
 /// Presenza online su Firebase Realtime Database, nodo presence/<uid>.

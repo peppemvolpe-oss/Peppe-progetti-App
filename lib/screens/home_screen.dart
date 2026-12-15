@@ -124,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen>
         ScacchioGameScreen(joinRoomCode: invite.roomCode),
       PresenceGame.multi =>
         MultiplayerGameScreen(joinRoomCode: invite.roomCode),
+      PresenceGame.watch => const CommonAreaScreen(),
     };
     await Navigator.push(
       context,

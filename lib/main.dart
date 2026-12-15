@@ -9,6 +9,7 @@ import 'screens/privacy_screen.dart';
 import 'screens/multiplayer_game_screen.dart';
 import 'screens/scacchio_game_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/watch_rooms_screen.dart';
 import 'screens/theme_picker_screen.dart';
 import 'screens/welcome_screen.dart';
 import 'services/auth_service.dart';
@@ -120,6 +121,7 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
             '/accedi': (_) => const AuthScreen(),
             '/privacy': (_) => const PrivacyScreen(),
             '/area-comune': (_) => const CommonAreaScreen(),
+            '/stanze-video': (_) => const WatchRoomsScreen(),
           },
         );
       },

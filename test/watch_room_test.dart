@@ -1,0 +1,138 @@
+import 'dart:math';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:peppe_progetti/services/watch_room_service.dart';
+
+void main() {
+  group('codice stanza', () {
+    test('genera 6 caratteri dall alfabeto sicuro', () {
+      final code = WatchRoomService.generateCode(Random(42));
+      expect(code.length, 6);
+      for (final ch in code.split('')) {
+        expect(WatchRoomService.codeAlphabet.contains(ch), isTrue);
+      }
+    });
+
+    test('normalizza e rifiuta codici invalidi', () {
+      expect(WatchRoomService.normalizeCode(' k7qx2m '), 'K7QX2M');
+      expect(WatchRoomService.normalizeCode('ABC'), isNull);
+      expect(WatchRoomService.normalizeCode('K7QX2O'), isNull);
+      expect(WatchRoomService.normalizeCode('K7QX21'), isNull);
+    });
+  });
+
+  group('posizione sincronizzata', () {
+    test('in riproduzione avanza col tempo trascorso', () {
+      const player = WatchPlayer(
+        videoId: 'dQw4w9WgXcQ',
+        state: WatchPlayerState.playing,
+        positionSec: 30,
+        updatedAt: 100000,
+        updatedByUid: 'a',
+      );
+      expect(player.positionAt(145000), 75);
+    });
+
+    test('in pausa resta ferma, chi entra parte dal punto giusto', () {
+      const player = WatchPlayer(
+        videoId: 'dQw4w9WgXcQ',
+        state: WatchPlayerState.paused,
+        positionSec: 30,
+        updatedAt: 100000,
+        updatedByUid: 'a',
+      );
+      expect(player.positionAt(999000), 30);
+    });
+  });
+
+  group('permessi controllo', () {
+    WatchRoom room(String mode) => WatchRoom(
+          code: 'K7QX2M',
+          name: 'Prova',
+          ownerUid: 'owner',
+          ownerNickname: 'Peppe',
+          createdAt: 1,
+          closed: false,
+          controllerMode: mode,
+          player: const WatchPlayer(
+            videoId: '',
+            state: WatchPlayerState.paused,
+            positionSec: 0,
+            updatedAt: 0,
+            updatedByUid: '',
+          ),
+          participants: const [],
+          chat: const [],
+        );
+
+    test('solo proprietario', () {
+      expect(room('owner').canControl('owner'), isTrue);
+      expect(room('owner').canControl('altro'), isFalse);
+      expect(room('owner').canControl(''), isFalse);
+    });
+
+    test('tutti possono controllare', () {
+      expect(room('all').canControl('altro'), isTrue);
+      expect(room('all').canControl(''), isFalse);
+    });
+  });
+
+  group('parsing stanza', () {
+    test('partecipanti scaduti fuori, chat ordinata', () {
+      final room = WatchRoomService.parseRoom('K7QX2M', {
+        'name': 'Serata film',
+        'ownerUid': 'owner',
+        'ownerNickname': 'Peppe',
+        'createdAt': 1000,
+        'closed': false,
+        'controllerMode': 'all',
+        'player': {
+          'videoId': 'dQw4w9WgXcQ',
+          'state': 'playing',
+          'positionSec': 12,
+          'updatedAt': 90000,
+          'updatedByUid': 'owner',
+        },
+        'participants': {
+          'owner': {
+            'nickname': 'Peppe',
+            'joinedAt': 1000,
+            'lastSeenAt': 95000,
+          },
+          'vecchio': {
+            'nickname': 'Uscito',
+            'joinedAt': 1000,
+            'lastSeenAt': 1000,
+          },
+        },
+        'chat': {
+          'b': {
+            'uid': 'owner',
+            'nickname': 'Peppe',
+            'text': 'secondo',
+            'createdAt': 2000,
+          },
+          'a': {
+            'uid': 'owner',
+            'nickname': 'Peppe',
+            'text': 'primo',
+            'createdAt': 1500,
+          },
+        },
+      }, nowMs: 100000);
+      expect(room, isNotNull);
+      expect(room!.participants.map((p) => p.uid), ['owner']);
+      expect(room.chat.map((m) => m.text), ['primo', 'secondo']);
+      expect(room.player.positionAt(100000), 22);
+      expect(room.shareLink, contains('stanza=K7QX2M'));
+    });
+
+    test('stanza inesistente o senza proprietario è null', () {
+      expect(WatchRoomService.parseRoom('K7QX2M', null, nowMs: 0), isNull);
+      expect(
+        WatchRoomService.parseRoom('K7QX2M', {'name': 'x'}, nowMs: 0),
+        isNull,
+      );
+    });
+  });
+}
