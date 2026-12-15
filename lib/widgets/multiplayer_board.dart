@@ -159,29 +159,36 @@ class _Square extends StatelessWidget {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         color: background,
+        // StackFit.expand: la casella deve restare piena anche quando
+        // l'unico contenuto è il pallino di destinazione, altrimenti
+        // si schiaccia all'altezza del pallino e lascia strisce nere.
         child: Stack(
-          alignment: Alignment.center,
+          fit: StackFit.expand,
           children: [
             if (piece != null)
-              ChessPieceWidget(
-                type: piece!.type,
-                isWhite:
-                    Color(players[piece!.player].color).computeLuminance() >
-                        0.45,
-                size: cellSize,
-                style: pieceStyle,
-                fillColor: Color(players[piece!.player].color),
-                semanticLabel:
-                    '${ChessPieceWidget.italianNames[piece!.type]} di '
-                    '${players[piece!.player].name}',
+              Center(
+                child: ChessPieceWidget(
+                  type: piece!.type,
+                  isWhite:
+                      Color(players[piece!.player].color).computeLuminance() >
+                          0.45,
+                  size: cellSize,
+                  style: pieceStyle,
+                  fillColor: Color(players[piece!.player].color),
+                  semanticLabel:
+                      '${ChessPieceWidget.italianNames[piece!.type]} di '
+                      '${players[piece!.player].name}',
+                ),
               ),
             if (isLegalTarget && !isCaptureTarget)
-              Container(
-                width: cellSize * 0.30,
-                height: cellSize * 0.30,
-                decoration: BoxDecoration(
-                  color: theme.accent.withValues(alpha: 0.75),
-                  shape: BoxShape.circle,
+              Center(
+                child: Container(
+                  width: cellSize * 0.30,
+                  height: cellSize * 0.30,
+                  decoration: BoxDecoration(
+                    color: theme.accent.withValues(alpha: 0.75),
+                    shape: BoxShape.circle,
+                  ),
                 ),
               ),
             if (isCaptureTarget)
