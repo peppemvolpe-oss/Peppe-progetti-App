@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../mail_config.dart';
 
@@ -46,29 +47,28 @@ class IdeaEmailService {
     required String descrizione,
   }) async {
     if (web3FormsAccessKey.trim().isEmpty) return;
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 8);
     try {
-      final request = await client
-          .postUrl(Uri.parse(_endpoint))
+      // package:http funziona uguale su Android e su web:
+      // su web è il browser a fare la richiesta (CORS incluso).
+      await http
+          .post(
+            Uri.parse(_endpoint),
+            headers: const {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
+            },
+            body: jsonEncode(payload(
+              accessKey: web3FormsAccessKey,
+              nome: nome,
+              email: email,
+              tipo: tipo,
+              titolo: titolo,
+              descrizione: descrizione,
+            )),
+          )
           .timeout(const Duration(seconds: 8));
-      request.headers.contentType = ContentType.json;
-      request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-      request.write(jsonEncode(payload(
-        accessKey: web3FormsAccessKey,
-        nome: nome,
-        email: email,
-        tipo: tipo,
-        titolo: titolo,
-        descrizione: descrizione,
-      )));
-      final response =
-          await request.close().timeout(const Duration(seconds: 8));
-      await response.drain<void>();
     } catch (_) {
       // Best-effort: l'idea è già salvata in Firebase.
-    } finally {
-      client.close(force: true);
     }
   }
 }

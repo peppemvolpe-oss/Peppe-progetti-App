@@ -1,5 +1,6 @@
 import 'dart:convert';
-import 'dart:io';
+
+import 'package:http/http.dart' as http;
 
 import '../youtube_config.dart';
 
@@ -50,19 +51,16 @@ class YouTubeSearchService {
   Future<List<YouTubeSearchResult>?> search(String query) async {
     final clean = query.trim();
     if (clean.isEmpty) return const [];
-    final client = HttpClient()
-      ..connectionTimeout = const Duration(seconds: 10);
     try {
-      final request = await client.getUrl(buildSearchUri(clean));
-      final response =
-          await request.close().timeout(const Duration(seconds: 15));
-      final body = await response.transform(utf8.decoder).join();
+      // package:http funziona uguale su Android e su web:
+      // su web è il browser a fare la richiesta (CORS incluso).
+      final response = await http
+          .get(buildSearchUri(clean))
+          .timeout(const Duration(seconds: 15));
       if (response.statusCode != 200) return null;
-      return parseSearchResponse(jsonDecode(body));
+      return parseSearchResponse(jsonDecode(response.body));
     } catch (_) {
       return null;
-    } finally {
-      client.close(force: true);
     }
   }
 

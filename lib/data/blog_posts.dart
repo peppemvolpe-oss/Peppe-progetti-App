@@ -18,6 +18,18 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "piccoli-lavori-nuove-stanze",
+    date: "2026-12-15",
+    category: "App",
+    title: "Piccoli lavori, nuove stanze",
+    excerpt:
+        "Fox'n Games cresce piano piano: qualche dettaglio sistemato e nuovi spazi da condividere.",
+    body: [
+      "Fox'n Games cresce piano piano. In questi giorni ho sistemato qualche dettaglio nei giochi e aperto nuovi spazi da condividere con chi passa di qui.",
+      "Il resto lo trovate dentro l'app, come sempre.",
+    ],
+  ),
+  BlogPost(
     slug: "piccoli-lavori-in-corso",
     date: "2026-12-14",
     category: "App",

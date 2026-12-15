@@ -3,8 +3,6 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:webview_flutter/webview_flutter.dart';
-import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import '../services/auth_service.dart';
 import '../services/presence_service.dart';
@@ -14,30 +12,12 @@ import '../services/youtube_search_service.dart';
 import '../widgets/online_access_card.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/user_profile_sheet.dart';
+import '../widgets/watch_player/watch_player.dart';
+
+export '../widgets/watch_player/watch_player_api.dart'
+    show isAllowedPlayerNavigation;
 
 const _fox = Color(0xFFC2571B);
-
-/// Il player deve restare dentro l'app: nel frame principale sono
-/// consentite solo la pagina locale del player e le pagine embed
-/// di YouTube. Link a watch, youtu.be o altri siti (per esempio
-/// toccando titolo o logo YouTube) vengono bloccati. I frame
-/// secondari (iframe del player e sue risorse) passano.
-bool isAllowedPlayerNavigation(Uri url, {required bool isMainFrame}) {
-  if (!isMainFrame) return true;
-  if (url.scheme == 'about' || url.scheme == 'data' || url.scheme == 'blob') {
-    return true;
-  }
-  final host = url.host.toLowerCase();
-  final isYouTube = host == 'youtube.com' ||
-      host == 'www.youtube.com' ||
-      host == 'm.youtube.com' ||
-      host == 'youtube-nocookie.com' ||
-      host == 'www.youtube-nocookie.com';
-  if (isYouTube) {
-    return url.path.startsWith('/embed/') || url.path == '/iframe_api';
-  }
-  return false;
-}
 
 /// Decodifica lo snapshot del player (posizione, durata, stato).
 ///
@@ -253,7 +233,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   bool _searching = false;
   bool _searchFailed = false;
   bool _searchDone = false;
-  late final WebViewController _webController;
+  late final WatchPlayerController _player;
   Timer? _heartbeat;
   Timer? _poll;
   bool _joined = false;
@@ -289,40 +269,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   void initState() {
     super.initState();
     _tabs = TabController(length: 3, vsync: this);
-    _webController = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(Colors.black)
-      ..addJavaScriptChannel(
-        'PlayerBridge',
-        onMessageReceived: _onPlayerMessage,
-      )
-      ..setNavigationDelegate(NavigationDelegate(
-        onNavigationRequest: (request) {
-          final url = Uri.tryParse(request.url);
-          if (url != null &&
-              isAllowedPlayerNavigation(url,
-                  isMainFrame: request.isMainFrame)) {
-            return NavigationDecision.navigate;
-          }
-          // Niente uscite dal player: titolo, logo o link YouTube
-          // non devono portare fuori dall'app.
-          return NavigationDecision.prevent;
-        },
-        onWebResourceError: (error) {
-          if (error.isForMainFrame ?? false) {
-            if (mounted) setState(() => _playerFailed = true);
-          }
-        },
-      ))
-      ..loadHtmlString(_playerHtml,
-          baseUrl: 'https://peppemvolpe-oss.github.io');
-    // Il Play toccato nei controlli Flutter non è un gesto
-    // utente dentro la WebView: senza questo, Android/YouTube
-    // bloccano la riproduzione con audio e il video non parte.
-    final platform = _webController.platform;
-    if (platform is AndroidWebViewController) {
-      platform.setMediaPlaybackRequiresUserGesture(false);
-    }
+    _player = createWatchPlayerController(onMessage: _onPlayerMessage);
     _profilesSub = PublicProfileService.instance.watchProfiles().listen(
       (profiles) {
         if (mounted) setState(() => _profiles = profiles);
@@ -347,6 +294,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
   void dispose() {
     _heartbeat?.cancel();
     _poll?.cancel();
+    _player.dispose();
     _profilesSub?.cancel();
     _chatController.dispose();
     _videoController.dispose();
@@ -365,63 +313,17 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
 
   // ---------------- Player ----------------
 
-  static const String _playerHtml = '''
-<!DOCTYPE html><html><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<style>html,body{margin:0;padding:0;background:#000;height:100%}
-#player{width:100%;height:100%}</style></head><body>
-<div id="player"></div>
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-var player=null, ready=false, pending=[];
-function send(o){ if(window.PlayerBridge) PlayerBridge.postMessage(JSON.stringify(o)); }
-function whenReady(fn){ if(ready) fn(); else pending.push(fn); }
-function onYouTubeIframeAPIReady(){
-  player=new YT.Player('player',{
-    width:'100%',height:'100%',
-    playerVars:{controls:0,rel:0,playsinline:1,fs:1,
-      origin:'https://peppemvolpe-oss.github.io'},
-    events:{
-      onReady:function(){ ready=true; send({type:'ready'});
-        var queued=pending; pending=[];
-        queued.forEach(function(fn){ fn(); });
-        setInterval(tick,500); },
-      onStateChange:function(e){
-        send({type:'state',state:e.data,
-          position:player.getCurrentTime?player.getCurrentTime():0,
-          duration:player.getDuration?player.getDuration()||0:0});
-      },
-      onError:function(e){ send({type:'error',code:e.data}); }
-    }});
-}
-function loadVideo(id,start,autoplay){
-  whenReady(function(){
-    if(autoplay){ player.loadVideoById({videoId:id,startSeconds:start}); }
-    else { player.cueVideoById({videoId:id,startSeconds:start}); }
-  });
-}
-function playAt(start){ whenReady(function(){ player.seekTo(start,true); player.playVideo(); }); }
-function pauseAt(start){ whenReady(function(){ player.seekTo(start,true); player.pauseVideo(); }); }
-function justPlay(){ whenReady(function(){ player.playVideo(); }); }
-function justPause(){ whenReady(function(){ player.pauseVideo(); }); }
-function seekTo(s){ whenReady(function(){ player.seekTo(s,true); }); }
-function snapshotData(){
-  if(!ready||!player.getCurrentTime) return {position:0,duration:0,state:-1};
-  return {position:player.getCurrentTime()||0,
-    duration:player.getDuration?player.getDuration()||0:0,
-    state:player.getPlayerState?player.getPlayerState():-1};
-}
-function snapshot(){ return JSON.stringify(snapshotData()); }
-function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
-</script></body></html>''';
-
-  void _onPlayerMessage(JavaScriptMessage message) {
+  void _onPlayerMessage(Map<String, dynamic> data) {
     try {
-      final data = jsonDecode(message.message) as Map<String, dynamic>;
       switch (data['type']) {
         case 'ready':
           if (mounted) setState(() => _playerReady = true);
           _appliedSignature = '';
+          final room = _lastRoom;
+          if (room != null) {
+            WidgetsBinding.instance
+                .addPostFrameCallback((_) => _applyRemote(room));
+          }
           break;
         case 'error':
           if (mounted) setState(() => _playerFailed = true);
@@ -478,8 +380,7 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
   Future<void> _pollPlayer() async {
     if (!_playerReady) return;
     try {
-      final result =
-          await _webController.runJavaScriptReturningResult('snapshot()');
+      final result = await _player.snapshotRaw();
       final data = decodePlayerSnapshot(result);
       if (!mounted || data == null) return;
       setState(() {
@@ -506,15 +407,14 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
       _appliedSignature = signature;
       _playerFailed = false;
       final autoplay = player.state == WatchPlayerState.playing;
-      _webController.runJavaScript(
-          "loadVideo('${player.videoId}', ${target.toStringAsFixed(1)}, $autoplay)");
+      _player.loadVideo(player.videoId, target, autoplay);
       return;
     }
     if (_appliedSignature == signature) {
       // Stesso aggiornamento: correggi solo la deriva grossa.
       if (player.state == WatchPlayerState.playing &&
           (_localPosition - target).abs() > 2.5) {
-        _webController.runJavaScript('seekTo(${target.toStringAsFixed(1)})');
+        _player.seekTo(target);
       }
       return;
     }
@@ -522,11 +422,11 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
     if (player.updatedByUid == _uid) return;
     switch (player.state) {
       case WatchPlayerState.playing:
-        _webController.runJavaScript('playAt(${target.toStringAsFixed(1)})');
+        _player.playAt(target);
         break;
       case WatchPlayerState.paused:
       case WatchPlayerState.ended:
-        _webController.runJavaScript('pauseAt(${target.toStringAsFixed(1)})');
+        _player.pauseAt(target);
         break;
     }
   }
@@ -537,10 +437,9 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
       // Chi non controlla si sincronizza da solo, senza comandare
       // il player degli altri.
       if (_localPlaying) {
-        _webController.runJavaScript('justPause()');
+        _player.justPause();
       } else {
-        final target = room.player.positionAt(now);
-        _webController.runJavaScript('playAt(${target.toStringAsFixed(1)})');
+        _player.playAt(room.player.positionAt(now));
       }
       return;
     }
@@ -549,9 +448,9 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
     final position =
         _localPlaying ? _localPosition : room.player.positionAt(now);
     if (next == WatchPlayerState.playing) {
-      _webController.runJavaScript('justPlay()');
+      _player.justPlay();
     } else {
-      _webController.runJavaScript('justPause()');
+      _player.justPause();
     }
     _lastSentState = next;
     _lastSentAtMs = now;
@@ -564,7 +463,7 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
   }
 
   Future<void> _seek(WatchRoom room, double seconds) async {
-    _webController.runJavaScript('seekTo(${seconds.toStringAsFixed(1)})');
+    _player.seekTo(seconds);
     if (!room.canControl(_uid)) return;
     await _service.updatePlayer(
       widget.code,
@@ -894,7 +793,7 @@ function tick(){ var d=snapshotData(); d.type='tick'; send(d); }
                 : Stack(
                     fit: StackFit.expand,
                     children: [
-                      WebViewWidget(controller: _webController),
+                      _player.buildView(),
                       if (!_localPlaying)
                         Center(
                           child: IconButton(

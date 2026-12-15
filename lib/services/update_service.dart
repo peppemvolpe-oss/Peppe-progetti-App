@@ -1,13 +1,13 @@
 import 'dart:convert';
-import 'dart:io';
 
-import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../widgets/fox_worker_animation.dart';
+import 'update_downloader_stub.dart'
+    if (dart.library.io) 'update_downloader_io.dart' as update_downloader;
 
 enum UpdateCheckResult { updateAvailable, upToDate, failed }
 
@@ -22,7 +22,6 @@ class UpdateService {
   static bool _downloadOpen = false;
   static DateTime? _lastSuccessfulCheck;
   static const _automaticCheckInterval = Duration(hours: 6);
-  static const _channel = MethodChannel('peppe_progetti/updater');
   static const _versionUrl =
       'https://raw.githubusercontent.com/peppemvolpe-oss/Peppe-progetti-App/main/version.json';
 
@@ -47,6 +46,20 @@ class UpdateService {
     BuildContext context, {
     bool manual = false,
   }) async {
+    if (kIsWeb) {
+      // Sul web non c'è nessun APK: la pagina si aggiorna da
+      // sola a ogni ricarica, niente controllo da fare.
+      if (manual && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Stai usando la versione web: si aggiorna da sola.',
+            ),
+          ),
+        );
+      }
+      return UpdateCheckResult.upToDate;
+    }
     if (_checking || _dialogOpen || _downloadOpen) {
       return UpdateCheckResult.failed;
     }
@@ -60,68 +73,56 @@ class UpdateService {
     _checking = true;
     try {
       final info = await PackageInfo.fromPlatform();
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
-      try {
-        final request = await client
-            .getUrl(versionUri())
-            .timeout(const Duration(seconds: 5));
-        noCacheHeaders.forEach(request.headers.set);
-        final response =
-            await request.close().timeout(const Duration(seconds: 5));
-        if (response.statusCode != 200) {
-          throw HttpException('HTTP ${response.statusCode}');
-        }
-        final body = await response
-            .transform(utf8.decoder)
-            .join()
-            .timeout(const Duration(seconds: 5));
-        final data = jsonDecode(body) as Map<String, dynamic>;
-        final latest = data['latestVersion'] as String? ?? '';
-        if (latest.isEmpty) throw const FormatException('latestVersion');
-        _lastSuccessfulCheck = DateTime.now();
-        if (!isNewerVersion(latest, info.version)) {
-          if (manual && context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(
-                  'Hai già l\'ultima versione: ${info.version}.',
-                ),
-              ),
-            );
-          }
-          return UpdateCheckResult.upToDate;
-        }
-        if (!context.mounted) return UpdateCheckResult.failed;
-        _dialogOpen = true;
-        await showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: const Text('Nuovo aggiornamento disponibile'),
-            content: Text(
-              'È uscita la versione $latest.'
-              '${(data['changelog'] as String? ?? '').isEmpty ? '' : '\n\n${data['changelog']}'}'
-              '\n\nScaricala qui, senza uscire dall\'app. Alla fine Android ti chiederà solo la conferma di installazione.',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('Dopo'),
-              ),
-              FilledButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  _downloadAndInstall(context, data, info);
-                },
-                child: const Text('Aggiorna ora'),
-              ),
-            ],
-          ),
-        );
-        return UpdateCheckResult.updateAvailable;
-      } finally {
-        client.close();
+      final response = await http
+          .get(versionUri(), headers: noCacheHeaders)
+          .timeout(const Duration(seconds: 5));
+      if (response.statusCode != 200) {
+        throw Exception('HTTP ${response.statusCode}');
       }
+      final body = response.body;
+      final data = jsonDecode(body) as Map<String, dynamic>;
+      final latest = data['latestVersion'] as String? ?? '';
+      if (latest.isEmpty) throw const FormatException('latestVersion');
+      _lastSuccessfulCheck = DateTime.now();
+      if (!isNewerVersion(latest, info.version)) {
+        if (manual && context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Hai già l\'ultima versione: ${info.version}.',
+              ),
+            ),
+          );
+        }
+        return UpdateCheckResult.upToDate;
+      }
+      if (!context.mounted) return UpdateCheckResult.failed;
+      _dialogOpen = true;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('Nuovo aggiornamento disponibile'),
+          content: Text(
+            'È uscita la versione $latest.'
+            '${(data['changelog'] as String? ?? '').isEmpty ? '' : '\n\n${data['changelog']}'}'
+            '\n\nScaricala qui, senza uscire dall\'app. Alla fine Android ti chiederà solo la conferma di installazione.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Dopo'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.of(dialogContext).pop();
+                _downloadAndInstall(context, data, info);
+              },
+              child: const Text('Aggiorna ora'),
+            ),
+          ],
+        ),
+      );
+      return UpdateCheckResult.updateAvailable;
     } catch (_) {
       // Controllo automatico non riuscito: l'app continua senza avviso.
       if (manual && context.mounted) {
@@ -164,10 +165,12 @@ class UpdateService {
     if (!context.mounted) return;
     _downloadOpen = true;
     try {
-      await showDialog<void>(
+      // Solo non-web: su web checkForUpdate è già ritornato.
+      await update_downloader.showUpdateDownloadDialog(
         context: context,
-        barrierDismissible: false,
-        builder: (_) => _UpdateDialog(data: data, info: info),
+        data: data,
+        info: info,
+        noCacheHeaders: noCacheHeaders,
       );
     } finally {
       _downloadOpen = false;
@@ -185,225 +188,5 @@ class UpdateService {
       if (x != y) return x > y;
     }
     return false;
-  }
-}
-
-class _UpdateDialog extends StatefulWidget {
-  const _UpdateDialog({required this.data, required this.info});
-
-  final Map<String, dynamic> data;
-  final PackageInfo info;
-
-  @override
-  State<_UpdateDialog> createState() => _UpdateDialogState();
-}
-
-class _UpdateDialogState extends State<_UpdateDialog> {
-  double? _progress;
-  int _received = 0;
-  int _total = 0;
-  String _status = 'Download in corso…';
-  String? _error;
-  bool _done = false;
-  bool _needsPermission = false;
-  HttpClient? _client;
-  File? _file;
-
-  @override
-  void initState() {
-    super.initState();
-    _start();
-  }
-
-  @override
-  void dispose() {
-    _client?.close(force: true);
-    super.dispose();
-  }
-
-  String _mb(int bytes) => (bytes / 1024 / 1024).toStringAsFixed(1);
-
-  Future<void> _start() async {
-    setState(() {
-      _error = null;
-      _done = false;
-      _needsPermission = false;
-      _progress = null;
-      _received = 0;
-      _total = 0;
-      _status = 'Download in corso…';
-    });
-    try {
-      final dir =
-          await UpdateService._channel.invokeMethod<String>('downloadDir');
-      if (dir == null || dir.isEmpty) throw const FormatException('dir');
-      final file = File('$dir/peppe-progetti.apk');
-      _file = file;
-      if (await file.exists()) await file.delete();
-
-      final client = HttpClient();
-      _client = client;
-      // Cache-buster anche sul download: l'indirizzo "latest" può
-      // puntare alla copia precedente finché la cache non scade, e
-      // la verifica di dimensione e impronta lo rifiuterebbe.
-      final apkUri = Uri.parse(widget.data['apkUrl'] as String).replace(
-        queryParameters: {
-          't': '${DateTime.now().millisecondsSinceEpoch}',
-        },
-      );
-      final request = await client.getUrl(apkUri);
-      UpdateService.noCacheHeaders.forEach(request.headers.set);
-      final response = await request.close();
-      if (response.statusCode != 200) {
-        throw HttpException('HTTP ${response.statusCode}');
-      }
-      _total = response.contentLength;
-      final sink = file.openWrite();
-      try {
-        await for (final chunk in response) {
-          sink.add(chunk);
-          _received += chunk.length;
-          if (mounted) {
-            setState(() {
-              _progress = _total > 0 ? _received / _total : null;
-            });
-          }
-        }
-      } finally {
-        await sink.close();
-      }
-      client.close();
-      _client = null;
-
-      if (mounted) setState(() => _status = 'Verifico il file…');
-      final expectedSize = (widget.data['sizeBytes'] as num?)?.toInt() ?? 0;
-      final actualSize = await file.length();
-      if (expectedSize <= 0 || actualSize != expectedSize) {
-        await file.delete();
-        throw const FormatException('dimensione');
-      }
-      final expectedSha = (widget.data['sha256'] as String? ?? '').trim();
-      if (expectedSha.length != 64) {
-        await file.delete();
-        throw const FormatException('sha256');
-      }
-      final digest = await sha256.bind(file.openRead()).first;
-      if (digest.toString().toLowerCase() != expectedSha.toLowerCase()) {
-        await file.delete();
-        throw const FormatException('sha256');
-      }
-      final verified = await UpdateService._channel
-          .invokeMethod<Map<dynamic, dynamic>>(
-              'verifyApk', {'path': file.path});
-      final packageName = verified?['packageName'] as String? ?? '';
-      final versionCode = (verified?['versionCode'] as num?)?.toInt() ?? 0;
-      final currentCode = int.tryParse(widget.info.buildNumber) ?? 0;
-      if (packageName != 'com.peppemvolpe.progetti' ||
-          versionCode <= currentCode) {
-        await file.delete();
-        throw const FormatException('pacchetto');
-      }
-
-      final canInstall =
-          await UpdateService._channel.invokeMethod<bool>('canInstall') ??
-              false;
-      if (!canInstall) {
-        if (mounted) {
-          setState(() {
-            _needsPermission = true;
-            _status =
-                'Per installare serve un permesso, una volta sola: consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.';
-          });
-        }
-        return;
-      }
-      await _install();
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _error =
-            'Download o verifica non riusciti. Controlla connessione e spazio libero, poi riprova.';
-      });
-    }
-  }
-
-  Future<void> _install() async {
-    final file = _file;
-    if (file == null) return;
-    final canInstall =
-        await UpdateService._channel.invokeMethod<bool>('canInstall') ?? false;
-    if (!canInstall) {
-      setState(() {
-        _needsPermission = true;
-        _status =
-            'Consenti «Installa app sconosciute» per Fox\'n Games, poi torna qui e tocca Installa.';
-      });
-      return;
-    }
-    if (mounted) {
-      setState(() {
-        _done = true;
-        _status =
-            'Fatto. Android ti chiede solo la conferma finale: tocca Aggiorna o Installa.';
-      });
-    }
-    await UpdateService._channel
-        .invokeMethod<bool>('installApk', {'path': file.path});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fallback = widget.data['downloadUrl'] as String? ?? '';
-    return AlertDialog(
-      title: const Text('Aggiornamento'),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: FoxWorkerAnimation(
-              size: 140,
-              error: _error != null,
-              message: _error ?? _status,
-            ),
-          ),
-          const SizedBox(height: 14),
-          if (_error == null && !_done && !_needsPermission) ...[
-            LinearProgressIndicator(value: _progress),
-            const SizedBox(height: 8),
-            Text(_total > 0
-                ? '${((_progress ?? 0) * 100).toStringAsFixed(0)}% · ${_mb(_received)} / ${_mb(_total)} MB'
-                : '${_mb(_received)} MB scaricati'),
-          ],
-        ],
-      ),
-      actions: [
-        if (_error != null) ...[
-          if (fallback
-              .startsWith('https://peppemvolpe-oss.github.io/I-miei-progetti/'))
-            TextButton(
-              onPressed: () => launchUrl(Uri.parse(fallback),
-                  mode: LaunchMode.externalApplication),
-              child: const Text('Apri Le mie app'),
-            ),
-          TextButton(onPressed: _start, child: const Text('Riprova')),
-        ],
-        if (_needsPermission) ...[
-          TextButton(
-            onPressed: () => UpdateService._channel
-                .invokeMethod<bool>('openInstallSettings'),
-            child: const Text('Apri impostazioni'),
-          ),
-          FilledButton(onPressed: _install, child: const Text('Installa')),
-        ],
-        TextButton(
-          onPressed: () {
-            _client?.close(force: true);
-            Navigator.of(context).pop();
-          },
-          child: Text(_done ? 'Chiudi' : 'Annulla'),
-        ),
-      ],
-    );
   }
 }
