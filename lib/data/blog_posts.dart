@@ -18,6 +18,18 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "foxn-games-anche-dal-browser",
+    date: "2026-12-16",
+    category: "App",
+    title: "Fox'n Games anche dal browser",
+    excerpt:
+        "Da oggi Fox'n Games si apre anche dal browser, per chi ha iPhone o sta al computer.",
+    body: [
+      "Da oggi Fox'n Games si apre anche dal browser, per chi ha iPhone o sta al computer: giochi e sezioni principali sono lì, anche come ospite.",
+      "L'app Android resta l'esperienza completa, e sulle stanze sto ancora lavorando.",
+    ],
+  ),
+  BlogPost(
     slug: "piccoli-lavori-nuove-stanze",
     date: "2026-12-15",
     category: "App",

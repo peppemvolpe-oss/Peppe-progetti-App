@@ -606,6 +606,13 @@ const Map<String, String> englishTranslations = {
       "For security, log in again, then try changing your password again.",
   "Personalizza il profilo": "Customize your profile",
   "Persone ({0})": "People ({0})",
+  "Fox'n Games anche dal browser": "Fox'n Games in the browser too",
+  "Da oggi Fox'n Games si apre anche dal browser, per chi ha iPhone o sta al computer.":
+      "From today Fox'n Games also opens in the browser, for iPhone and computer users.",
+  "Da oggi Fox'n Games si apre anche dal browser, per chi ha iPhone o sta al computer: giochi e sezioni principali sono lì, anche come ospite.":
+      "From today Fox'n Games also opens in the browser, for iPhone and computer users: the games and main sections are there, even as a guest.",
+  "L'app Android resta l'esperienza completa, e sulle stanze sto ancora lavorando.":
+      "The Android app remains the complete experience, and I'm still working on the rooms.",
   "Piccoli lavori in corso": "Small works in progress",
   "Piccoli lavori, nuove stanze": "Small fixes, new rooms",
   "Play per tutti": "Play for everyone",
