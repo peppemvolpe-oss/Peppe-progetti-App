@@ -58,6 +58,7 @@ class _WebWatchPlayerController implements WatchPlayerController {
   web.HTMLIFrameElement? _iframe;
   bool _iframeReady = false;
   bool _disposed = false;
+  Timer? _listeningTimer;
   final List<Map<String, Object?>> _pendingCommands = [];
 
   int _lastTickForwardedMs = 0;
@@ -104,6 +105,32 @@ class _WebWatchPlayerController implements WatchPlayerController {
     iframe.setAttribute('title', 'Video YouTube');
     _iframe = iframe;
     _element.appendChild(iframe);
+    _startListeningHandshake();
+  }
+
+  /// Il protocollo postMessage di YouTube richiede che la
+  /// pagina padre annunci `listening` prima che il player
+  /// invii `onReady` e gli aggiornamenti di stato/posizione.
+  /// L'iframe può non essere ancora caricato al primo invio,
+  /// quindi si ripete finché il player risponde.
+  void _startListeningHandshake() {
+    _listeningTimer?.cancel();
+    _sendListening();
+    _listeningTimer = Timer.periodic(
+      const Duration(milliseconds: 250),
+      (_) {
+        if (_disposed || _iframeReady) {
+          _listeningTimer?.cancel();
+          _listeningTimer = null;
+          return;
+        }
+        _sendListening();
+      },
+    );
+  }
+
+  void _sendListening() {
+    _post({'event': 'listening', 'id': _viewType, 'channel': 'widget'});
   }
 
   @override
@@ -155,9 +182,8 @@ class _WebWatchPlayerController implements WatchPlayerController {
     switch (data['event']) {
       case 'onReady':
         _iframeReady = true;
-        // Handshake dell'IFrame API: da qui arrivano gli
-        // infoDelivery con posizione e durata.
-        _post({'event': 'listening', 'id': _viewType, 'channel': 'widget'});
+        _listeningTimer?.cancel();
+        _listeningTimer = null;
         final queued = List.of(_pendingCommands);
         _pendingCommands.clear();
         queued.forEach(_post);
@@ -235,6 +261,7 @@ class _WebWatchPlayerController implements WatchPlayerController {
   @override
   void dispose() {
     _disposed = true;
+    _listeningTimer?.cancel();
     web.window.removeEventListener('message', _messageHandler);
     // Ferma audio e video uscendo dalla stanza.
     _iframe?.src = 'about:blank';

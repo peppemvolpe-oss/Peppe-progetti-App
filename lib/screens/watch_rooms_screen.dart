@@ -324,8 +324,9 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
           _appliedSignature = '';
           final room = _lastRoom;
           if (room != null) {
-            WidgetsBinding.instance
-                .addPostFrameCallback((_) => _applyRemote(room));
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _applyRemote(room, force: true),
+            );
           }
           break;
         case 'error':
@@ -397,7 +398,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
 
   /// Applica lo stato remoto al player locale, con tolleranza:
   /// riallinea solo se lo scarto supera i 2 secondi.
-  void _applyRemote(WatchRoom room) {
+  void _applyRemote(WatchRoom room, {bool force = false}) {
     if (!_playerReady || !room.player.hasVideo) return;
     final player = room.player;
     final signature =
@@ -422,7 +423,7 @@ class _WatchRoomScreenState extends State<WatchRoomScreen>
       return;
     }
     _appliedSignature = signature;
-    if (player.updatedByUid == _uid) return;
+    if (!force && player.updatedByUid == _uid) return;
     switch (player.state) {
       case WatchPlayerState.playing:
         _player.playAt(target);
