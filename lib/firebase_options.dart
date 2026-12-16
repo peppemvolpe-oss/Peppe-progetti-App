@@ -12,14 +12,9 @@ class AppFirebaseOptions {
   static const String androidAppId =
       '1:405875307919:android:c1da8173f1cbb0a1e9c7fa';
 
-  /// AppId dell'app web da registrare nella console Firebase
-  /// (progetto scacchio-f27a6, "Aggiungi app" > Web): avrà la
-  /// forma 1:...:web:... Finché è vuoto, su web si usa l'appId
-  /// Android: accesso e database possono funzionare lo stesso
-  /// (contano apiKey, authDomain e databaseURL), ma la
-  /// configurazione corretta è quella web, e in Authentication
-  /// va autorizzato il dominio da cui si serve la pagina.
-  static const String webAppId = '';
+  /// AppId dell'app web Fox'n Games registrata in Firebase.
+  static const String webAppId =
+      '1:405875307919:web:21199b22f9d62257e9c7fa';
   static const String messagingSenderId = '405875307919';
   static const String projectId = 'scacchio-f27a6';
   static const String databaseUrl =
