@@ -15,6 +15,14 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+subprojects { project ->
+    if (project.name == "audio_session") {
+        project.plugins.withId("com.android.library") {
+            project.pluginManager.apply("org.jetbrains.kotlin.android")
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
