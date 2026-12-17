@@ -28,11 +28,15 @@ class _RadioCardState extends State<RadioCard> {
   bool _busy = false;
   String? _track;
   int? _listeners;
+  double _volume = 1;
 
   @override
   void initState() {
     super.initState();
     _refreshStatus();
+    RadioPlayerService.instance.loadVolume().then((v) {
+      if (mounted) setState(() => _volume = v);
+    });
     _timer = Timer.periodic(
         const Duration(seconds: 20), (_) => _refreshStatus());
   }
@@ -165,8 +169,8 @@ class _RadioCardState extends State<RadioCard> {
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFFF97316),
                         foregroundColor: Colors.white,
-                        shape: const CircleBorder(),
-                        padding: const EdgeInsets.all(14),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 12),
                       ),
                       child: loading && !playing
                           ? const SizedBox(
@@ -174,8 +178,15 @@ class _RadioCardState extends State<RadioCard> {
                               height: 24,
                               child: CircularProgressIndicator(
                                   strokeWidth: 2.5, color: Colors.white))
-                          : Icon(playing ? Icons.pause : Icons.play_arrow,
-                              size: 28),
+                          : Row(mainAxisSize: MainAxisSize.min, children: [
+                              Icon(
+                                  playing
+                                      ? Icons.pause
+                                      : Icons.play_arrow,
+                                  size: 24),
+                              const SizedBox(width: 6),
+                              Text(playing ? tr('Pausa') : tr('Ascolta')),
+                            ]),
                     );
                   },
                 ),
@@ -201,7 +212,51 @@ class _RadioCardState extends State<RadioCard> {
               tr('Suona anche in background e a schermo spento.'),
               style: const TextStyle(color: Color(0xFFC9D2E8), fontSize: 13),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                IconButton(
+                  tooltip: tr('Silenzia'),
+                  onPressed: () async {
+                    await RadioPlayerService.instance.setVolume(0);
+                    if (mounted) setState(() => _volume = 0);
+                  },
+                  icon: const Icon(Icons.volume_off, color: Colors.white),
+                ),
+                Expanded(
+                  child: Semantics(
+                    label: tr('Volume radio'),
+                    value: '${(_volume * 100).round()}%',
+                    child: Slider(
+                      value: _volume,
+                      min: 0,
+                      max: 1,
+                      divisions: 20,
+                      label: '${(_volume * 100).round()}%',
+                      activeColor: const Color(0xFFF97316),
+                      onChanged: (v) {
+                        setState(() => _volume = v);
+                        RadioPlayerService.instance.setVolume(v);
+                      },
+                    ),
+                  ),
+                ),
+                IconButton(
+                  tooltip: tr('Volume massimo'),
+                  onPressed: () async {
+                    await RadioPlayerService.instance.setVolume(1);
+                    if (mounted) setState(() => _volume = 1);
+                  },
+                  icon: const Icon(Icons.volume_up, color: Colors.white),
+                ),
+                SizedBox(
+                  width: 44,
+                  child: Text('${(_volume * 100).round()}%',
+                      style: const TextStyle(color: Colors.white)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse(_siteUrl),
                   mode: LaunchMode.externalApplication),

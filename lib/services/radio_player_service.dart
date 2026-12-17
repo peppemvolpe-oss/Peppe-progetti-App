@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_locale.dart';
 
@@ -16,6 +17,26 @@ class RadioPlayerService {
 
   final AudioPlayer player = AudioPlayer();
   bool _needsReload = true;
+  double _volume = 1;
+  double get volume => _volume;
+  bool _volumeLoaded = false;
+
+  Future<double> loadVolume() async {
+    if (!_volumeLoaded) {
+      final prefs = await SharedPreferences.getInstance();
+      _volume = (prefs.getDouble('radio_volume') ?? 1).clamp(0, 1);
+      await player.setVolume(_volume);
+      _volumeLoaded = true;
+    }
+    return _volume;
+  }
+
+  Future<void> setVolume(double value) async {
+    _volume = value.clamp(0, 1);
+    await player.setVolume(_volume);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble('radio_volume', _volume);
+  }
 
   Future<void> toggle({String? track}) async {
     if (player.playing) {
@@ -26,6 +47,7 @@ class RadioPlayerService {
       return;
     }
 
+    await loadVolume();
     await _requestNotificationPermission();
     if (_needsReload) {
       await player.setAudioSource(

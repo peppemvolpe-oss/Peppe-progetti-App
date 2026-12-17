@@ -960,4 +960,9 @@ const Map<String, String> englishTranslations = {
       "Version {0} is out.\n\n{1}\n\nDownload it here, without leaving the app. At the end Android will only ask you to confirm the installation.",
   "è bloccato": "is locked",
   "◀ Sinistra": "◀ Left",
+  'Pausa': 'Pause',
+  'Ascolta': 'Listen',
+  'Silenzia': 'Mute',
+  'Volume massimo': 'Max volume',
+  'Volume radio': 'Radio volume',
 };
