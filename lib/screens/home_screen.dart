@@ -18,6 +18,7 @@ import '../services/social_service.dart';
 import '../widgets/fox_worker_animation.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/radio_card.dart';
+import 'radio_project_screen.dart';
 import '../widgets/online_now_card.dart' show InGameNowLine;
 import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
@@ -776,6 +777,19 @@ class _ProjectsPage extends StatelessWidget {
       ),
       OutlinedButton(
           onPressed: () => go(5), child: Text(tr("Proponi un'idea"))),
+      _Section(tr('Radio')),
+      _InfoCard(
+        icon: Icons.radio_outlined,
+        title: 'Titoli di Coda',
+        status: tr('In onda H24'),
+        subtitle: tr('Storie, musica e gente vera'),
+        body: tr(
+            'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie, podcast La Tana e ascolto anche in auto.'),
+        button: tr('Scopri il progetto radio'),
+        onButton: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const RadioProjectScreen()),
+        ),
+      ),
       _Section(tr('Disegni')),
       Text(
         tr('Matita, grafite e tanta pazienza. Disegno da sempre, soprattutto personaggi anime e fantasy.\n'

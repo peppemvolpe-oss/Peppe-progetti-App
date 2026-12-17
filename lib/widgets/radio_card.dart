@@ -7,12 +7,14 @@ import 'package:just_audio/just_audio.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../l10n/app_locale.dart';
+import '../screens/radio_project_screen.dart';
 import '../services/radio_player_service.dart';
 import 'radio_logo.dart';
 
 /// Sezione Radio in Home: Titoli di Coda in onda dentro l'app.
 class RadioCard extends StatefulWidget {
-  const RadioCard({super.key});
+  const RadioCard({super.key, this.showProjectButton = true});
+  final bool showProjectButton;
 
   @override
   State<RadioCard> createState() => _RadioCardState();
@@ -257,14 +259,28 @@ class _RadioCardState extends State<RadioCard> {
               ],
             ),
             const SizedBox(height: 8),
-            OutlinedButton.icon(
+            Wrap(spacing: 10, runSpacing: 10, children: [
+              if (widget.showProjectButton)
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (_) => const RadioProjectScreen()),
+                  ),
+                  style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFF2B544),
+                      foregroundColor: const Color(0xFF101A33)),
+                  icon: const Icon(Icons.radio, size: 18),
+                  label: Text(tr('Scopri il progetto radio')),
+                ),
+              OutlinedButton.icon(
               onPressed: () => launchUrl(Uri.parse(_siteUrl),
                   mode: LaunchMode.externalApplication),
               style:
                   OutlinedButton.styleFrom(foregroundColor: Colors.white),
               icon: const Icon(Icons.open_in_new, size: 18),
               label: Text(tr('Apri il sito della radio')),
-            ),
+              ),
+            ]),
           ],
         ),
       ),
