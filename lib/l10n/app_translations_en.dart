@@ -620,6 +620,16 @@ const Map<String, String> englishTranslations = {
       "For security, log in again, then try changing your password again.",
   "Personalizza il profilo": "Customize your profile",
   "Persone ({0})": "People ({0})",
+  "Una radio in Home, e un nome più semplice":
+      "A radio on Home, and a simpler name",
+  "Oggi Fox'n Games ha una voce in più: in Home trovate la sezione di Titoli di Coda, la mia radio.":
+      "Today Fox'n Games has one more voice: on Home you'll find the Titoli di Coda section, my radio.",
+  "Oggi Fox'n Games ha una voce in più. In Home trovate la sezione di Titoli di Coda, la mia radio: si ascolta da lì, con calma, mentre il resto dell'app resta a portata di mano.":
+      "Today Fox'n Games has one more voice. On Home you'll find the Titoli di Coda section, my radio: you can listen to it right there, at your own pace, while the rest of the app stays within reach.",
+  "E poi una piccola cosa che mi piace molto: su Instagram ora sono semplicemente @foxngames. Nome più pulito, stesso progetto.":
+      "And then a small thing I really like: on Instagram I'm now simply @foxngames. A cleaner name, the same project.",
+  "Il resto lo scoprite dentro, come sempre.\n— Peppe":
+      "The rest you'll discover inside, as always.\n— Peppe",
   "Fox'n Games anche dal browser": "Fox'n Games in the browser too",
   "Da oggi Fox'n Games si apre anche dal browser, per chi ha iPhone o sta al computer.":
       "From today Fox'n Games also opens in the browser, for iPhone and computer users.",

@@ -47,9 +47,9 @@ void main() {
   setUpAll(_loadRoboto);
 
   test('blog senza progetti rimossi, ultimo post coerente', () {
-    expect(blogPosts.length, 10);
-    expect(blogPosts.first.slug, 'foxn-games-anche-dal-browser');
-    expect(blogPosts.first.date, '2026-12-16');
+    expect(blogPosts.length, 11);
+    expect(blogPosts.first.slug, 'una-radio-in-home');
+    expect(blogPosts.first.date, '2026-12-17');
     for (final post in blogPosts) {
       final text = '${post.slug} ${post.title} ${post.excerpt} '
           '${post.body.join(' ')}';

@@ -18,6 +18,19 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "una-radio-in-home",
+    date: "2026-12-17",
+    category: "App",
+    title: "Una radio in Home, e un nome più semplice",
+    excerpt:
+        "Oggi Fox'n Games ha una voce in più: in Home trovate la sezione di Titoli di Coda, la mia radio.",
+    body: [
+      "Oggi Fox'n Games ha una voce in più. In Home trovate la sezione di Titoli di Coda, la mia radio: si ascolta da lì, con calma, mentre il resto dell'app resta a portata di mano.",
+      "E poi una piccola cosa che mi piace molto: su Instagram ora sono semplicemente @foxngames. Nome più pulito, stesso progetto.",
+      "Il resto lo scoprite dentro, come sempre.\n— Peppe",
+    ],
+  ),
+  BlogPost(
     slug: "foxn-games-anche-dal-browser",
     date: "2026-12-16",
     category: "App",
