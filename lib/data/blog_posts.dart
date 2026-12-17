@@ -50,7 +50,7 @@ const List<BlogPost> blogPosts = [
         "Ho sistemato qualche dettaglio e dato più spazio alla volpe. Il resto scoprilo usando l'app.",
     body: [
       "Oggi ho fatto un po' di manutenzione: un collegamento che non portava da nessuna parte adesso porta nel posto giusto, e qualche passaggio è diventato più piacevole da guardare.",
-      "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. E da oggi tutto questo ha anche un nome nuovo: Fox'n Games. Anche la pagina Instagram si è aggiornata: ora è @fox_store_new.",
+      "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. E da oggi tutto questo ha anche un nome nuovo: Fox'n Games. Anche la pagina Instagram si è aggiornata: ora è @foxngames.",
     ],
   ),
   BlogPost(
@@ -74,7 +74,7 @@ const List<BlogPost> blogPosts = [
         "Ho fatto pulizia nell'hub: restano i tre giochi di scacchi, il sito dei miei progetti, i disegni e la pagina Instagram. Solo cose finite, che puoi aprire e provare subito.",
     body: [
       "Oggi ho riordinato l'hub. Voglio che qui dentro ci sia solo quello che è pronto davvero: cose finite, che puoi aprire e usare subito, senza pagine «in costruzione» e senza progetti a metà.",
-      "Restano i tre giochi di scacchi — classici, Multigiocatore e SCACCHIO — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @fox_store_new. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.",
+      "Restano i tre giochi di scacchi — classici, Multigiocatore e SCACCHIO — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @foxngames. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.",
       "Quando un progetto nuovo sarà pronto, entrerà qui e lo racconterò in questo blog. Fino ad allora, quello che vedi è quello che c'è: poco, ma tutto funzionante.",
     ],
   ),
@@ -82,11 +82,11 @@ const List<BlogPost> blogPosts = [
     slug: "un-contenuto-al-giorno",
     date: "2026-12-12",
     category: "Progetti",
-    title: "@fox_store_new: un contenuto al giorno",
+    title: "@foxngames: un contenuto al giorno",
     excerpt:
         "Sulla pagina Instagram dei progetti pubblico un reel o un post al giorno, con le interfacce vere dei giochi e dei siti. Solo testo e immagini, niente voce parlante.",
     body: [
-      "I progetti li racconto anche su Instagram, sulla pagina @fox_store_new. L'idea è semplice: un reel o un post al giorno, per mostrare cosa sto facendo mentre lo faccio.",
+      "I progetti li racconto anche su Instagram, sulla pagina @foxngames. L'idea è semplice: un reel o un post al giorno, per mostrare cosa sto facendo mentre lo faccio.",
       "Nei contenuti faccio vedere le interfacce vere dei giochi e dei siti, non pubblicità generica: così si capisce subito come funzionano. Niente voce parlante, solo testo e immagini, con una musichetta di sottofondo.",
       "Se vuoi seguire le novità giorno per giorno, la pagina è linkata nella sezione Progetti. E se hai un'idea per un gioco, un'app o un sito, scrivimela dal modulo delle idee: la leggo io.",
     ],

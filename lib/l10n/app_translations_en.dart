@@ -23,7 +23,7 @@ const Map<String, String> englishTranslations = {
   " (Bot)": " (Bot)",
   " (Tu)": " (You)",
   " — Scacco!": " — Check!",
-  "@fox_store_new: un contenuto al giorno": "@fox_store_new: one post a day",
+  "@foxngames: un contenuto al giorno": "@foxngames: one post a day",
   "Abbandona": "Resign",
   "Abbandonare la partita?": "Resign the game?",
   "Accedi": "Log in",
@@ -338,8 +338,8 @@ const Map<String, String> englishTranslations = {
   "I messaggi della chat comune li vedono tutti gli utenti loggati, con il tuo nickname: non scrivere dati personali tuoi o di altre persone. Puoi cancellare i tuoi messaggi; io, come amministratore, posso cancellare messaggi per moderare la chat. Gli inviti a giocare mostrano agli invitati solo il tuo nickname e il gioco scelto.":
       "All logged-in users can see the shared chat messages, with your nickname: don't write personal data about yourself or other people. You can delete your messages; I, as administrator, can delete messages to moderate the chat. Game invitations only show the invited users your nickname and the chosen game.",
   "I miei giochi": "My games",
-  "I progetti li racconto anche su Instagram, sulla pagina @fox_store_new. L'idea è semplice: un reel o un post al giorno, per mostrare cosa sto facendo mentre lo faccio.":
-      "I also talk about my projects on Instagram, on the @fox_store_new page. The idea is simple: a reel or a post a day, to show what I'm doing while I do it.",
+  "I progetti li racconto anche su Instagram, sulla pagina @foxngames. L'idea è semplice: un reel o un post al giorno, per mostrare cosa sto facendo mentre lo faccio.":
+      "I also talk about my projects on Instagram, on the @foxngames page. The idea is simple: a reel or a post a day, to show what I'm doing while I do it.",
   "I tuoi diritti": "Your rights",
   "Idea": "Idea",
   "Idea inviata, grazie {0}! La leggo appena posso.":
@@ -440,8 +440,8 @@ const Map<String, String> englishTranslations = {
   "La volpe sta preparando la stanza contro il Bot.":
       "The fox is preparing the room against the Bot.",
   "La volpe è il mio simbolo.": "The fox is my symbol.",
-  "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. E da oggi tutto questo ha anche un nome nuovo: Fox'n Games. Anche la pagina Instagram si è aggiornata: ora è @fox_store_new.":
-      "Meanwhile, the fox has started showing up more often while it gets things ready. And from today all of this also has a new name: Fox'n Games. The Instagram page has been updated too: it's now @fox_store_new.",
+  "La volpe, intanto, ha iniziato a farsi vedere più spesso mentre prepara le cose. E da oggi tutto questo ha anche un nome nuovo: Fox'n Games. Anche la pagina Instagram si è aggiornata: ora è @foxngames.":
+      "Meanwhile, the fox has started showing up more often while it gets things ready. And from today all of this also has a new name: Fox'n Games. The Instagram page has been updated too: it's now @foxngames.",
   "Le due nuove password non coincidono.": "The two new passwords don't match.",
   "Leggi gli ultimi post": "Read the latest posts",
   "Leggi il blog": "Read the blog",
@@ -613,8 +613,8 @@ const Map<String, String> englishTranslations = {
       "Nobody's here yet. As soon as someone joins, you'll see them here and can invite them to play.",
   "Per ora non c'è nessuno: appena qualcuno entra, lo vedi qui.":
       "Nobody's here yet: as soon as someone joins, you'll see them here.",
-  "Per qualsiasi domanda sulla privacy scrivimi su Instagram @fox_store_new oppure usa il modulo Proponi un'idea.":
-      "For any privacy question, write to me on Instagram @fox_store_new or use the Suggest an idea form.",
+  "Per qualsiasi domanda sulla privacy scrivimi su Instagram @foxngames oppure usa il modulo Proponi un'idea.":
+      "For any privacy question, write to me on Instagram @foxngames or use the Suggest an idea form.",
   "Per quanto tempo": "For how long",
   "Per sicurezza accedi di nuovo, poi riprova a cambiare la password.":
       "For security, log in again, then try changing your password again.",
@@ -652,8 +652,8 @@ const Map<String, String> englishTranslations = {
   "Proprietario della stanza": "Room owner",
   "Prossimo · aggiunto da {0}": "Next · added by {0}",
   "Puoi abbandonare solo al tuo turno.": "You can only resign on your turn.",
-  "Puoi chiedermi di vedere, correggere o cancellare i tuoi dati scrivendomi su Instagram @fox_store_new oppure con il modulo Proponi un'idea. Se hai un account, qui sotto puoi cancellare da solo dati e account. Le idee inviate senza account non sono collegate a te in automatico: per cancellarle scrivimi indicando nome e titolo dell'idea.":
-      "You can ask me to see, correct or delete your data by writing to me on Instagram @fox_store_new or through the Suggest an idea form. If you have an account, below you can delete your data and account yourself. Ideas sent without an account aren't automatically linked to you: to delete them, write to me with the name and title of the idea.",
+  "Puoi chiedermi di vedere, correggere o cancellare i tuoi dati scrivendomi su Instagram @foxngames oppure con il modulo Proponi un'idea. Se hai un account, qui sotto puoi cancellare da solo dati e account. Le idee inviate senza account non sono collegate a te in automatico: per cancellarle scrivimi indicando nome e titolo dell'idea.":
+      "You can ask me to see, correct or delete your data by writing to me on Instagram @foxngames or through the Suggest an idea form. If you have an account, below you can delete your data and account yourself. Ideas sent without an account aren't automatically linked to you: to delete them, write to me with the name and title of the idea.",
   "Puoi giocare online e i progressi si sincronizzano con questo account.":
       "You can play online and your progress syncs with this account.",
   "Quali dati uso e come cancellare account e dati":
@@ -685,8 +685,8 @@ const Map<String, String> englishTranslations = {
       "Sign-up failed. Check your connection.",
   "Resta connesso e ricorda la tua email. La password la ricorda il telefono.":
       "Stay signed in and remember your email. Your phone remembers the password.",
-  "Restano i tre giochi di scacchi — classici, Multigiocatore e SCACCHIO — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @fox_store_new. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.":
-      "What remains is the three chess games — Classic, Multiplayer and SCACCHIO — plus my projects website, the drawings on @peppefoxx_drawings and the @fox_store_new page. Everything else is out, including the old blog posts about projects that are no longer here.",
+  "Restano i tre giochi di scacchi — classici, Multigiocatore e SCACCHIO — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @foxngames. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.":
+      "What remains is the three chess games — Classic, Multiplayer and SCACCHIO — plus my projects website, the drawings on @peppefoxx_drawings and the @foxngames page. Everything else is out, including the old blog posts about projects that are no longer here.",
   "Ricerca non disponibile, incolla il link qui sotto.":
       "Search unavailable, paste the link below.",
   "Ricordami": "Remember me",

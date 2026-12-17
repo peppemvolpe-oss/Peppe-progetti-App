@@ -630,7 +630,7 @@ class _HomePage extends StatelessWidget {
             onPressed: () => go(5), child: Text(tr("Hai un'idea per me?"))),
         OutlinedButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/fox_store_new/'),
+              _open(context, 'https://www.instagram.com/foxngames/'),
           child: Text(tr('Instagram dei progetti')),
         ),
       ]),
@@ -639,8 +639,8 @@ class _HomePage extends StatelessWidget {
       Wrap(spacing: 14, children: [
         TextButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/fox_store_new/'),
-          child: const Text('@fox_store_new'),
+              _open(context, 'https://www.instagram.com/foxngames/'),
+          child: const Text('@foxngames'),
         ),
         TextButton(
           onPressed: () =>
@@ -819,7 +819,7 @@ class _ProjectsPage extends StatelessWidget {
       const SizedBox(height: 12),
       _InfoCard(
         icon: Icons.photo_camera_outlined,
-        title: '@fox_store_new',
+        title: '@foxngames',
         status: tr('Aggiornata'),
         subtitle: tr('La pagina Instagram dei progetti'),
         body: tr(
@@ -831,7 +831,7 @@ class _ProjectsPage extends StatelessWidget {
         ],
         button: tr('Segui la pagina'),
         onButton: () =>
-            _open(context, 'https://www.instagram.com/fox_store_new/'),
+            _open(context, 'https://www.instagram.com/foxngames/'),
       ),
     ]);
   }
@@ -1113,7 +1113,7 @@ class _IdeaPageState extends State<_IdeaPage> {
       Wrap(spacing: 8, children: [
         OutlinedButton(
           onPressed: () =>
-              _open(context, 'https://www.instagram.com/fox_store_new/'),
+              _open(context, 'https://www.instagram.com/foxngames/'),
           child: Text(tr('Scrivimi su Instagram')),
         ),
       ]),

@@ -180,7 +180,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           _H(tr('I tuoi diritti')),
           _P(
             tr('Puoi chiedermi di vedere, correggere o cancellare i tuoi '
-                'dati scrivendomi su Instagram @fox_store_new oppure '
+                'dati scrivendomi su Instagram @foxngames oppure '
                 'con il modulo Proponi un\'idea. Se hai un account, qui '
                 'sotto puoi cancellare da solo dati e account. Le idee '
                 'inviate senza account non sono collegate a te in '
@@ -190,7 +190,7 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
           _H(tr('Contatto')),
           _P(
             tr('Per qualsiasi domanda sulla privacy scrivimi su '
-                'Instagram @fox_store_new oppure usa il modulo '
+                'Instagram @foxngames oppure usa il modulo '
                 'Proponi un\'idea.'),
           ),
           const SizedBox(height: 20),
