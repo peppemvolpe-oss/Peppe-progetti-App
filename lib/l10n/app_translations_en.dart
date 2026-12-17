@@ -5,6 +5,20 @@
 /// codici). I testi scritti dagli utenti (chat, nickname, idee,
 /// titoli dei video) non passano mai da qui.
 const Map<String, String> englishTranslations = {
+  "Radio": "Radio",
+  "Storie, musica e gente vera": "Stories, music and real people",
+  "In onda ora": "On air now",
+  "In onda: {0}": "Now playing: {0}",
+  "{0} in ascolto": "{0} listening",
+  "Apri il sito della radio": "Open the radio website",
+  "Radio non raggiungibile, riprova.": "Radio unreachable, try again.",
+  "Suona anche in background e a schermo spento.":
+      "Keeps playing in the background and with the screen off.",
+  "Mattina · Jazz e Blues": "Morning · Jazz and Blues",
+  "Pomeriggio · Funk, Reggae e Dub": "Afternoon · Funk, Reggae and Dub",
+  "Tramonto · Giapponese e Classica": "Sunset · Japanese and Classical",
+  "Sera · Hip Hop, Rap e Drum and Bass": "Evening · Hip Hop, Rap and Drum and Bass",
+  "Notte · Rock e Metal": "Night · Rock and Metal",
   " (Amministratore)": " (Administrator)",
   " (Bot)": " (Bot)",
   " (Tu)": " (You)",

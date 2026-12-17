@@ -17,6 +17,7 @@ import '../services/public_profile_service.dart';
 import '../services/social_service.dart';
 import '../widgets/fox_worker_animation.dart';
 import '../widgets/profile_avatar.dart';
+import '../widgets/radio_card.dart';
 import '../widgets/online_now_card.dart' show InGameNowLine;
 import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
@@ -581,6 +582,8 @@ class _HomePage extends StatelessWidget {
           ),
         ),
       ),
+      _Section(tr('Radio')),
+      const RadioCard(),
       _Section(tr('Da dove vuoi partire?')),
       _InfoCard(
         icon: Icons.sports_esports_outlined,

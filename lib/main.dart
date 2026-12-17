@@ -1,6 +1,8 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'firebase_options.dart';
 import 'screens/auth_screen.dart';
 import 'screens/classic_game_screen.dart';
@@ -36,6 +38,23 @@ Future<void> main() async {
         ),
       );
   await AppLocale.init();
+  // Radio in background e a schermo spento. Sul web il player
+  // funziona normalmente, senza servizio in background.
+  if (!kIsWeb) {
+    try {
+      await JustAudioBackground.init(
+        androidNotificationChannelId:
+            'com.peppemvolpe.progetti.channel.radio',
+        androidNotificationChannelName: 'Titoli di Coda',
+        androidNotificationOngoing: true,
+        androidStopForegroundOnPause: true,
+        androidNotificationIcon: 'mipmap/ic_launcher',
+      );
+    } catch (_) {
+      // Se il servizio non parte, l'app resta usabile e la radio
+      // suona finché l'app è aperta.
+    }
+  }
   await ProgressService.instance.init();
   // Il servizio online è facoltativo: se non parte, l'app
   // funziona in locale e la diagnostica conserva il codice errore.
