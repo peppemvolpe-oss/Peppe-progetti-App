@@ -35,9 +35,9 @@ class RadioProjectScreen extends StatelessWidget {
           _slot('19:00 – 23:00', tr('Sera · Hip Hop, Rap e Drum and Bass')),
           _slot('23:00 – 06:00', tr('Notte · Rock e Metal')),
           const SizedBox(height: 18),
-          _title(context, tr('In auto e in background')),
+          _title(context, tr('Ascolto in background')),
           Text(
-            tr('La radio suona anche in auto, collegando il telefono alla macchina, e continua in background e a schermo spento: premi play, metti il telefono in tasca e ascolta.'),
+            tr('La radio continua in background e a schermo spento: premi play, metti il telefono in tasca e ascolta.'),
             style: const TextStyle(height: 1.5),
           ),
           const SizedBox(height: 18),

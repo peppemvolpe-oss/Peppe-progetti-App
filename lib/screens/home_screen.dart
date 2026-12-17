@@ -784,7 +784,7 @@ class _ProjectsPage extends StatelessWidget {
         status: tr('In onda H24'),
         subtitle: tr('Storie, musica e gente vera'),
         body: tr(
-            'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie, podcast La Tana e ascolto anche in auto.'),
+            'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie e podcast La Tana.'),
         button: tr('Scopri il progetto radio'),
         onButton: () => Navigator.of(context).push(
           MaterialPageRoute(builder: (_) => const RadioProjectScreen()),
