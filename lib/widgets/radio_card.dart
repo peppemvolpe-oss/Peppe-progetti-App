@@ -11,7 +11,7 @@ import '../screens/radio_project_screen.dart';
 import '../services/radio_player_service.dart';
 import 'radio_logo.dart';
 
-/// Sezione Radio in Home: Titoli di Coda in onda dentro l'app.
+/// Sezione Radio in Home: Fox Radio in onda dentro l'app.
 class RadioCard extends StatefulWidget {
   const RadioCard({super.key, this.showProjectButton = true});
   final bool showProjectButton;
@@ -103,14 +103,16 @@ class _RadioCardState extends State<RadioCard> {
 
     final summer =
         nowUtc.isAfter(lastSunday(3)) && nowUtc.isBefore(lastSunday(10));
-    final hour = nowUtc.add(Duration(hours: summer ? 2 : 1)).hour;
+    final rome = nowUtc.add(Duration(hours: summer ? 2 : 1));
+    final hour = rome.hour;
+    final minute = rome.minute;
     if (hour >= 6 && hour < 10) return tr('Mattina · Jazz e Blues');
-    if (hour >= 10 && hour < 15) return tr('Pomeriggio · Funk, Reggae e Dub');
-    if (hour >= 15 && hour < 19) {
-      return tr('Tramonto · Giapponese e Classica');
+    if (hour >= 10 && hour < 18) return tr('Pomeriggio · Funk, Reggae e Dub');
+    if (hour >= 18 && (hour < 19 || (hour == 19 && minute < 30))) {
+      return tr('Solo Peppe · Le mie canzoni');
     }
     if (hour >= 19 && hour < 23) {
-      return tr('Sera · Hip Hop, Rap e Drum and Bass');
+      return tr('Trap Dark · Trap e Phonk');
     }
     return tr('Notte · Rock e Metal');
   }
@@ -147,7 +149,7 @@ class _RadioCardState extends State<RadioCard> {
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 1.2)),
-                      const Text('Titoli di Coda',
+                      const Text('Fox Radio',
                           style: TextStyle(
                               color: Colors.white,
                               fontSize: 22,

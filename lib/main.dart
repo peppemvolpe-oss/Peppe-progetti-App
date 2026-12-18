@@ -45,7 +45,7 @@ Future<void> main() async {
       await JustAudioBackground.init(
         androidNotificationChannelId:
             'com.peppemvolpe.progetti.channel.radio',
-        androidNotificationChannelName: 'Titoli di Coda',
+        androidNotificationChannelName: 'Fox Radio',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
         androidNotificationIcon: 'mipmap/ic_launcher',

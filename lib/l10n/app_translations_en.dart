@@ -16,8 +16,8 @@ const Map<String, String> englishTranslations = {
       "Keeps playing in the background and with the screen off.",
   "Mattina · Jazz e Blues": "Morning · Jazz and Blues",
   "Pomeriggio · Funk, Reggae e Dub": "Afternoon · Funk, Reggae and Dub",
-  "Tramonto · Giapponese e Classica": "Sunset · Japanese and Classical",
-  "Sera · Hip Hop, Rap e Drum and Bass": "Evening · Hip Hop, Rap and Drum and Bass",
+  "Solo Peppe · Le mie canzoni": "Solo Peppe · My songs",
+  "Trap Dark · Trap e Phonk": "Trap Dark · Trap and Phonk",
   "Notte · Rock e Metal": "Night · Rock and Metal",
   " (Amministratore)": " (Administrator)",
   " (Bot)": " (Bot)",
@@ -622,10 +622,10 @@ const Map<String, String> englishTranslations = {
   "Persone ({0})": "People ({0})",
   "Una radio in Home, e un nome più semplice":
       "A radio on Home, and a simpler name",
-  "Oggi Fox'n Games ha una voce in più: in Home trovate la sezione di Titoli di Coda, la mia radio.":
-      "Today Fox'n Games has one more voice: on Home you'll find the Titoli di Coda section, my radio.",
-  "Oggi Fox'n Games ha una voce in più. In Home trovate la sezione di Titoli di Coda, la mia radio: si ascolta da lì, con calma, mentre il resto dell'app resta a portata di mano.":
-      "Today Fox'n Games has one more voice. On Home you'll find the Titoli di Coda section, my radio: you can listen to it right there, at your own pace, while the rest of the app stays within reach.",
+  "Oggi Fox'n Games ha una voce in più: in Home trovate la sezione di Fox Radio, la mia radio.":
+      "Today Fox'n Games has one more voice: on Home you'll find the Fox Radio section, my radio.",
+  "Oggi Fox'n Games ha una voce in più. In Home trovate la sezione di Fox Radio, la mia radio: si ascolta da lì, con calma, mentre il resto dell'app resta a portata di mano.":
+      "Today Fox'n Games has one more voice. On Home you'll find the Fox Radio section, my radio: you can listen to it right there, at your own pace, while the rest of the app stays within reach.",
   "E poi una piccola cosa che mi piace molto: su Instagram ora sono semplicemente @foxngames. Nome più pulito, stesso progetto.":
       "And then a small thing I really like: on Instagram I'm now simply @foxngames. A cleaner name, the same project.",
   "Il resto lo scoprite dentro, come sempre.\n— Peppe":
@@ -982,8 +982,8 @@ const Map<String, String> englishTranslations = {
   'Ascolto in background': 'Background listening',
   'Il podcast La Tana': 'The La Tana podcast',
   'Scrivimi': 'Write to me',
-  'Titoli di Coda è la radio online che ho creato a Grotte, in Sicilia: suona tutto il giorno, tutti i giorni, con musica per lo più strumentale divisa in fasce orarie. Storie, musica e gente vera.': 'Titoli di Coda is the online radio I created in Grotte, Sicily: it plays all day, every day, with mostly instrumental music in time slots. Stories, music and real people.',
+  'Fox Radio è la radio online che ho creato a Grotte, in Sicilia: suona tutto il giorno, tutti i giorni, con musica per lo più strumentale divisa in fasce orarie. Storie, musica e gente vera.': 'Fox Radio is the online radio I created in Grotte, Sicily: it plays all day, every day, with mostly instrumental music in time slots. Stories, music and real people.',
   'La radio continua in background e a schermo spento: premi play, metti il telefono in tasca e ascolta.': 'The radio keeps playing in the background with the screen off: press play, pocket your phone and listen.',
-  'Dentro Titoli di Coda c’è anche La Tana, il podcast di storie, paese, giovani, giochi e gente vera. Le nuove puntate arrivano sul sito della radio.': 'Titoli di Coda also hosts La Tana, the podcast about stories, village life, young people, games and real people. New episodes arrive on the radio website.',
+  'Dentro Fox Radio c’è anche La Tana, il podcast di storie, paese, giovani, giochi e gente vera. Le nuove puntate arrivano sul sito della radio.': 'Fox Radio also hosts La Tana, the podcast about stories, village life, young people, games and real people. New episodes arrive on the radio website.',
   'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie e podcast La Tana.': 'My online radio from Grotte: mostly instrumental music in five time slots and the La Tana podcast.',
 };

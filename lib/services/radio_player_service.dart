@@ -40,9 +40,11 @@ class RadioPlayerService {
 
   Future<void> toggle({String? track}) async {
     if (player.playing) {
-      await player.pause();
-      // Alla ripresa si ricarica lo stream: si torna subito in diretta
-      // e la notifica mostra il brano corrente.
+      // Stop, non pausa: la connessione allo stream si chiude davvero,
+      // così Icecast smette di contarci tra gli ascoltatori. Con la
+      // sola pausa la connessione restava aperta e alla ripresa se ne
+      // apriva una seconda: un ascoltatore contato doppio.
+      await player.stop();
       _needsReload = true;
       return;
     }
@@ -55,12 +57,12 @@ class RadioPlayerService {
           Uri.parse(_streamUrl),
           tag: MediaItem(
             id: _streamUrl,
-            title: 'Titoli di Coda',
+            title: 'Fox Radio',
             album: "Fox'n Games",
             artist: (track == null || track.isEmpty)
                 ? tr('Storie, musica e gente vera')
                 : track,
-            displayTitle: 'Titoli di Coda',
+            displayTitle: 'Fox Radio',
             displaySubtitle: tr('Storie, musica e gente vera'),
           ),
         ),

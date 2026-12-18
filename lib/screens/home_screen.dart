@@ -780,7 +780,7 @@ class _ProjectsPage extends StatelessWidget {
       _Section(tr('Radio')),
       _InfoCard(
         icon: Icons.radio_outlined,
-        title: 'Titoli di Coda',
+        title: 'Fox Radio',
         status: tr('In onda H24'),
         subtitle: tr('Storie, musica e gente vera'),
         body: tr(
