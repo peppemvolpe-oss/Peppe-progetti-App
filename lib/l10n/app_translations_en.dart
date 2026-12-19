@@ -167,6 +167,8 @@ const Map<String, String> englishTranslations = {
       "Fill in name, title and description, then try again.",
   "Condividi il codice nella chat con gli amici: lo inseriscono in \"Stanze video\" ed entrano. Il link porta al sito, il codice si mette in app.":
       "Share the code in the chat with your friends: they enter it in \"Video rooms\" and join. The link goes to the website, the code goes in the app.",
+  "Con la versione 1.0.39 ho anche sistemato un piccolo conteggio degli ascoltatori quando mettete in pausa. Roba da dietro le quinte, ma mi piace che le cose funzionino bene.":
+      "With version 1.0.39 I also fixed a small listener count when you pause. Behind-the-scenes stuff, but I like things to work well.",
   "Condividilo con gli altri giocatori": "Share it with the other players",
   "Connessione non disponibile: riprova tra poco, oppure scrivimi su Instagram.":
       "Connection unavailable: try again soon, or write to me on Instagram.",
@@ -405,6 +407,11 @@ const Map<String, String> englishTranslations = {
   "La mia idea: gli scacchi da 3 a 6 giocatori":
       "My idea: chess for 3 to 6 players",
   "La mia variante degli scacchi": "My chess variant",
+  "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio.":
+      "The radio inside Fox'n Games has found its definitive name: Fox Radio.",
+  "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio. Nuovo logo, fasce orarie aggiornate e la stessa idea di sempre: musica scelta con calma, da ascoltare mentre fate altro.":
+      "The radio inside Fox'n Games has found its definitive name: Fox Radio. A new logo, updated time slots and the same idea as always: music chosen calmly, to listen to while you do other things.",
+  "La radio ha un nome: Fox Radio": "The radio has a name: Fox Radio",
   "La nuova password deve avere almeno 6 caratteri.":
       "The new password must be at least 6 characters long.",
   "La nuova password deve essere diversa da quella attuale.":

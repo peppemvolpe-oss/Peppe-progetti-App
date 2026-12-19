@@ -47,9 +47,9 @@ void main() {
   setUpAll(_loadRoboto);
 
   test('blog senza progetti rimossi, ultimo post coerente', () {
-    expect(blogPosts.length, 11);
-    expect(blogPosts.first.slug, 'una-radio-in-home');
-    expect(blogPosts.first.date, '2026-12-17');
+    expect(blogPosts.length, 12);
+    expect(blogPosts.first.slug, 'la-radio-ha-un-nome-fox-radio');
+    expect(blogPosts.first.date, '2026-12-18');
     for (final post in blogPosts) {
       final text = '${post.slug} ${post.title} ${post.excerpt} '
           '${post.body.join(' ')}';

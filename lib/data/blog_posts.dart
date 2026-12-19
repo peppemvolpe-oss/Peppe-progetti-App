@@ -18,6 +18,19 @@ class BlogPost {
 
 const List<BlogPost> blogPosts = [
   BlogPost(
+    slug: "la-radio-ha-un-nome-fox-radio",
+    date: "2026-12-18",
+    category: "App",
+    title: "La radio ha un nome: Fox Radio",
+    excerpt:
+        "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio.",
+    body: [
+      "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio. Nuovo logo, fasce orarie aggiornate e la stessa idea di sempre: musica scelta con calma, da ascoltare mentre fate altro.",
+      "Con la versione 1.0.39 ho anche sistemato un piccolo conteggio degli ascoltatori quando mettete in pausa. Roba da dietro le quinte, ma mi piace che le cose funzionino bene.",
+      "Il resto lo scoprite dentro, come sempre.\n— Peppe",
+    ],
+  ),
+  BlogPost(
     slug: "una-radio-in-home",
     date: "2026-12-17",
     category: "App",

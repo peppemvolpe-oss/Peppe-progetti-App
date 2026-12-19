@@ -28,6 +28,7 @@ class _RadioCardState extends State<RadioCard> {
   AudioPlayer get _player => RadioPlayerService.instance.player;
   Timer? _timer;
   bool _busy = false;
+  bool _refreshing = false;
   String? _track;
   int? _listeners;
   double _volume = 1;
@@ -39,8 +40,8 @@ class _RadioCardState extends State<RadioCard> {
     RadioPlayerService.instance.loadVolume().then((v) {
       if (mounted) setState(() => _volume = v);
     });
-    _timer = Timer.periodic(
-        const Duration(seconds: 20), (_) => _refreshStatus());
+    _timer =
+        Timer.periodic(const Duration(seconds: 2), (_) => _refreshStatus());
   }
 
   @override
@@ -52,6 +53,8 @@ class _RadioCardState extends State<RadioCard> {
   }
 
   Future<void> _refreshStatus() async {
+    if (_refreshing) return;
+    _refreshing = true;
     try {
       final response = await http
           .get(Uri.parse(_statusUrl))
@@ -70,6 +73,8 @@ class _RadioCardState extends State<RadioCard> {
       });
     } catch (_) {
       // Senza metadati la radio resta ascoltatile.
+    } finally {
+      _refreshing = false;
     }
   }
 
