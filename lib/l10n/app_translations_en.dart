@@ -53,11 +53,6 @@ const Map<String, String> englishTranslations = {
   "Account, profilo, stanze e idee stanno su Firebase, servizio di Google, con database in Europa. Google tratta questi dati come fornitore tecnico per far funzionare accesso, sincronizzazione e partite online. I dati locali restano sul tuo telefono.":
       "Accounts, profiles, rooms and ideas are on Firebase, a Google service, with a database in Europe. Google processes this data as a technical provider to make login, syncing and online games work. Local data stays on your phone.",
   "Account: non serve": "Account: not needed",
-  "Account: sì, lo stesso del Multigiocatore":
-      "Account: yes, the same as Multiplayer",
-  "Account: sì, lo stesso di SCACCHIO": "Account: yes, the same as SCACCHIO",
-  "Adesso è diviso in sezioni. In Giochi ci sono i tre giochi di scacchi, ognuno con scritto cos'è e come si gioca. In Progetti ci sono il sito dei miei progetti e i disegni. E poi c'è questo blog, dove scrivo cosa sto facendo quando succede davvero.":
-      "Now it's divided into sections. In Games there are the three chess games, each with a description of what it is and how to play. In Projects there are my projects website and the drawings. And then there's this blog, where I write what I'm doing when it really happens.",
   "Aggiorna ora": "Update now",
   "Aggiornamenti veri, scritti quando succede qualcosa: una funzione nuova, un progetto che parte, un disegno finito.":
       "Real updates, written when something happens: a new feature, a project starting, a finished drawing.",
@@ -65,8 +60,6 @@ const Map<String, String> englishTranslations = {
   "Aggiornata": "Updated",
   "Aggiungi": "Add",
   "Aggiungi video: incolla un link YouTube": "Add video: paste a YouTube link",
-  "Al tuo turno puoi spostare invece di muovere un pezzo.":
-      "On your turn you can shift instead of moving a piece.",
   "Alfiere": "Bishop",
   "Altro": "Other",
   "Amministratore": "Administrator",
@@ -153,8 +146,6 @@ const Map<String, String> englishTranslations = {
   "Colore dell'app": "App color",
   "Colore profilo": "Profile color",
   "Come si gioca": "How to play",
-  "Come si gioca: accedi, crea una stanza o entra con un codice":
-      "How to play: log in, create a room or join with a code",
   "Come si gioca: crea una stanza e condividi il codice con gli amici":
       "How to play: create a room and share the code with friends",
   "Come si gioca: scacchiera 12x12, un esercito a testa con Re, Regina, Torre, Alfiere, Cavallo e 4 Pedoni. Niente arrocco. Il pedone che arriva al bordo diventa Regina. Il Re si cattura davvero: chi lo perde esce con tutto l'esercito. Vince l'ultimo giocatore vivo. Lo scacco è solo un avviso.":
@@ -214,7 +205,6 @@ const Map<String, String> englishTranslations = {
       "Data deleted, but account not closed ({0}): log in again and try again, or write to me.",
   "Dati cancellati, ma chiusura account non riuscita: accedi di nuovo e riprova, oppure scrivimi.":
       "Data deleted, but closing the account failed: log in again and try again, or write to me.",
-  "Destra ▶": "Right ▶",
   "Diagnostica online": "Online diagnostics",
   "Difficile": "Hard",
   "Disegni": "Drawings",
@@ -225,8 +215,6 @@ const Map<String, String> englishTranslations = {
   "Download in corso…": "Downloading…",
   "Download o verifica non riusciti. Controlla connessione e spazio libero, poi riprova.":
       "Download or verification failed. Check your connection and free space, then try again.",
-  "Due funzioni nuove in SCACCHIO: puoi abbandonare una partita persa senza aspettare il matto, e impostare la mossa mentre tocca all'avversario.":
-      "Two new features in SCACCHIO: you can resign a lost game without waiting for checkmate, and set your move while it's your opponent's turn.",
   "Due giocatori": "Two players",
   "Elimina": "Delete",
   "Elimina account": "Delete account",
@@ -246,7 +234,6 @@ const Map<String, String> englishTranslations = {
   "Entra in una stanza": "Join a room",
   "Entra nell'area comune": "Enter the shared area",
   "Entra nella stanza": "Join the room",
-  "Es. Cerco sfidanti a SCACCHIO": "E.g. Looking for SCACCHIO challengers",
   "Es. K7Q2XA": "E.g. K7Q2XA",
   "Es. K7QX2M": "E.g. K7QX2M",
   "Esci": "Log out",
@@ -278,8 +265,6 @@ const Map<String, String> englishTranslations = {
   "Gestione stanza": "Room management",
   "Gestisci account: password ed eliminazione":
       "Manage account: password and deletion",
-  "Gioca a Scacchi classici, a SCACCHIO e a Scacchi Multigiocatore, da solo, con gli amici sullo stesso telefono o online. Scopri i progetti e i disegni, e personalizza l'app come piace a te.":
-      "Play Classic chess, SCACCHIO and Multiplayer Chess, alone, with friends on the same phone or online. Discover the projects and drawings, and customize the app the way you like it.",
   "Gioca contro il Bot": "Play against the Bot",
   "Gioca in locale": "Play locally",
   "Gioca ora": "Play now",
@@ -290,15 +275,12 @@ const Map<String, String> englishTranslations = {
   "Giocatore {0}": "Player {0}",
   "Giocatori": "Players",
   "Giocatori: 1–2": "Players: 1–2",
-  "Giocatori: 2, o allenamento contro il Bot a 4 livelli":
-      "Players: 2, or practice against the Bot at 4 levels",
   "Giocatori: 3–6, anche contro il Bot": "Players: 3–6, also against the Bot",
   "Giochi": "Games",
   "Gioco": "Game",
   "Gioco online": "Online play",
   "Gioco preferito": "Favorite game",
   "Gioco preferito: Nessuno": "Favorite game: None",
-  "Gioco preferito: SCACCHIO": "Favorite game: SCACCHIO",
   "Gioco preferito: Scacchi Multigiocatore": "Favorite game: Multiplayer Chess",
   "Gioco preferito: Scacchi classici": "Favorite game: Classic chess",
   "Gioco preferito: Stanze video": "Favorite game: Video rooms",
@@ -306,8 +288,6 @@ const Map<String, String> englishTranslations = {
   "Gli altri progetti": "The other projects",
   "Gli scacchi classici con tutte le regole: arrocco, en passant, promozione, scacco e scacco matto. Si gioca in due sullo stesso schermo oppure contro il computer, con tre livelli di difficoltà.":
       "Classic chess with all the rules: castling, en passant, promotion, check and checkmate. Play two-player on the same screen or against the computer, with three difficulty levels.",
-  "Gli scacchi classici da giocare qui, gli Scacchi Multigiocatore da 3 a 6 persone e SCACCHIO, la mia variante. Tre giochi di scacchi, ognuno spiegato per bene.":
-      "Classic chess to play here, Multiplayer Chess for 3 to 6 people and SCACCHIO, my variant. Three chess games, each explained properly.",
   "Gratis": "Free",
   "Guarda i disegni": "See the drawings",
   "Guarda ora per tutti": "Watch now for everyone",
@@ -326,8 +306,6 @@ const Map<String, String> englishTranslations = {
   "Hai un'idea per me?": "Got an idea for me?",
   "Hai vinto!": "You won!",
   "Ho dimenticato la password": "I forgot my password",
-  "Ho fatto pulizia nell'hub: restano i tre giochi di scacchi, il sito dei miei progetti, i disegni e la pagina Instagram. Solo cose finite, che puoi aprire e provare subito.":
-      "I cleaned up the hub: what remains is the three chess games, my projects website, the drawings and the Instagram page. Only finished things, that you can open and try right away.",
   "Ho riorganizzato il sito: giochi, progetti e blog hanno ognuno la loro pagina. E la volpe è diventata il simbolo di tutto, non solo il cavallo dorato.":
       "I reorganized the site: games, projects and blog each have their own page. And the fox has become the symbol of everything, not just the golden knight.",
   "Ho sistemato qualche dettaglio e dato più spazio alla volpe. Il resto scoprilo usando l'app.":
@@ -350,8 +328,6 @@ const Map<String, String> englishTranslations = {
   "Idee ricevute": "Ideas received",
   "Ieri ho sistemato la pagina @peppefoxx_drawings: nuova bio, «Solo io e la mia matita», e l'ultimo post è un gatto sphynx, uno dei disegni che mi sono venuti meglio. Ogni foglio lo firmo a mano.":
       "Yesterday I tidied up the @peppefoxx_drawings page: new bio, “Just me and my pencil”, and the latest post is a sphynx cat, one of the drawings that turned out best. I sign every sheet by hand.",
-  "Ieri sera ho aggiunto due cose a SCACCHIO. La prima è il pulsante Abbandona, con conferma: contro il Bot perdi tu, online la resa arriva all'avversario. Se la partita è persa, non serve aspettare il matto.":
-      "Last night I added two things to SCACCHIO. The first is the Resign button, with confirmation: against the Bot you lose, online the resignation reaches your opponent. If the game is lost, there's no need to wait for checkmate.",
   "Il Bianco abbandona: vince il Bianco!": "White resigns: White wins!",
   "Il Bianco abbandona: vince il Nero!": "White resigns: Black wins!",
   "Il Nero abbandona: vince il Bianco!": "Black resigns: White wins!",
@@ -389,8 +365,6 @@ const Map<String, String> englishTranslations = {
   "Inizia la partita": "Start the game",
   "Instagram dei progetti": "Projects Instagram",
   "Installa": "Install",
-  "Intanto continuo a lavorare su SCACCHIO: le stanze online tra app e sito sono state unite nel codice, così una partita potrà iniziare da una parte e continuare dall'altra. La prova definitiva arriverà con la prima versione stabile dell'app.":
-      "Meanwhile I keep working on SCACCHIO: the online rooms between the app and the website have been merged in the code, so a game will be able to start on one side and continue on the other. The final test will come with the first stable version of the app.",
   "Invia": "Send",
   "Invia la mia idea": "Send my idea",
   "Invio in corso…": "Sending…",
@@ -406,7 +380,6 @@ const Map<String, String> englishTranslations = {
   "L'hub non è più solo scacchi": "The hub is no longer just chess",
   "La mia idea: gli scacchi da 3 a 6 giocatori":
       "My idea: chess for 3 to 6 players",
-  "La mia variante degli scacchi": "My chess variant",
   "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio.":
       "The radio inside Fox'n Games has found its definitive name: Fox Radio.",
   "La radio dentro Fox'n Games ha trovato il suo nome definitivo: Fox Radio. Nuovo logo, fasce orarie aggiornate e la stessa idea di sempre: musica scelta con calma, da ascoltare mentre fate altro.":
@@ -424,8 +397,6 @@ const Map<String, String> englishTranslations = {
   "La partita di scacchi come non l'hai mai giocata: da 3 a 6 giocatori insieme su una scacchiera 12×12, ognuno con il suo esercito, il suo nome e il suo colore.\n\nSi gioca sullo stesso dispositivo oppure online, con account, stanze a codice e mosse in diretta su tutti gli schermi. Ci sono anche il Bot con 4 livelli di difficoltà, il salvataggio della partita, l'Istruttore e l'Analisi.":
       "Chess like you've never played it: 3 to 6 players together on a 12×12 board, each with their own army, name and color.\n\nPlay on the same device or online, with an account, code rooms and live moves on every screen. There's also the Bot with 4 difficulty levels, game saving, the Instructor and Analysis.",
   "La partita finirà e sarà registrata.": "The game will end and be recorded.",
-  "La seconda è la pre-move. Mentre tocca all'avversario, o al Bot, puoi già impostare la tua mossa: al tuo turno parte da sola. Se nel frattempo la posizione cambia e quella mossa non si può più fare, viene annullata in automatico.":
-      "The second is the pre-move. While it's your opponent's turn, or the Bot's, you can already set your move: on your turn it plays by itself. If the position changes in the meantime and that move is no longer possible, it's cancelled automatically.",
   "La stanza si chiude per tutti i partecipanti.":
       "The room closes for all participants.",
   "La stanza è stata chiusa.": "The room has been closed.",
@@ -434,14 +405,10 @@ const Map<String, String> englishTranslations = {
       "The showcase where you download the apps",
   "La volpe sta aprendo i progetti e sistemando gli attrezzi.":
       "The fox is opening the projects and tidying up the tools.",
-  "La volpe sta creando la stanza SCACCHIO online.":
-      "The fox is creating the online SCACCHIO room.",
   "La volpe sta creando la stanza multigiocatore online.":
       "The fox is creating the online multiplayer room.",
   "La volpe sta creando la stanza online e stringendo i bulloni.":
       "The fox is creating the online room and tightening the bolts.",
-  "La volpe sta preparando la stanza SCACCHIO contro il Bot.":
-      "The fox is preparing the SCACCHIO room against the Bot.",
   "La volpe sta preparando la stanza con i Bot.":
       "The fox is preparing the room with the Bots.",
   "La volpe sta preparando la stanza contro il Bot.":
@@ -461,10 +428,6 @@ const Map<String, String> englishTranslations = {
   "Link non valido o servizio non disponibile.":
       "Invalid link or service unavailable.",
   "Livello dei Bot": "Bot level",
-  "Lo spostamento lascerebbe il tuo Re sotto scacco.":
-      "The shift would leave your King in check.",
-  "Lo spostamento è disponibile solo al tuo turno.":
-      "Shifting is only available on your turn.",
   "Locale": "Local",
   "L’avversario ha abbandonato. Hai vinto!": "Your opponent resigned. You won!",
   "Maestro": "Master",
@@ -517,8 +480,6 @@ const Map<String, String> englishTranslations = {
   "Non hai effettuato l'accesso: sei ospite, solo partite in locale":
       "You're not logged in: you're a guest, local games only",
   "Non hai un account? Crealo": "Don't have an account? Create one",
-  "Non puoi annullare subito lo spostamento dell’avversario.":
-      "You can't immediately undo your opponent's shift.",
   "Non riesco a creare la stanza. Controlla la connessione.":
       "I can't create the room. Check your connection.",
   "Non riesco a creare la stanza. Controlla la connessione. (codice: {0})":
@@ -528,8 +489,6 @@ const Map<String, String> englishTranslations = {
   "Non riesco ad aprire il link.": "I can't open the link.",
   "Non riesco ad aprire la galleria: controlla i permessi foto.":
       "I can't open the gallery: check the photo permissions.",
-  "Non servono due registrazioni. I due giochi online usano lo stesso account: stessa email e stessa password. Ti registri una volta sola e poi accedi a entrambi.":
-      "You don't need two sign-ups. The two online games use the same account: same email and same password. You sign up just once and then you can access both.",
   "Non solo giochi. Qui trovi il sito dei miei progetti, i miei disegni e le pagine Instagram dove racconto tutto.":
       "Not just games. Here you'll find my projects website, my drawings and the Instagram pages where I tell the whole story.",
   "Non sono riuscito a cancellare tutti i dati: l'account è ancora attivo, riprova tra poco o scrivimi.":
@@ -652,8 +611,6 @@ const Map<String, String> englishTranslations = {
       "Empty playlist. Paste a YouTube link above: queued videos play one after another.",
   "Presenza non registrata: servizio non disponibile, potresti non comparire tra i partecipanti.":
       "Presence not registered: service unavailable, you might not appear among the participants.",
-  "Prima sembrava che servissero due registrazioni, una per gioco. Non è così: SCACCHIO e Scacchi Multigiocatore usano lo stesso account, stessa email e stessa password.":
-      "It used to look like you needed two sign-ups, one per game. That's not the case: SCACCHIO and Multiplayer Chess use the same account, same email and same password.",
   "Privacy": "Privacy",
   "Profilo": "Profile",
   "Profilo non salvato: servizio non disponibile, riprova tra poco.":
@@ -681,8 +638,6 @@ const Map<String, String> englishTranslations = {
       "When a new project is ready, it will come in here and I'll tell its story on this blog. Until then, what you see is what there is: not much, but everything works.",
   "Questa email è già registrata. Prova ad accedere.":
       "This email is already registered. Try logging in.",
-  "Questa stanza usa regole speciali: aprila dal sito, nell’app si gioca con le regole base.":
-      "This room uses special rules: open it on the website; in the app you play with the basic rules.",
   "Questo spazio è nato per raccogliere le mie scacchiere, ma ormai faccio anche altro: siti web e disegni. Tenerlo solo per gli scacchi non aveva più senso.":
       "This space was born to collect my chessboards, but by now I also do other things: websites and drawings. Keeping it only for chess no longer made sense.",
   "Questo utente non ha ancora personalizzato il profilo.":
@@ -702,8 +657,6 @@ const Map<String, String> englishTranslations = {
       "Sign-up failed. Check your connection.",
   "Resta connesso e ricorda la tua email. La password la ricorda il telefono.":
       "Stay signed in and remember your email. Your phone remembers the password.",
-  "Restano i tre giochi di scacchi — classici, Multigiocatore e SCACCHIO — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @foxngames. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.":
-      "What remains is the three chess games — Classic, Multiplayer and SCACCHIO — plus my projects website, the drawings on @peppefoxx_drawings and the @foxngames page. Everything else is out, including the old blog posts about projects that are no longer here.",
   "Ricerca non disponibile, incolla il link qui sotto.":
       "Search unavailable, paste the link below.",
   "Ricordami": "Remember me",
@@ -714,15 +667,6 @@ const Map<String, String> englishTranslations = {
   "Ritmo: un contenuto al giorno": "Pace: one post a day",
   "Rosa": "Pink",
   "Rosso": "Red",
-  "SCACCHIO 2.0: abbandona partita e pre-move":
-      "SCACCHIO 2.0: resign and pre-move",
-  "SCACCHIO e Scacchi Multigiocatore usano la stessa email e la stessa password. Ti registri una volta e giochi a entrambi.":
-      "SCACCHIO and Multiplayer Chess use the same email and the same password. You sign up once and play both.",
-  "SCACCHIO sono gli scacchi classici con una regola in più. Al tuo turno, invece di muovere un pezzo, puoi spostare la metà superiore della scacchiera di una casa a sinistra o a destra. Lo sfasamento massimo è 4 case. Non puoi lasciare il tuo Re sotto scacco con lo spostamento e non puoi annullare subito lo spostamento appena fatto dall’avversario. Lo spostamento può dare scacco o scacco matto.":
-      "SCACCHIO is classic chess with one extra rule. On your turn, instead of moving a piece, you can shift the top half of the board one square left or right. The maximum shift is 4 squares. You can't leave your King in check with the shift, and you can't immediately undo the shift your opponent just made. The shift can give check or checkmate.",
-  "SCACCHIO è la variante che ho progettato io: gioco, sito, dinamiche e regole sono nati dal lavoro con la community e dalla mia immaginazione.\n\nSi gioca online con account oppure in allenamento contro il Bot, con abbandona partita e pre-move: imposti la mossa mentre tocca all'avversario e parte da sola al tuo turno.\n\nIdea originale di @andrea_antognetti_.":
-      "SCACCHIO is the variant I designed: the game, website, dynamics and rules were born from work with the community and my imagination.\n\nPlay online with an account or practice against the Bot, with resign and pre-move: set your move while it's your opponent's turn and it plays by itself on your turn.\n\nOriginal idea by @andrea_antognetti_.",
-  "SCACCHIO: {0}": "SCACCHIO: {0}",
   "Salva nickname": "Save nickname",
   "Salva profilo": "Save profile",
   "Salvataggio cloud": "Cloud saving",
@@ -738,8 +682,6 @@ const Map<String, String> englishTranslations = {
       "Choose the colors. Some themes unlock as you play.",
   "Scegli il pezzo per il pedone promosso.":
       "Choose the piece for the promoted pawn.",
-  "Scegli il tema: vale per Scacchi classici, SCACCHIO e Multigiocatore.":
-      "Choose the theme: it applies to Classic chess, SCACCHIO and Multiplayer.",
   "Scrivi a tutti": "Write to everyone",
   "Scrivi il codice della stanza.": "Enter the room code.",
   "Scrivi in chat": "Write in chat",
@@ -762,8 +704,6 @@ const Map<String, String> englishTranslations = {
       "If you customize your profile, other logged-in users can see your profile photo or chosen avatar, color, status/short bio and favorite game, as well as your nickname. Don't put personal data you don't want to show in your photo or status. You can remove the photo and change your status at any time from your Profile; if you delete your account, your public profile is deleted too.",
   "Se vuoi seguire le novità giorno per giorno, la pagina è linkata nella sezione Progetti. E se hai un'idea per un gioco, un'app o un sito, scrivimela dal modulo delle idee: la leggo io.":
       "If you want to follow the news day by day, the page is linked in the Projects section. And if you have an idea for a game, an app or a website, write it to me through the ideas form: I'll read it myself.",
-  "Se vuoi solo allenarti, in SCACCHIO puoi entrare come ospite: giochi in locale contro il Bot, senza account. Per le partite online invece l'account serve.":
-      "If you just want to practice, in SCACCHIO you can enter as a guest: you play locally against the Bot, with no account. For online games, though, you need an account.",
   "Segui la pagina": "Follow the page",
   "Sei connesso come": "You're signed in as",
   "Sei nell'app": "You're in the app",
@@ -785,10 +725,6 @@ const Map<String, String> englishTranslations = {
       "Online service temporarily unavailable. You can play locally and try again soon.",
   "Servono almeno 2 giocatori umani e un account. Il codice della stanza ha 6 caratteri: condividilo con gli altri giocatori.":
       "You need at least 2 human players and an account. The room code is 6 characters long: share it with the other players.",
-  "Sfasamento massimo raggiunto ({0} case).":
-      "Maximum shift reached ({0} squares).",
-  "Sfasamento: +{0}": "Shift: +{0}",
-  "Sfasamento: {0}": "Shift: {0}",
   "Si sblocca tra {0} minuti di gioco": "Unlocks in {0} more minutes of play",
   "Si sblocca tra {0} partita": "Unlocks in {0} more game",
   "Si sblocca tra {0} partite": "Unlocks in {0} more games",
@@ -810,12 +746,6 @@ const Map<String, String> englishTranslations = {
       "I'm Peppe Volpe and this is my app. Here I explain in simple terms what data I use, why, and how you can delete it. No advertising, no selling data, no payments.",
   "Sono Peppe: faccio giochi, app e disegni a matita. Li trovi qui e su Instagram.":
       "I'm Peppe: I make games, apps and pencil drawings. You'll find them here and on Instagram.",
-  "Sono due dettagli piccoli, ma cambiano il ritmo delle partite, soprattutto online. Provale e dimmi se girano bene.":
-      "They're two small details, but they change the rhythm of games, especially online. Try them and tell me if they work well.",
-  "Sposta la metà superiore": "Shift the top half",
-  "Spostamento a destra": "Shift right",
-  "Spostamento a sinistra": "Shift left",
-  "Sta giocando a SCACCHIO": "Playing SCACCHIO",
   "Sta giocando a Scacchi Multigiocatore": "Playing Multiplayer Chess",
   "Sta giocando a Scacchi classici": "Playing Classic chess",
   "Sta giocando a {0}": "Playing {0}",
@@ -831,8 +761,6 @@ const Map<String, String> englishTranslations = {
   "Stanza non trovata o piena.": "Room not found or full.",
   "Stanza non trovata: controlla il codice e riprova.":
       "Room not found: check the code and try again.",
-  "Stanza non valida o non compatibile con questa versione dell’app.":
-      "Invalid room, or not compatible with this version of the app.",
   "Stanza online": "Online room",
   "Stanza video": "Video room",
   "Stanza {0}": "Room {0}",
@@ -869,8 +797,6 @@ const Map<String, String> englishTranslations = {
   "Temi scacchiera": "Board themes",
   "Tengo account e profilo finché li usi o finché non li cancelli. Le stanze restano finché la partita è attiva o finché non vengono rimosse. Le idee le tengo il tempo di leggerle e valutare se realizzarle, poi posso cancellarle.":
       "I keep your account and profile as long as you use them or until you delete them. Rooms remain while the game is active or until they're removed. I keep ideas for as long as it takes to read them and decide whether to make them, then I may delete them.",
-  "Ti registri una volta sola e poi accedi a entrambi. L'accesso viene ricordato, così non devi reinserire la password ogni volta. In SCACCHIO, nel profilo, vedi anche l'ultimo accesso e quanti ne hai fatti.":
-      "You sign up just once and then you can access both. Your login is remembered, so you don't have to enter your password every time. In SCACCHIO, in your profile, you can also see your last login and how many you've made.",
   "Titolo dell'idea": "Idea title",
   "Titolo, artista, argomento…": "Title, artist, topic…",
   "Tocca a te (Bianco)": "Your turn (White)",
@@ -887,8 +813,6 @@ const Map<String, String> englishTranslations = {
   "Torna alla scelta": "Back to setup",
   "Torre": "Rook",
   "Tramonto": "Sunset",
-  "Tre giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare.":
-      "Three chess games made by me, because that's where I started. For each one you'll find what it is, how to play and the button to start.",
   "Trofeo": "Trophy",
   "Tu sei già nell'app. Il sito è la vetrina Fox'n Games: da lì si scarica questa app e, in futuro, anche le prossime.":
       "You're already in the app. The website is the Fox'n Games showcase: from there you download this app and, in the future, the next ones too.",
@@ -902,10 +826,6 @@ const Map<String, String> englishTranslations = {
   "Umano": "Human",
   "Un attimo: la volpe {0} sta sistemando tutto.":
       "One moment: the {0} fox is fixing everything.",
-  "Un nuovo disegno, e SCACCHIO sempre più vicino":
-      "A new drawing, and SCACCHIO getting closer",
-  "Un solo account per SCACCHIO e Scacchi Multigiocatore":
-      "One account for SCACCHIO and Multiplayer Chess",
   "Un solo account per i miei giochi online":
       "One account for all my online games",
   "Un'app, un gioco o un sito web che vorresti vedere realizzato? Raccontamelo qui sotto: l'idea mi arriva subito e la leggo appena posso.":
@@ -959,8 +879,6 @@ const Map<String, String> englishTranslations = {
   "{0} ha vinto!": "{0} won!",
   "{0} partite": "{0} games",
   "{0} punti": "{0} points",
-  "{0} ti invita a giocare a SCACCHIO. Vuoi entrare nella sua stanza?":
-      "{0} invites you to play SCACCHIO. Do you want to join their room?",
   "{0} ti invita a giocare a Scacchi Multigiocatore. Vuoi entrare nella sua stanza?":
       "{0} invites you to play Multiplayer Chess. Do you want to join their room?",
   "{0} ti invita a giocare a Scacchi classici. Vuoi entrare nella sua stanza?":
@@ -976,7 +894,6 @@ const Map<String, String> englishTranslations = {
   "È uscita la versione {0}.\n\n{1}\n\nScaricala qui, senza uscire dall'app. Alla fine Android ti chiederà solo la conferma di installazione.":
       "Version {0} is out.\n\n{1}\n\nDownload it here, without leaving the app. At the end Android will only ask you to confirm the installation.",
   "è bloccato": "is locked",
-  "◀ Sinistra": "◀ Left",
   'Pausa': 'Pause',
   'Ascolta': 'Listen',
   'Silenzia': 'Mute',
@@ -989,8 +906,40 @@ const Map<String, String> englishTranslations = {
   'Ascolto in background': 'Background listening',
   'Il podcast La Tana': 'The La Tana podcast',
   'Scrivimi': 'Write to me',
-  'Fox Radio è la radio online che ho creato a Grotte, in Sicilia: suona tutto il giorno, tutti i giorni, con musica per lo più strumentale divisa in fasce orarie. Storie, musica e gente vera.': 'Fox Radio is the online radio I created in Grotte, Sicily: it plays all day, every day, with mostly instrumental music in time slots. Stories, music and real people.',
-  'La radio continua in background e a schermo spento: premi play, metti il telefono in tasca e ascolta.': 'The radio keeps playing in the background with the screen off: press play, pocket your phone and listen.',
-  'Dentro Fox Radio c’è anche La Tana, il podcast di storie, paese, giovani, giochi e gente vera. Le nuove puntate arrivano sul sito della radio.': 'Fox Radio also hosts La Tana, the podcast about stories, village life, young people, games and real people. New episodes arrive on the radio website.',
-  'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie e podcast La Tana.': 'My online radio from Grotte: mostly instrumental music in five time slots and the La Tana podcast.',
+  'Fox Radio è la radio online che ho creato a Grotte, in Sicilia: suona tutto il giorno, tutti i giorni, con musica per lo più strumentale divisa in fasce orarie. Storie, musica e gente vera.':
+      'Fox Radio is the online radio I created in Grotte, Sicily: it plays all day, every day, with mostly instrumental music in time slots. Stories, music and real people.',
+  'La radio continua in background e a schermo spento: premi play, metti il telefono in tasca e ascolta.':
+      'The radio keeps playing in the background with the screen off: press play, pocket your phone and listen.',
+  'Dentro Fox Radio c’è anche La Tana, il podcast di storie, paese, giovani, giochi e gente vera. Le nuove puntate arrivano sul sito della radio.':
+      'Fox Radio also hosts La Tana, the podcast about stories, village life, young people, games and real people. New episodes arrive on the radio website.',
+  'La mia radio online da Grotte: musica per lo più strumentale in cinque fasce orarie e podcast La Tana.':
+      'My online radio from Grotte: mostly instrumental music in five time slots and the La Tana podcast.',
+  "Gli scacchi classici da giocare qui e gli Scacchi Multigiocatore da 3 a 6 persone. Due giochi di scacchi, ognuno spiegato per bene.":
+      "Classic chess to play here and Multiplayer Chess for 3 to 6 people. Two chess games, each explained properly.",
+  "Due giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare.":
+      "Two chess games made by me, because that's where I started. For each one you'll find what it is, how to play and the button to begin.",
+  "Un solo account per giocare online": "One account to play online",
+  "Per giocare online serve un account solo: stessa email e stessa password per tutte le stanze. Ti registri una volta sola e poi accedi quando vuoi.":
+      "To play online you only need one account: the same email and password for every room. You sign up once and then log in whenever you like.",
+  "Account: sì, per le stanze online": "Account: yes, for online rooms",
+  "Es. Cerco sfidanti a scacchi": "E.g. Looking for chess challengers",
+  "Gioca a Scacchi classici e a Scacchi Multigiocatore, da solo, con gli amici sullo stesso telefono o online. Scopri i progetti e i disegni, e personalizza l'app come piace a te.":
+      "Play Classic chess and Multiplayer Chess, alone, with friends on the same phone or online. Discover the projects and drawings, and customize the app the way you like it.",
+  "Scegli il tema: vale per Scacchi classici e Multigiocatore.":
+      "Choose the theme: it applies to Classic chess and Multiplayer.",
+  "Un nuovo disegno a matita": "A new pencil drawing",
+  "Ho fatto pulizia nell'hub: restano i giochi di scacchi, il sito dei miei progetti, i disegni e la pagina Instagram. Solo cose finite, che puoi aprire e provare subito.":
+      "I tidied up the hub: what remains is the chess games, my projects website, the drawings and the Instagram page. Only finished things, that you can open and try right away.",
+  "Restano i giochi di scacchi — classici e Multigiocatore — più il sito dei miei progetti, i disegni di @peppefoxx_drawings e la pagina @foxngames. Tutto il resto è uscito, blog compreso: anche i vecchi post su progetti non più presenti non ci sono più.":
+      "What remains is the chess games — Classic and Multiplayer — plus my projects website, the drawings on @peppefoxx_drawings and the @foxngames page. Everything else is out, including the old blog posts about projects that are no longer here.",
+  "Adesso è diviso in sezioni. In Giochi ci sono i giochi di scacchi, ognuno con scritto cos'è e come si gioca. In Progetti ci sono il sito dei miei progetti e i disegni. E poi c'è questo blog, dove scrivo cosa sto facendo quando succede davvero.":
+      "Now it's split into sections. In Games there are the chess games, each with what it is and how to play. In Projects there are my projects website and the drawings. And then there's this blog, where I write what I'm doing when it really happens.",
+  "Per le stanze online degli Scacchi Multigiocatore serve un account solo: stessa email e stessa password, ovunque giochi.":
+      "For Multiplayer Chess online rooms you only need one account: the same email and password, wherever you play.",
+  "Per giocare online negli Scacchi Multigiocatore serve un account: stessa email e stessa password, sia in app sia dal browser.":
+      "To play Multiplayer Chess online you need an account: the same email and password, both in the app and from the browser.",
+  "Ti registri una volta sola e poi accedi quando vuoi. L'accesso viene ricordato, così non devi reinserire la password ogni volta.":
+      "You sign up just once and then log in whenever you like. Your login is remembered, so you don't have to enter your password every time.",
+  "Se vuoi solo allenarti, puoi giocare in locale contro il Bot, senza account. Per le partite online invece l'account serve.":
+      "If you just want to practice, you can play locally against the Bot, with no account. For online games, though, you need an account.",
 };

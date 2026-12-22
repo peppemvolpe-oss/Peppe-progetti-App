@@ -10,7 +10,6 @@ import 'screens/common_area_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/privacy_screen.dart';
 import 'screens/multiplayer_game_screen.dart';
-import 'screens/scacchio_game_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/watch_rooms_screen.dart';
 import 'screens/theme_picker_screen.dart';
@@ -43,16 +42,18 @@ Future<void> main() async {
   if (!kIsWeb) {
     try {
       await JustAudioBackground.init(
-        androidNotificationChannelId:
-            'com.peppemvolpe.progetti.channel.radio',
+        androidNotificationChannelId: 'com.peppemvolpe.progetti.channel.radio',
         androidNotificationChannelName: 'Fox Radio',
         androidNotificationOngoing: true,
         androidStopForegroundOnPause: true,
         androidNotificationIcon: 'mipmap/ic_launcher',
       );
-    } catch (_) {
+    } catch (error, stackTrace) {
       // Se il servizio non parte, l'app resta usabile e la radio
-      // suona finché l'app è aperta.
+      // suona finché l'app è aperta. L'errore resta nei log e il
+      // player accende il servizio di riserva al primo play.
+      debugPrint('Fox Radio: init background fallita: $error');
+      debugPrintStack(stackTrace: stackTrace);
     }
   }
   await ProgressService.instance.init();
@@ -154,7 +155,6 @@ class _PeppeProgettiAppState extends State<PeppeProgettiApp>
                 ? const HomeScreen()
                 : const WelcomeScreen(),
             '/classici': (_) => const ClassicGameScreen(),
-            '/scacchio': (_) => const ScacchioGameScreen(),
             '/multi': (_) => const MultiplayerGameScreen(),
             '/temi': (_) => const ThemePickerScreen(),
             '/impostazioni': (_) => const SettingsScreen(),

@@ -6,7 +6,7 @@ import '../theme/board_themes.dart';
 import '../l10n/app_locale.dart';
 
 /// Pezzo di scacchi disegnato in vettoriale (CustomPainter), unico per
-/// Scacchi classici, SCACCHIO, Multigiocatore, anteprime temi e
+/// Scacchi classici, Multigiocatore, anteprime temi e
 /// promozione.
 ///
 /// I bianchi sono pieni avorio con contorno scuro, i neri pieni scuri

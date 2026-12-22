@@ -13,7 +13,7 @@ void main() {
         'uid2': {
           'nickname': 'Zoe',
           'status': 'inGame',
-          'game': 'scacchio',
+          'game': 'multi',
           'updatedAt': now - 5000,
         },
         'uid1': {
@@ -29,8 +29,8 @@ void main() {
         'uidRotto': {'nickname': '', 'updatedAt': now},
       }, nowMs: now);
       expect(users.map((u) => u.nickname), ['anna', 'Zoe']);
-      expect(users.last.game, PresenceGame.scacchio);
-      expect(users.last.statusLabel, 'Sta giocando a SCACCHIO');
+      expect(users.last.game, PresenceGame.multi);
+      expect(users.last.statusLabel, 'Sta giocando a Scacchi Multigiocatore');
     });
 
     test('conteggi per gioco', () {
@@ -58,7 +58,6 @@ void main() {
       expect(users.length, 4);
       expect(PresenceService.countInGame(users, PresenceGame.classic), 2);
       expect(PresenceService.countInGame(users, PresenceGame.multi), 1);
-      expect(PresenceService.countInGame(users, PresenceGame.scacchio), 0);
     });
 
     test('dati assenti o rotti: lista vuota, niente crash', () {

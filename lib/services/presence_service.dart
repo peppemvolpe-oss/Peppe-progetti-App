@@ -12,7 +12,6 @@ import '../l10n/app_locale.dart';
 /// Giochi in cui un utente può risultare presente.
 enum PresenceGame {
   classic('classic', 'Scacchi classici'),
-  scacchio('scacchio', 'SCACCHIO'),
   multi('multi', 'Scacchi Multigiocatore'),
   watch('video', 'Stanze video');
 

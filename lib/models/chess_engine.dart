@@ -1,8 +1,7 @@
 import 'dart:math';
 
 /// Motore scacchi classici 8x8: arrocco, en passant, promozione,
-/// scacco, scacco matto e patta. Usato da Scacchi classici e,
-/// con la regola dello spostamento, anche da SCACCHIO.
+/// scacco, scacco matto e patta.
 enum PieceType { king, queen, rook, bishop, knight, pawn }
 
 class Piece {

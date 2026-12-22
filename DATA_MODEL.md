@@ -24,14 +24,12 @@ Campi (tutti sotto `users/<uid>/profile`):
 | `boardThemeId` | string | Tema scacchiera scelto (es. `legno`, `verde`) |
 | `pieceStyle` | string | Stile pezzi: `classico`, `contorno`, `semplice` |
 | `darkMode` | bool | Tema app scuro/chiaro |
-| `gamesPlayed` | int | Partite finite in totale, tutti e tre i giochi insieme |
+| `gamesPlayed` | int | Partite finite in totale, entrambi i giochi insieme |
 | `gamesWon` | int | Partite vinte in totale |
-| `playMinutes` | int | Minuti di gioco totali, tutti e tre i giochi insieme |
+| `playMinutes` | int | Minuti di gioco totali, entrambi i giochi insieme |
 | `classicGames` | int | Partite di Scacchi classici finite |
-| `scacchioGames` | int | Partite di SCACCHIO finite |
 | `multiGames` | int | Partite di Multigiocatore finite |
 | `classicWins` | int | Vittorie a Scacchi classici |
-| `scacchioWins` | int | Vittorie a SCACCHIO |
 | `multiWins` | int | Vittorie a Multigiocatore |
 | `unlockedThemes` | map string→bool | Temi premium sbloccati, es. `{"marmo": true}` |
 | `updatedAt` | int | Millisecondi epoch dell'ultimo aggiornamento |

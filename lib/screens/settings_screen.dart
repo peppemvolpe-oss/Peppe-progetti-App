@@ -226,10 +226,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             value: '${progress.classicGames} partite',
           ),
           _StatRow(
-            label: 'SCACCHIO',
-            value: '${progress.scacchioGames} partite',
-          ),
-          _StatRow(
             label: tr('Multigiocatore'),
             value: '${progress.multiGames} partite',
           ),

@@ -4,7 +4,7 @@ import '../theme/app_colors.dart';
 import '../theme/board_themes.dart';
 
 /// Progresso salvato sul telefono: partite, tempo di gioco, tema scelto.
-/// Vale per tutti e tre i giochi insieme. Funziona anche offline;
+/// Vale per tutti i giochi insieme. Funziona anche offline;
 /// la sincronizzazione cloud è in CloudProfileService.
 class ProgressService {
   ProgressService._();
@@ -17,10 +17,8 @@ class ProgressService {
   static const _kPieceStyle = 'pieceStyle';
   static const _kDarkMode = 'darkMode';
   static const _kClassicGames = 'classicGames';
-  static const _kScacchioGames = 'scacchioGames';
   static const _kMultiGames = 'multiGames';
   static const _kClassicWins = 'classicWins';
-  static const _kScacchioWins = 'scacchioWins';
   static const _kMultiWins = 'multiWins';
   static const _kWelcomeSeen = 'welcomeSeen';
   static const _kAppColorId = 'appColorId';
@@ -45,7 +43,6 @@ class ProgressService {
   int get gamesWon => _p.getInt(_kWins) ?? 0;
   int get playMinutes => _p.getInt(_kMinutes) ?? 0;
   int get classicGames => _p.getInt(_kClassicGames) ?? 0;
-  int get scacchioGames => _p.getInt(_kScacchioGames) ?? 0;
   int get multiGames => _p.getInt(_kMultiGames) ?? 0;
 
   String get boardThemeId => _p.getString(_kTheme) ?? 'legno';
@@ -103,7 +100,7 @@ class ProgressService {
   }
 
   /// Registra una partita finita. Ritorna i temi appena sbloccati.
-  /// [game] è 'classic', 'scacchio' oppure 'multi'.
+  /// [game] è 'classic' oppure 'multi'.
   Future<List<BoardTheme>> recordGameFinished({
     required String game,
     required bool won,
@@ -120,11 +117,6 @@ class ProgressService {
         await _p.setInt(_kClassicGames, classicGames + 1);
         if (won)
           await _p.setInt(_kClassicWins, (_p.getInt(_kClassicWins) ?? 0) + 1);
-        break;
-      case 'scacchio':
-        await _p.setInt(_kScacchioGames, scacchioGames + 1);
-        if (won)
-          await _p.setInt(_kScacchioWins, (_p.getInt(_kScacchioWins) ?? 0) + 1);
         break;
       case 'multi':
         await _p.setInt(_kMultiGames, multiGames + 1);
@@ -161,7 +153,6 @@ class ProgressService {
     await setInt(_kWins, values['gamesWon']);
     await setInt(_kMinutes, values['playMinutes']);
     await setInt(_kClassicGames, values['classicGames']);
-    await setInt(_kScacchioGames, values['scacchioGames']);
     await setInt(_kMultiGames, values['multiGames']);
     final theme = values['boardThemeId'];
     if (theme is String && theme.isNotEmpty) {
@@ -197,10 +188,8 @@ class ProgressService {
       'gamesWon': gamesWon,
       'playMinutes': playMinutes,
       'classicGames': classicGames,
-      'scacchioGames': scacchioGames,
       'multiGames': multiGames,
       'classicWins': _p.getInt(_kClassicWins) ?? 0,
-      'scacchioWins': _p.getInt(_kScacchioWins) ?? 0,
       'multiWins': _p.getInt(_kMultiWins) ?? 0,
       'unlockedThemes': {
         for (final t in unlockedThemes()) t.id: true,

@@ -1,7 +1,7 @@
 name: peppe_progetti
 description: "Fox'n Games — giochi di scacchi, progetti, disegni e blog di Peppe in un'unica app."
 publish_to: "none"
-version: 1.0.40+41
+version: 1.0.41+42
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -26,6 +26,7 @@ dependencies:
   web: ^1.1.1
   just_audio: ^0.10.5
   just_audio_background: ^0.0.1-beta.17
+  audio_service: ^0.18.19
 
 dev_dependencies:
   flutter_test:

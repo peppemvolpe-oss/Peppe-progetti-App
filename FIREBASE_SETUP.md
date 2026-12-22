@@ -35,7 +35,6 @@ Firebase dell'account di Peppe.
 
 ## 4. Nodi usati dall'app
 
-- `rooms/<CODICE>` — stanze SCACCHIO (come il sito web, codice 6 caratteri)
 - `mp-rooms/<CODICE>` — stanze Scacchi Multigiocatore (come il sito web)
 - `classic-rooms/<CODICE>` — stanze Scacchi classici (nuovo nodo, stesso
   formato: `hostUid`, `seats`, `status`, `rev`, `ply`, `ts`, `data`)
@@ -46,4 +45,4 @@ Firebase dell'account di Peppe.
 1. Accedi con email e password (stesso account del sito web).
 2. Crea una stanza online in un gioco e copia il codice.
 3. Entra con lo stesso codice da un altro telefono o dal sito web
-   (per SCACCHIO e Multigiocatore il formato stanze è compatibile).
+   (per il Multigiocatore il formato stanze è compatibile col sito).

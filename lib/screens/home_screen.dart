@@ -23,7 +23,6 @@ import '../widgets/online_now_card.dart' show InGameNowLine;
 import 'classic_game_screen.dart';
 import 'common_area_screen.dart';
 import 'multiplayer_game_screen.dart';
-import 'scacchio_game_screen.dart';
 import '../l10n/app_locale.dart';
 
 const _fox = Color(0xFFC2571B);
@@ -127,8 +126,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (accepted != true || !mounted) return;
     final Widget screen = switch (invite.game) {
       PresenceGame.classic => ClassicGameScreen(joinRoomCode: invite.roomCode),
-      PresenceGame.scacchio =>
-        ScacchioGameScreen(joinRoomCode: invite.roomCode),
       PresenceGame.multi =>
         MultiplayerGameScreen(joinRoomCode: invite.roomCode),
       PresenceGame.watch => const CommonAreaScreen(),
@@ -590,7 +587,7 @@ class _HomePage extends StatelessWidget {
         icon: Icons.sports_esports_outlined,
         title: tr('Giochi'),
         body: tr(
-            'Gli scacchi classici da giocare qui, gli Scacchi Multigiocatore da 3 a 6 persone e SCACCHIO, la mia variante. Tre giochi di scacchi, ognuno spiegato per bene.'),
+            'Gli scacchi classici da giocare qui e gli Scacchi Multigiocatore da 3 a 6 persone. Due giochi di scacchi, ognuno spiegato per bene.'),
         button: tr('Vai ai giochi'),
         onButton: () => go(1),
       ),
@@ -667,13 +664,13 @@ class _GamesPage extends StatelessWidget {
       _Title(
         tr('I miei giochi'),
         sub: tr(
-            "Tre giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare."),
+            "Due giochi di scacchi fatti da me, perché da lì sono partito. Per ognuno trovi scritto cos'è, come si gioca e il pulsante per iniziare."),
       ),
       _InfoCard(
         icon: Icons.key_outlined,
-        title: tr('Un solo account per SCACCHIO e Scacchi Multigiocatore'),
+        title: tr('Un solo account per giocare online'),
         body: tr(
-            'Non servono due registrazioni. I due giochi online usano lo stesso account: stessa email e stessa password. Ti registri una volta sola e poi accedi a entrambi.'),
+            'Per giocare online serve un account solo: stessa email e stessa password per tutte le stanze. Ti registri una volta sola e poi accedi quando vuoi.'),
       ),
       _InfoCard(
         icon: Icons.grid_on_outlined,
@@ -702,29 +699,11 @@ class _GamesPage extends StatelessWidget {
         details: [
           tr('Come si gioca: crea una stanza e condividi il codice con gli amici'),
           tr('Giocatori: 3–6, anche contro il Bot'),
-          tr('Account: sì, lo stesso di SCACCHIO'),
+          tr('Account: sì, per le stanze online'),
         ],
         footer: const InGameNowLine(game: PresenceGame.multi),
         button: tr('Gioca ora'),
         onButton: () => Navigator.pushNamed(context, '/multi'),
-      ),
-      _InfoCard(
-        icon: Icons.swap_horiz,
-        title: 'SCACCHIO',
-        status: tr('Online'),
-        subtitle: tr('La mia variante degli scacchi'),
-        body: tr(
-            'SCACCHIO è la variante che ho progettato io: gioco, sito, dinamiche e regole sono nati dal lavoro con la community e dalla mia immaginazione.\n\n'
-            'Si gioca online con account oppure in allenamento contro il Bot, con abbandona partita e pre-move: imposti la mossa mentre tocca all\'avversario e parte da sola al tuo turno.\n\n'
-            'Idea originale di @andrea_antognetti_.'),
-        details: [
-          tr('Come si gioca: accedi, crea una stanza o entra con un codice'),
-          tr('Giocatori: 2, o allenamento contro il Bot a 4 livelli'),
-          tr('Account: sì, lo stesso del Multigiocatore'),
-        ],
-        footer: const InGameNowLine(game: PresenceGame.scacchio),
-        button: tr('Gioca ora'),
-        onButton: () => Navigator.pushNamed(context, '/scacchio'),
       ),
       Card(
         child: ListTile(
@@ -830,8 +809,7 @@ class _ProjectsPage extends StatelessWidget {
           tr('Ritmo: un contenuto al giorno'),
         ],
         button: tr('Segui la pagina'),
-        onButton: () =>
-            _open(context, 'https://www.instagram.com/foxngames/'),
+        onButton: () => _open(context, 'https://www.instagram.com/foxngames/'),
       ),
     ]);
   }
@@ -1280,7 +1258,6 @@ class _ProfilePageState extends State<_ProfilePage> {
                 Text(tr('Partite vinte: ${progress.gamesWon}')),
                 Text(tr('Minuti di gioco: ${progress.playMinutes}')),
                 Text(tr('Scacchi classici: ${progress.classicGames}')),
-                Text(tr('SCACCHIO: ${progress.scacchioGames}')),
                 Text(tr('Multigiocatore: ${progress.multiGames}')),
               ],
             ),
@@ -1587,7 +1564,7 @@ class _ProfileCustomizerState extends State<_ProfileCustomizer> {
               maxLength: ProfileLimits.maxStatusLength,
               decoration: InputDecoration(
                 labelText: tr('Stato / bio breve'),
-                hintText: tr('Es. Cerco sfidanti a SCACCHIO'),
+                hintText: tr('Es. Cerco sfidanti a scacchi'),
                 border: OutlineInputBorder(),
               ),
             ),

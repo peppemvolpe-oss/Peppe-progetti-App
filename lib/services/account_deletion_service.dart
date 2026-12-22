@@ -13,7 +13,7 @@ class AccountDeletionService {
   AccountDeletionService._();
   static final AccountDeletionService instance = AccountDeletionService._();
 
-  static const _roomNodes = ['rooms', 'mp-rooms', 'classic-rooms'];
+  static const _roomNodes = ['mp-rooms', 'classic-rooms'];
 
   /// Ritorna null se tutto è stato cancellato, altrimenti un
   /// messaggio chiaro. Se la cancellazione dati fallisce, l'account
@@ -69,30 +69,6 @@ class AccountDeletionService {
               '';
           if (hostUid == uid) {
             await roomRef.remove();
-          } else if (node == 'rooms' &&
-              (roomMap.containsKey('host') || roomMap['v'] == 2)) {
-            // Stanza SCACCHIO v2/sito: cancella i propri messaggi
-            // chat e libera il posto guest, senza toccare l'host.
-            final chat = roomMap['chat'];
-            if (chat is Map) {
-              for (final entry in chat.entries) {
-                final msg = entry.value;
-                if (msg is Map && msg['uid'] == uid) {
-                  await roomRef.child('chat/${entry.key}').remove();
-                }
-              }
-            }
-            final guestMap = roomMap['guest'] is Map
-                ? Map<String, dynamic>.from(roomMap['guest'] as Map)
-                : const <String, dynamic>{};
-            if (guestMap['uid'] == uid || roomMap['guestUid'] == uid) {
-              await roomRef.update({
-                'guest': null,
-                'guestUid': null,
-                'status': roomMap['status'] == 'over' ? 'over' : 'waiting',
-                'ts': DateTime.now().millisecondsSinceEpoch,
-              });
-            }
           } else if (seat != null) {
             await roomRef.update({
               'seats/$seat/name': '',

@@ -60,7 +60,7 @@ class WelcomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              tr('Gioca a Scacchi classici, a SCACCHIO e a Scacchi '
+              tr('Gioca a Scacchi classici e a Scacchi '
                   'Multigiocatore, da solo, con gli amici sullo stesso '
                   'telefono o online. Scopri i progetti e i disegni, e '
                   'personalizza l\'app come piace a te.'),

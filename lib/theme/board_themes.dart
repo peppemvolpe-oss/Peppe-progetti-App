@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Un tema scacchiera: colori delle caselle chiare/scure e accento.
 /// I temi premium si sbloccano giocando, senza pagare niente.
-/// Lo sblocco vale per tutti e tre i giochi insieme.
+/// Lo sblocco vale per tutti i giochi insieme.
 class BoardTheme {
   const BoardTheme({
     required this.id,

@@ -53,7 +53,7 @@ class _ThemePickerScreenState extends State<ThemePickerScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              tr('Scegli il tema: vale per Scacchi classici, SCACCHIO e Multigiocatore.'),
+              tr('Scegli il tema: vale per Scacchi classici e Multigiocatore.'),
               style: TextStyle(color: Colors.grey),
             ),
             const SizedBox(height: 16),

@@ -5,7 +5,7 @@ import '../theme/board_themes.dart';
 import 'chess_piece.dart';
 import '../l10n/app_locale.dart';
 
-/// Scacchiera 8x8 riutilizzabile per Scacchi classici e SCACCHIO.
+/// Scacchiera 8x8 per gli Scacchi classici.
 /// I pezzi sono vettoriali (ChessPieceWidget), le case hanno gli
 /// angoli arrotondati e la selezione è animata.
 class ChessBoardWidget extends StatelessWidget {
@@ -20,8 +20,6 @@ class ChessBoardWidget extends StatelessWidget {
     this.lastMove,
     this.inCheckSquare,
     this.orientationWhite = true,
-    this.showSeam = false,
-    this.boardOffset = 0,
   });
 
   final List<List<Piece?>> board;
@@ -44,128 +42,48 @@ class ChessBoardWidget extends StatelessWidget {
   /// true: il Bianco sta in basso; false: scacchiera girata.
   final bool orientationWhite;
 
-  /// true: mostra la linea di separazione tra le due metà (SCACCHIO).
-  final bool showSeam;
-
-  /// Sfasamento della metà superiore (SCACCHIO): le 4 righe in alto
-  /// scivolano di lato di [boardOffset] case, come sul sito.
-  /// 0 per gli scacchi classici e il multigiocatore.
-  final int boardOffset;
-
   @override
   Widget build(BuildContext context) {
     AppLocale.watch(context);
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Colonne assolute: da min(0, offset) a max(7, offset+7).
-        final cols = 8 + boardOffset.abs();
-        final minAbs = boardOffset < 0 ? boardOffset : 0;
-        final size = constraints.maxWidth;
-        final squareSize = size / cols;
+        final squareSize = constraints.maxWidth / 8;
         return AspectRatio(
-          aspectRatio: cols / 8,
-          child: Stack(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Column(
-                  children: [
-                    for (var dr = 0; dr < 8; dr++)
-                      Expanded(
-                        child: Row(
-                          children: [
-                            for (var dc = 0; dc < cols; dc++)
-                              _square(dr, dc, squareSize, cols, minAbs),
-                          ],
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              // Come sul sito SCACCHIO: le due metà sono riquadri
-              // separati e fuori da esse non ci sono caselle.
-              if (boardOffset != 0) ...[
-                Positioned(
-                  left: squareSize *
-                      (orientationWhite
-                          ? boardOffset - minAbs
-                          : minAbs + cols - boardOffset - 8),
-                  top: orientationWhite ? 0 : squareSize * 4,
-                  width: squareSize * 8,
-                  height: squareSize * 4,
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: theme.accent.withValues(alpha: 0.55),
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
+          aspectRatio: 1,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Column(
+              children: [
+                for (var dr = 0; dr < 8; dr++)
+                  Expanded(
+                    child: Row(
+                      children: [
+                        for (var dc = 0; dc < 8; dc++)
+                          _square(dr, dc, squareSize),
+                      ],
                     ),
                   ),
-                ),
-                Positioned(
-                  left: squareSize *
-                      (orientationWhite ? -minAbs : minAbs + cols - 8),
-                  top: orientationWhite ? squareSize * 4 : 0,
-                  width: squareSize * 8,
-                  height: squareSize * 4,
-                  child: IgnorePointer(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: theme.accent.withValues(alpha: 0.55),
-                          width: 2,
-                        ),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                    ),
-                  ),
-                ),
               ],
-              if (showSeam)
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  top: squareSize * 4 - 1.5,
-                  child: Container(
-                    height: 3,
-                    color: theme.accent.withValues(alpha: 0.85),
-                  ),
-                ),
-            ],
+            ),
           ),
         );
       },
     );
   }
 
-  Widget _square(
-      int displayRow, int displayCol, double squareSize, int cols, int minAbs) {
+  Widget _square(int displayRow, int displayCol, double squareSize) {
     final r = orientationWhite ? displayRow : 7 - displayRow;
-    // Colonna assoluta della cella mostrata.
-    final abs = orientationWhite
-        ? minAbs + displayCol
-        : (minAbs + cols - 1) - displayCol;
-    // Colonna logica: la metà superiore è traslata di boardOffset.
-    final c = r < 4 ? abs - boardOffset : abs;
-    // Fuori dalla scacchiera logica: casa vuota ai bordi, non toccabile.
-    final valid = c >= 0 && c < 8;
+    final c = orientationWhite ? displayCol : 7 - displayCol;
     final light = (r + c) % 2 == 0;
-    final piece = valid ? board[r][c] : null;
-    final isSelected = valid && selected == (r, c);
-    final isLastMove = valid &&
-        lastMove != null &&
+    final piece = board[r][c];
+    final isSelected = selected == (r, c);
+    final isLastMove = lastMove != null &&
         ((lastMove!.fromRow == r && lastMove!.fromCol == c) ||
             (lastMove!.toRow == r && lastMove!.toCol == c));
-    final isCheck = valid && inCheckSquare == (r, c);
-    final isTarget = valid && legalTargets.contains((r, c));
+    final isCheck = inCheckSquare == (r, c);
+    final isTarget = legalTargets.contains((r, c));
 
-    // Fuori dalle due metà non c'è casella (come sul sito):
-    // trasparente, così si vede solo la forma sfasata.
-    Color base =
-        !valid ? Colors.transparent : (light ? theme.light : theme.dark);
+    Color base = light ? theme.light : theme.dark;
     if (isCheck) {
       base = const Color(0xFFD32F2F);
     } else if (isSelected) {
@@ -178,26 +96,24 @@ class ChessBoardWidget extends StatelessWidget {
     const corner = Radius.circular(12);
     if (displayRow == 0 && displayCol == 0) {
       radius = const BorderRadius.only(topLeft: corner);
-    } else if (displayRow == 0 && displayCol == cols - 1) {
+    } else if (displayRow == 0 && displayCol == 7) {
       radius = const BorderRadius.only(topRight: corner);
     } else if (displayRow == 7 && displayCol == 0) {
       radius = const BorderRadius.only(bottomLeft: corner);
-    } else if (displayRow == 7 && displayCol == cols - 1) {
+    } else if (displayRow == 7 && displayCol == 7) {
       radius = const BorderRadius.only(bottomRight: corner);
     }
 
-    final squareName = valid ? '${String.fromCharCode(97 + c)}${8 - r}' : '';
+    final squareName = '${String.fromCharCode(97 + c)}${8 - r}';
     return Expanded(
       child: Semantics(
-        button: valid,
-        label: valid
-            ? (piece == null
-                ? squareName
-                : '$squareName, ${tr(ChessPieceWidget.italianNames[piece.symbol] ?? piece.symbol)} '
-                    '${tr(piece.white ? 'bianco' : 'nero')}')
-            : null,
+        button: true,
+        label: piece == null
+            ? squareName
+            : '$squareName, ${tr(ChessPieceWidget.italianNames[piece.symbol] ?? piece.symbol)} '
+                '${tr(piece.white ? 'bianco' : 'nero')}',
         child: GestureDetector(
-          onTap: valid ? () => onSquareTap(r, c) : null,
+          onTap: () => onSquareTap(r, c),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
             decoration: BoxDecoration(color: base, borderRadius: radius),
@@ -245,7 +161,7 @@ class ChessBoardWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                if (valid && r == (orientationWhite ? 7 : 0))
+                if (r == (orientationWhite ? 7 : 0))
                   Positioned(
                     right: 3,
                     bottom: 1,
@@ -259,9 +175,8 @@ class ChessBoardWidget extends StatelessWidget {
                       ),
                     ),
                   ),
-                // Numero di riga sulla prima casa di ogni metà.
-                if (valid &&
-                    ((r < 4 && abs == boardOffset) || (r >= 4 && abs == 0)))
+                // Numero di riga sulla prima casa di ogni riga.
+                if (displayCol == 0)
                   Positioned(
                     left: 3,
                     top: 1,

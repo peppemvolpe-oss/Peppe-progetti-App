@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../screens/classic_game_screen.dart';
 import '../screens/multiplayer_game_screen.dart';
-import '../screens/scacchio_game_screen.dart';
 import '../services/presence_service.dart';
 import '../services/social_service.dart';
 import '../l10n/app_locale.dart';
@@ -53,10 +52,6 @@ Future<void> inviteUserToGame(
 
   final Widget screen = switch (game) {
     PresenceGame.classic => ClassicGameScreen(
-        autoCreateRoom: true,
-        onRoomCreated: onCreated,
-      ),
-    PresenceGame.scacchio => ScacchioGameScreen(
         autoCreateRoom: true,
         onRoomCreated: onCreated,
       ),

@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -12,24 +13,55 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 class MainActivity : AudioServiceActivity() {
+
+    // Risposta in attesa del permesso notifiche: si completa quando
+    // l'utente risponde alla finestra di sistema, così la radio
+    // parte solo dopo la sua scelta.
+    private var notificationPermissionResult: MethodChannel.Result? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "peppe_progetti/updater")
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "peppe_progetti/updater"
+        )
+        RadioForegroundService.pauseListener = {
+            runOnUiThread { channel.invokeMethod("radioPause", null) }
+        }
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "requestNotifications" -> {
                         if (Build.VERSION.SDK_INT >= 33 &&
                             checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) !=
                                 PackageManager.PERMISSION_GRANTED
                         ) {
+                            notificationPermissionResult?.success(false)
+                            notificationPermissionResult = result
                             requestPermissions(
                                 arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
                                 7001
                             )
-                            result.success(false)
                         } else {
                             result.success(true)
                         }
+                    }
+                    "startRadioForeground" -> {
+                        val intent = Intent(this, RadioForegroundService::class.java)
+                            .setAction(RadioForegroundService.ACTION_START)
+                            .putExtra(
+                                RadioForegroundService.EXTRA_TITLE,
+                                call.argument<String>("title") ?: "Fox Radio"
+                            )
+                            .putExtra(
+                                RadioForegroundService.EXTRA_TEXT,
+                                call.argument<String>("text") ?: ""
+                            )
+                        ContextCompat.startForegroundService(this, intent)
+                        result.success(true)
+                    }
+                    "stopRadioForeground" -> {
+                        stopService(Intent(this, RadioForegroundService::class.java))
+                        result.success(true)
                     }
                     "downloadDir" -> {
                         val dir = File(filesDir, "updates")
@@ -98,5 +130,24 @@ class MainActivity : AudioServiceActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7001) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            notificationPermissionResult?.success(granted)
+            notificationPermissionResult = null
+        }
+    }
+
+    override fun onDestroy() {
+        RadioForegroundService.pauseListener = null
+        super.onDestroy()
     }
 }

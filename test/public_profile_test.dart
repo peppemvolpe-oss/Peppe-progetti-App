@@ -9,7 +9,7 @@ void main() {
         'avatarId': 'rocket',
         'colorId': 'viola',
         'status': 'Cerco sfidanti',
-        'favoriteGame': 'scacchio',
+        'favoriteGame': 'multi',
         'avatarBase64': 'aGVsbG8=',
         'updatedAt': 123,
       });
@@ -18,7 +18,7 @@ void main() {
       expect(profile.avatarId, 'rocket');
       expect(profile.colorId, 'viola');
       expect(profile.status, 'Cerco sfidanti');
-      expect(profile.favoriteGame, FavoriteGame.scacchio);
+      expect(profile.favoriteGame, FavoriteGame.multi);
       expect(profile.hasPhoto, isTrue);
     });
 

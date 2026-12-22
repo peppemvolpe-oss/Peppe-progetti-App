@@ -9,7 +9,6 @@ import 'auth_service.dart';
 /// Giochi preferiti selezionabili nel profilo.
 enum FavoriteGame {
   classic('classic', 'Scacchi classici'),
-  scacchio('scacchio', 'SCACCHIO'),
   multi('multi', 'Scacchi Multigiocatore'),
   video('video', 'Stanze video'),
   none('none', 'Nessuno');

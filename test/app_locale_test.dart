@@ -8,7 +8,6 @@ import 'package:peppe_progetti/screens/common_area_screen.dart';
 import 'package:peppe_progetti/screens/home_screen.dart';
 import 'package:peppe_progetti/screens/multiplayer_game_screen.dart';
 import 'package:peppe_progetti/screens/privacy_screen.dart';
-import 'package:peppe_progetti/screens/scacchio_game_screen.dart';
 import 'package:peppe_progetti/screens/settings_screen.dart';
 import 'package:peppe_progetti/screens/theme_picker_screen.dart';
 import 'package:peppe_progetti/screens/watch_rooms_screen.dart';
@@ -178,7 +177,6 @@ void main() {
   group('schermate in inglese', () {
     final screens = <String, Widget>{
       'classici': const ClassicGameScreen(),
-      'scacchio': const ScacchioGameScreen(),
       'multigiocatore': const MultiplayerGameScreen(),
       'area comune': const CommonAreaScreen(),
       'stanze video': const WatchRoomsScreen(),
